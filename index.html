@@ -3712,7 +3712,7 @@ let mapLoadSequence=0;
 window.MAPWZ_V55_MAP_INDEX_AUDIT={total:maps.length,linked:maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,sourceMaps:maps.length-maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,lazySceneFiles:true};
 const canvas=document.getElementById('worldCanvas');
 // Wider world view; camera is locked to the player and never follows pointer drags.
-const WORLD_ZOOM=2;
+const WORLD_ZOOM=2.5;
 if(!canvas||!maps.length)return;
 const ctx=canvas.getContext('2d');
 const avatar=document.getElementById('avatar');
