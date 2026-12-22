@@ -31,7 +31,7 @@
 </div>
 <div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div style="position:relative;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
-<canvas id="worldCanvas" width="1200" height="700" style="display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none"></canvas><div id="worldMinimapPanel" style="position:absolute;right:10px;top:10px;z-index:5;width:190px;max-width:42%;padding:7px;background:rgba(13,25,19,.90);border:1px solid #d6b76b;border-radius:9px;box-shadow:0 3px 12px #0008;text-align:center;pointer-events:none"><div style="font-size:12px;font-weight:800;color:#f1d59b;margin-bottom:5px">原版小地圖</div><img id="worldMinimapImage" alt="目前地圖的原版小地圖" style="display:none;max-width:100%;max-height:125px;object-fit:contain;image-rendering:pixelated"><div id="worldMinimapEmpty" style="font-size:11px;line-height:1.45;color:#c8d2c0">載入中…</div><div id="worldMinimapId" style="font-size:10px;color:#b9c6b3;margin-top:4px"></div></div></div>
+<canvas id="worldCanvas" width="1200" height="900" style="display:block;width:100%;height:auto;max-height:none;image-rendering:pixelated;touch-action:none"></canvas></div>
 <div class="toolbar" style="display:none" aria-hidden="true"><button id="leftBtn">◀ 左</button><button id="jumpBtn">跳躍</button><button id="rightBtn">右 ▶</button><button id="resetWorld">重置位置</button></div>
 <div id="worldTouchControls" style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin:10px 0 4px;user-select:none;-webkit-user-select:none;touch-action:none"><div id="worldJoystick" role="application" aria-label="角色方向搖桿" style="position:relative;width:126px;height:126px;flex:0 0 126px;border:2px solid #9eb99a;border-radius:50%;background:radial-gradient(circle,#315b43 0%,#203b2e 72%);box-shadow:inset 0 0 0 5px #ffffff12;touch-action:none"><div style="position:absolute;inset:10px;border:1px dashed #b8c9a855;border-radius:50%;pointer-events:none"></div><div id="worldJoystickKnob" style="position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border:2px solid #e1d4a8;border-radius:50%;background:linear-gradient(145deg,#d9d0a9,#827a56);box-shadow:0 3px 8px #0008;pointer-events:none"></div></div><button type="button" data-move="jump" aria-label="跳躍" style="width:92px;height:66px;border:1px solid #e2c17a;border-radius:18px;background:#73552a;color:#fff;font-size:19px;font-weight:900;touch-action:none">跳躍</button></div><div id="worldStatus" class="status">正在載入 MapWZ 地圖場景…</div>
 </div></section>
@@ -3711,7 +3711,7 @@ const sceneCache=new Map();
 let mapLoadSequence=0;
 window.MAPWZ_V55_MAP_INDEX_AUDIT={total:maps.length,linked:maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,sourceMaps:maps.length-maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,lazySceneFiles:true};
 const canvas=document.getElementById('worldCanvas');
-// Wider world view; camera still follows the player.
+// Wider world view; camera is locked to the player and never follows pointer drags.
 const WORLD_ZOOM=1.8;
 if(!canvas||!maps.length)return;
 const ctx=canvas.getContext('2d');
@@ -4197,18 +4197,6 @@ function updateInfo(){
  const missNote=assets.miss?`仍有 ${assets.miss} 個原始素材引用未找到；不使用其他圖片替代。`:'目前已載入的素材均對應原始 WZ；不使用替代圖片。';
  status.textContent=`${linkNote}${noTiles}${noBack}${missNote}｜跌落測試 HP ${worldFallHP}/${worldFallMaxHP}｜依各地圖底界判定跌落，扣 10 HP 並返回進圖起點；怪物已接入地圖測試，可點選怪物攻擊。`;
 }
-function updateOriginalMinimap(m,resolved=null){
- const image=document.getElementById('worldMinimapImage');
- const empty=document.getElementById('worldMinimapEmpty');
- const idLabel=document.getElementById('worldMinimapId');
- const panel=document.getElementById('worldMinimapPanel');
- if(!image||!empty)return;
- const src=window.MAPWZ_MINIMAPS?.[m?.id]||window.MAPWZ_MINIMAPS?.[resolved?.id];
- if(src){image.src=src;image.style.display='block';empty.style.display='none';}
- else{image.removeAttribute('src');image.style.display='none';empty.style.display='block';empty.textContent='此地圖尚無已驗證原版小地圖';}
- if(idLabel)idLabel.textContent=`地圖 ID ${m?.id||'—'}`;
- if(panel)panel.style.display=(String(m?.id)==='105040316')?'none':'block';
-}
 let currentClimbLanes=[];
 let climbExitLock=0;
 function buildClimbLanes(scene){
@@ -4247,7 +4235,7 @@ async function selectMap(id){
   status.textContent=`原始地圖載入失敗：${error.message}`;
  }
  if(sequence!==mapLoadSequence)return;
- updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
+ bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
  cameraX=x;cameraY=y-50;
  updateInfo();safeDrawScene();
