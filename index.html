@@ -4057,24 +4057,24 @@ function drawScene(){
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-cameraX,-cameraY);
  if(String(current?.id)==='105040316'&&window.MAP105040316_BG?.complete&&window.MAP105040316_BG.naturalWidth){
-  // 重建背景只作底圖；不能取代原始 WZ tile/object layer，否則平台、物件與場景裝飾會整批消失。
+  // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
+  // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
   ctx.drawImage(window.MAP105040316_BG,-660,-3599,2180,4469);
- }
- // 不論是否使用重建背景，都繼續繪製原始地圖 back、tile、object 層。
- drawBacks(false);
- for(let li=0;li<8;li++){
-  const layer=(current.layers||[]).find(l=>Number(l.layer)===li);if(!layer)continue;
-  const ts=layer.info?.tS;
-  if(ts)for(const t of Object.values(layer.tiles||{})){
-   const url=imageUrlForTile(ts,t),im=getImage(url);
-   if(!im){missing++;continue;}loaded++;
-   drawAssetAt(url,Number(t.x)||0,Number(t.y)||0,false);
+ }else{
+  drawBacks(false);
+  for(let li=0;li<8;li++){
+   const layer=(current.layers||[]).find(l=>Number(l.layer)===li);if(!layer)continue;
+   const ts=layer.info?.tS;
+   if(ts)for(const t of Object.values(layer.tiles||{})){
+    const url=imageUrlForTile(ts,t),im=getImage(url);
+    if(!im){missing++;continue;}loaded++;
+    drawAssetAt(url,Number(t.x)||0,Number(t.y)||0,false);
+   }
+   const objs=Object.values(layer.objects||{}).filter(o=>o.oS&&o.l0!==undefined&&o.l1!==undefined&&o.l2!==undefined).sort((a,b)=>(Number(a.z)||0)-(Number(b.z)||0)||(Number(a.y)||0)-(Number(b.y)||0));
+   for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
   }
-  const objs=Object.values(layer.objects||{}).filter(o=>o.oS&&o.l0!==undefined&&o.l1!==undefined&&o.l2!==undefined).sort((a,b)=>(Number(a.z)||0)-(Number(b.z)||0)||(Number(a.y)||0)-(Number(b.y)||0));
-  for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
+  drawBacks(true);
  }
- drawBacks(true);
-
  // 所有地圖都顯示原始 WZ foothold 平台線；105040316 加強顏色，避免背景覆蓋後看不見。
  ctx.save();
  ctx.strokeStyle=String(current?.id)==='105040316'?'rgba(54,190,91,.96)':'rgba(35,95,48,.28)';
@@ -4091,7 +4091,7 @@ function drawScene(){
  // 角色以螢幕座標繪製：不受不同地圖的世界座標範圍影響，始終固定在視窗正中央。
  if(avatar){
   
-  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM;/* Player render anchor: camera follows player, so keep avatar in viewport center; avoid applying camera offset twice. */const px=(canvas.width-pw)/2,py=(canvas.height-ph)/2;ctx.save();
+  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM;/* Render the player in screen space at the viewport center; the world camera moves map and mobs underneath. */const px=(canvas.width-pw)/2,py=(canvas.height-ph)/2;ctx.save();
   if(worldPlayerDead){/* 楓之谷式死亡：角色立即消失，由墓碑取代；不再繪製倒地角色。 */const tx=px+pw*.5,ty=py+ph*.72;ctx.save();ctx.translate(tx,ty);ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle='#777b83';ctx.strokeStyle='#353941';ctx.lineWidth=2*WORLD_ZOOM;const sw=30*WORLD_ZOOM,sh=42*WORLD_ZOOM;ctx.beginPath();ctx.moveTo(-sw/2,sh/2);ctx.lineTo(-sw/2,-sh*.22);ctx.quadraticCurveTo(-sw/2,-sh/2,0,-sh/2);ctx.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh*.22);ctx.lineTo(sw/2,sh/2);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowColor='transparent';ctx.fillStyle='#aeb2b9';ctx.beginPath();ctx.moveTo(-sw*.34,sh*.39);ctx.lineTo(-sw*.34,-sh*.18);ctx.quadraticCurveTo(-sw*.34,-sh*.39,0,-sh*.39);ctx.lineTo(0,sh*.39);ctx.closePath();ctx.fill();ctx.fillStyle='#555b65';ctx.fillRect(-2.2*WORLD_ZOOM,-sh*.29,4.4*WORLD_ZOOM,sh*.48);ctx.fillRect(-sw*.23,-sh*.12,sw*.46,4.4*WORLD_ZOOM);ctx.restore();}
   else if(face<0){ctx.translate(px+pw/2,0);ctx.scale(-1,1);ctx.drawImage(avatar,-pw/2,py,pw,ph);}
   else ctx.drawImage(avatar,px,py,pw,ph);ctx.restore();
@@ -4227,6 +4227,8 @@ async function selectMap(id){
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;cameraPanX=0;cameraPanY=0;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
  cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
+ // Refresh the assembled player sprite after each map load; map rendering uses this canvas as its sprite source.
+ try{window.drawAvatar?.('avatar',true);}catch(avatarError){console.warn('地圖角色外觀刷新失敗：',avatarError);}
  updateInfo();drawScene();
 }
 function fillOptions(q=''){
