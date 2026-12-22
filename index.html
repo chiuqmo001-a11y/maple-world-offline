@@ -4033,21 +4033,33 @@ function drawAssetAt(url,wx,wy,flip=false){
  ctx.save();ctx.translate(wx,wy);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-ox,-oy);ctx.restore();
 }
 function drawImageAt(url,wx,wy,flip=false){drawAssetAt(url,wx,wy,flip);}
+// Background errors must not abort the remaining scene layers.
+let backDrawErrors=0, backDrawLastError='';
 function drawBacks(front){
- for(const b of Object.values(current.back||{})){
-  if(!!b.front!==front||!b.bS)continue;
-  const url=imageUrlForBack(b),key=String(url).split('/').pop();
-  if(!assetIndex.has(key)){missing++;continue;}
-  const im=getImage(url);if(!im){missing++;continue;}
-  const parX=(Number(b.cx)||0)/100,parY=(Number(b.cy)||0)/100;
-  const bx=(Number(b.x)||0)+cameraX*(1-parX),by=(Number(b.y)||0)+cameraY*(1-parY);
-  const alpha=Math.max(0,Math.min(255,Number(b.a??255)))/255;
-  ctx.save();ctx.globalAlpha=alpha;
-  if(Number(b.type)===1||Number(b.type)===2){
-   const stepX=Math.max(1,im.width);
-   for(let xx=bounds.left-stepX;xx<bounds.right+stepX;xx+=stepX)drawAssetAt(url,xx+(Number(b.x)||0)+cameraX*(1-parX),by,Number(b.f)===1);
-  }else drawAssetAt(url,bx,by,Number(b.f)===1);
-  ctx.restore();
+ const scene=current;
+ if(!scene || !scene.back)return;
+ for(const b of Object.values(scene.back)){
+  if(!b || !!b.front!==front || !b.bS)continue;
+  ctx.save();
+  try {
+   const url=imageUrlForBack(b),key=String(url).split('/').pop();
+   if(!assetIndex.has(key)){missing++;continue;}
+   const im=getImage(url);if(!im){missing++;continue;}
+   const parX=(Number(b.cx)||0)/100,parY=(Number(b.cy)||0)/100;
+   const bx=(Number(b.x)||0)+cameraX*(1-parX),by=(Number(b.y)||0)+cameraY*(1-parY);
+   const alpha=Math.max(0,Math.min(255,Number(b.a??255)))/255;
+   if(Number.isFinite(alpha))ctx.globalAlpha=alpha;
+   if(Number(b.type)===1||Number(b.type)===2){
+    const stepX=Math.max(1,im.width);
+    if(bounds && Number.isFinite(bounds.left) && Number.isFinite(bounds.right)){
+     for(let xx=bounds.left-stepX;xx<bounds.right+stepX;xx+=stepX)drawAssetAt(url,xx+bx,by,Number(b.f)===1);
+    }else drawAssetAt(url,bx,by,Number(b.f)===1);
+   }else drawAssetAt(url,bx,by,Number(b.f)===1);
+  }catch(error){
+   backDrawErrors++;
+   backDrawLastError=String(error?.message||error)+' | '+String(b.bS);
+   if(backDrawErrors===1)console.warn('Background draw skipped:',backDrawLastError,error);
+  }finally{ctx.restore();}
  }
 }
 // 診斷：繪製錯誤不可讓 requestAnimationFrame 永久停止。
@@ -4061,12 +4073,13 @@ function safeDrawScene(){
    sceneErrorBox.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:#fff0e6;color:#5c1b0c;padding:10px;border:1px solid #a33;font-size:12px;';
    canvas.insertAdjacentElement('afterend',sceneErrorBox);
   }
-  sceneErrorBox.textContent='地圖繪製錯誤（診斷）\n地圖：'+String(current?.id||'')+'  次數：'+sceneErrorCount+'\n'+String(error?.stack||error);
+  sceneErrorBox.textContent='地圖繪製錯誤（診斷）\n地圖：'+String(current?.id||'')+'  次數：'+sceneErrorCount+'\n'+String(error?.message||error)+'\n'+String(error?.stack||'');
   // 重設畫布狀態，避免未配對的 save/restore 污染後續畫面。
   canvas.width=canvas.width;
  }
 }
 function drawScene(){
+ if(!current || !bounds)return;
 
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
