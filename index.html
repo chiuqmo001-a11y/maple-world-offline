@@ -3748,7 +3748,7 @@ function ensureWorldMobAttackPanel(){
  revive.addEventListener('click',()=>{
   const result=window.MapleForestMapCombat?.respawnPlayer?.();
   if(!result?.ok)return;
-  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;}
+  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;}
   vx=0;vy=0;grounded=true;for(const k of ['left','right','up','down','jump'])keys[k]=false;
   worldMobInvulnerableUntil=performance.now()+2500;
   worldPlayerDead=false;worldPlayerDeathStartedAt=0;worldPlayerDeadPoseApplied=false;
@@ -3890,15 +3890,20 @@ function attackSelectedWorldMob(){
 }
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
- const wx=x+(sx-canvas.width/2)/2.5,wy=(y-50)+(sy-canvas.height/2)/2.5;
+ const wx=cameraX+(sx-canvas.width/2)/2.5,wy=cameraY+(sy-canvas.height/2)/2.5;
  let best=null,dist=Infinity;for(const mob of worldMobInstances){if(mob.dead)continue;const dx=Math.abs(mob.x-wx),dy=Math.abs((mob.y-45)-wy),d=Math.hypot(dx,dy);if(dx<115&&dy<145&&d<dist){best=mob;dist=d;}}
  if(best){selectedWorldMob=best.uid;worldMobNotice='已選取怪物';updateWorldMobTargetLabel();}
 });
+// 手機／桌面可直接拖曳地圖鏡頭；角色搖桿仍負責角色移動。
+let cameraDrag=null;
+canvas.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;cameraDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};canvas.setPointerCapture?.(e.pointerId);},{passive:true});
+canvas.addEventListener('pointermove',e=>{if(!cameraDrag||cameraDrag.id!==e.pointerId)return;const dx=e.clientX-cameraDrag.lastX,dy=e.clientY-cameraDrag.lastY;if(Math.hypot(e.clientX-cameraDrag.startX,e.clientY-cameraDrag.startY)>7)cameraDrag.moved=true;if(cameraDrag.moved){const r=canvas.getBoundingClientRect(),scaleX=canvas.width/Math.max(1,r.width),scaleY=canvas.height/Math.max(1,r.height);cameraPanX-=dx*scaleX/2.5;cameraPanY-=dy*scaleY/2.5;cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;}cameraDrag.lastX=e.clientX;cameraDrag.lastY=e.clientY;});
+const finishCameraDrag=e=>{if(cameraDrag&&cameraDrag.id===e.pointerId)cameraDrag=null;};canvas.addEventListener('pointerup',finishCameraDrag);canvas.addEventListener('pointercancel',finishCameraDrag);canvas.addEventListener('lostpointercapture',finishCameraDrag);
 window.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.repeat){e.preventDefault();attackSelectedWorldMob();}});
 setInterval(()=>{if(worldMobAttackCooldown>0)worldMobAttackCooldown=Math.max(0,worldMobAttackCooldown-100);updateWorldMobTargetLabel();},100);
 
 let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
-let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
+let keys={},last=0,raf=0,cameraX=0,cameraY=0,cameraPanX=0,cameraPanY=0,loaded=0,missing=0;
 let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
 const assetPath=(kind,parts)=>'assets/'+kind+'__'+parts+'.png';
 const MAP_MARK_ZH={
@@ -4050,7 +4055,7 @@ function drawScene(){
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
+ ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-cameraX,-cameraY);
  if(String(current?.id)==='105040316'&&window.MAP105040316_BG?.complete&&window.MAP105040316_BG.naturalWidth){
   // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
   // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
@@ -4086,7 +4091,7 @@ function drawScene(){
  // 角色以螢幕座標繪製：不受不同地圖的世界座標範圍影響，始終固定在視窗正中央。
  if(avatar){
   
-  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM,px=(canvas.width-pw)/2,py=(canvas.height-ph)/2;ctx.save();
+  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM,px=canvas.width/2+(x-cameraX)*WORLD_ZOOM-pw/2,py=canvas.height/2+((y-50)-cameraY)*WORLD_ZOOM-ph/2;ctx.save();
   if(worldPlayerDead){/* 楓之谷式死亡：角色立即消失，由墓碑取代；不再繪製倒地角色。 */const tx=px+pw*.5,ty=py+ph*.72;ctx.save();ctx.translate(tx,ty);ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle='#777b83';ctx.strokeStyle='#353941';ctx.lineWidth=2*WORLD_ZOOM;const sw=30*WORLD_ZOOM,sh=42*WORLD_ZOOM;ctx.beginPath();ctx.moveTo(-sw/2,sh/2);ctx.lineTo(-sw/2,-sh*.22);ctx.quadraticCurveTo(-sw/2,-sh/2,0,-sh/2);ctx.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh*.22);ctx.lineTo(sw/2,sh/2);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowColor='transparent';ctx.fillStyle='#aeb2b9';ctx.beginPath();ctx.moveTo(-sw*.34,sh*.39);ctx.lineTo(-sw*.34,-sh*.18);ctx.quadraticCurveTo(-sw*.34,-sh*.39,0,-sh*.39);ctx.lineTo(0,sh*.39);ctx.closePath();ctx.fill();ctx.fillStyle='#555b65';ctx.fillRect(-2.2*WORLD_ZOOM,-sh*.29,4.4*WORLD_ZOOM,sh*.48);ctx.fillRect(-sw*.23,-sh*.12,sw*.46,4.4*WORLD_ZOOM);ctx.restore();}
   else if(face<0){ctx.translate(px+pw/2,0);ctx.scale(-1,1);ctx.drawImage(avatar,-pw/2,py,pw,ph);}
   else ctx.drawImage(avatar,px,py,pw,ph);ctx.restore();
@@ -4220,9 +4225,8 @@ async function selectMap(id){
  }
  if(sequence!==mapLoadSequence)return;
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
- const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
- const WORLD_ZOOM=2.5;const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
- cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
+ const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;cameraPanX=0;cameraPanY=0;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
+ cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
  updateInfo();drawScene();
 }
 function fillOptions(q=''){
@@ -4300,15 +4304,14 @@ function step(t){
   if(entrySpawn && y>mapFallBoundary && fallRespawnLock<=0){
    worldFallHP=Math.max(0,worldFallHP-10);
    x=entrySpawn.x;y=entrySpawn.y;vx=0;vy=0;grounded=true;keys.jump=false;
-   cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;
+   cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
    fallRespawnLock=0.8;
    const hpText=`跌落！HP -10（${worldFallHP}/${worldFallMaxHP}），已返回地圖起點。`;
    status.textContent=hpText;
   }
   if(fallRespawnLock>0)fallRespawnLock=Math.max(0,fallRespawnLock-dt);
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
-  const viewW=canvas.width/2.5,viewH=canvas.height/2.5;
-  cameraX=x-viewW*.5;cameraY=y-viewH*.5;
+  cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
  }
  drawScene();raf=requestAnimationFrame(step);
 }
