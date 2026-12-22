@@ -4050,6 +4050,22 @@ function drawBacks(front){
   ctx.restore();
  }
 }
+// 診斷：繪製錯誤不可讓 requestAnimationFrame 永久停止。
+let sceneErrorBox=null, sceneErrorCount=0;
+function safeDrawScene(){
+ try { drawScene(); }
+ catch(error){
+  sceneErrorCount++;
+  if(!sceneErrorBox){
+   sceneErrorBox=document.createElement('pre');
+   sceneErrorBox.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:#fff0e6;color:#5c1b0c;padding:10px;border:1px solid #a33;font-size:12px;';
+   canvas.insertAdjacentElement('afterend',sceneErrorBox);
+  }
+  sceneErrorBox.textContent='地圖繪製錯誤（診斷）\n地圖：'+String(current?.id||'')+'  次數：'+sceneErrorCount+'\n'+String(error?.stack||error);
+  // 重設畫布狀態，避免未配對的 save/restore 污染後續畫面。
+  canvas.width=canvas.width;
+ }
+}
 function drawScene(){
 
  loaded=0;missing=0;
@@ -4223,7 +4239,7 @@ async function selectMap(id){
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;cameraPanX=0;cameraPanY=0;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
  cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
- updateInfo();drawScene();
+ updateInfo();safeDrawScene();
 }
 function fillOptions(q=''){
  const term=String(q).trim().toLowerCase();const old=select.value;
@@ -4309,7 +4325,7 @@ function step(t){
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
   cameraX=x+cameraPanX;cameraY=(y-50)+cameraPanY;
  }
- drawScene();raf=requestAnimationFrame(step);
+ safeDrawScene();raf=requestAnimationFrame(step);
 }
 select.addEventListener('change',()=>selectMap(select.value));
 search.addEventListener('input',()=>fillOptions(search.value));
