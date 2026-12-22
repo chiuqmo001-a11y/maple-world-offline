@@ -33,4 +33,5 @@
 - 舊存檔相容測試：MP 欄位自動補值、HP=0 保留、既有 EXP/等級保留、共用 EXP 累加函數通過。
 - 尚未執行 iPhone Safari 真機測試，也未完成完整瀏覽器遊戲流程測試。
 
-【地圖 HUD 位置修正】HP／MP／EXP 已移至實際地圖遊戲畫面下方，顯示在 worldCanvas 內；不再只出現在角色外觀預覽區。請以本包 index.html 與 data/mob-runtime.js 替換專案同路徑檔案。
+
+【地圖狀態欄位置修正】已撤回前一版錯誤的 canvas 內插入方式。HP／MP／EXP 現在放在世界地圖操作控制區下方、worldStatus 上方，採正常文件流排版，不覆蓋 canvas，也不改動地圖容器巢狀結構。請只使用本包 index.html 與 data/mob-runtime.js。
