@@ -4056,25 +4056,21 @@ function drawScene(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-cameraX,-cameraY);
- if(String(current?.id)==='105040316'&&window.MAP105040316_BG?.complete&&window.MAP105040316_BG.naturalWidth){
-  // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
-  // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
-  ctx.drawImage(window.MAP105040316_BG,-660,-3599,2180,4469);
- }else{
-  drawBacks(false);
-  for(let li=0;li<8;li++){
-   const layer=(current.layers||[]).find(l=>Number(l.layer)===li);if(!layer)continue;
-   const ts=layer.info?.tS;
-   if(ts)for(const t of Object.values(layer.tiles||{})){
-    const url=imageUrlForTile(ts,t),im=getImage(url);
-    if(!im){missing++;continue;}loaded++;
-    drawAssetAt(url,Number(t.x)||0,Number(t.y)||0,false);
-   }
-   const objs=Object.values(layer.objects||{}).filter(o=>o.oS&&o.l0!==undefined&&o.l1!==undefined&&o.l2!==undefined).sort((a,b)=>(Number(a.z)||0)-(Number(b.z)||0)||(Number(a.y)||0)-(Number(b.y)||0));
-   for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
+ // 修復：不可讓 105040316 的重建背景分支跳過原始 WZ 背景、地磚與物件。
+ // 全地圖一律走原始 WZ 場景渲染管線；自訂重建背景不作為替代場景。
+ drawBacks(false);
+ for(let li=0;li<8;li++){
+  const layer=(current.layers||[]).find(l=>Number(l.layer)===li);if(!layer)continue;
+  const ts=layer.info?.tS;
+  if(ts)for(const t of Object.values(layer.tiles||{})){
+   const url=imageUrlForTile(ts,t),im=getImage(url);
+   if(!im){missing++;continue;}loaded++;
+   drawAssetAt(url,Number(t.x)||0,Number(t.y)||0,false);
   }
-  drawBacks(true);
+  const objs=Object.values(layer.objects||{}).filter(o=>o.oS&&o.l0!==undefined&&o.l1!==undefined&&o.l2!==undefined).sort((a,b)=>(Number(a.z)||0)-(Number(b.z)||0)||(Number(a.y)||0)-(Number(b.y)||0));
+  for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
  }
+ drawBacks(true);
  // 所有地圖都顯示原始 WZ foothold 平台線；105040316 加強顏色，避免背景覆蓋後看不見。
  ctx.save();
  ctx.strokeStyle=String(current?.id)==='105040316'?'rgba(54,190,91,.96)':'rgba(35,95,48,.28)';
