@@ -4091,7 +4091,7 @@ function drawScene(){
  // 角色以螢幕座標繪製：不受不同地圖的世界座標範圍影響，始終固定在視窗正中央。
  if(avatar){
   
-  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM,px=canvas.width/2+(x-cameraX)*WORLD_ZOOM-pw/2,py=canvas.height/2+((y-50)-cameraY)*WORLD_ZOOM-ph/2;ctx.save();
+  const pw=76*WORLD_ZOOM,ph=100*WORLD_ZOOM;/* Player render anchor: camera follows player, so keep avatar in viewport center; avoid applying camera offset twice. */const px=(canvas.width-pw)/2,py=(canvas.height-ph)/2;ctx.save();
   if(worldPlayerDead){/* 楓之谷式死亡：角色立即消失，由墓碑取代；不再繪製倒地角色。 */const tx=px+pw*.5,ty=py+ph*.72;ctx.save();ctx.translate(tx,ty);ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle='#777b83';ctx.strokeStyle='#353941';ctx.lineWidth=2*WORLD_ZOOM;const sw=30*WORLD_ZOOM,sh=42*WORLD_ZOOM;ctx.beginPath();ctx.moveTo(-sw/2,sh/2);ctx.lineTo(-sw/2,-sh*.22);ctx.quadraticCurveTo(-sw/2,-sh/2,0,-sh/2);ctx.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh*.22);ctx.lineTo(sw/2,sh/2);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowColor='transparent';ctx.fillStyle='#aeb2b9';ctx.beginPath();ctx.moveTo(-sw*.34,sh*.39);ctx.lineTo(-sw*.34,-sh*.18);ctx.quadraticCurveTo(-sw*.34,-sh*.39,0,-sh*.39);ctx.lineTo(0,sh*.39);ctx.closePath();ctx.fill();ctx.fillStyle='#555b65';ctx.fillRect(-2.2*WORLD_ZOOM,-sh*.29,4.4*WORLD_ZOOM,sh*.48);ctx.fillRect(-sw*.23,-sh*.12,sw*.46,4.4*WORLD_ZOOM);ctx.restore();}
   else if(face<0){ctx.translate(px+pw/2,0);ctx.scale(-1,1);ctx.drawImage(avatar,-pw/2,py,pw,ph);}
   else ctx.drawImage(avatar,px,py,pw,ph);ctx.restore();
