@@ -99,7 +99,8 @@ for(const record of mapIndex){
   old.count++;used.set(mobId,old);
  }
  const info={...(record.info||{}),...(scene.info||{})};
- const displayName=String(info.mapName||"").trim()||names[info.mapMark]||"楓之谷地圖";
+ const rawName=String(info.mapName||"").trim();
+ const displayName=/[\u4e00-\u9fff]/.test(rawName)?rawName:(names[info.mapMark]||rawName||("地圖 "+id));
  if(!levels.length){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:!!info.town});continue;}
  const sorted=[...levels].sort((a,b)=>a-b);
  const median=sorted[Math.floor((sorted.length-1)/2)];
