@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const R=window.MAPLE_REBUILD_DATA?.resources||{};
 const monsters=Array.isArray(R.monsters)?R.monsters:[];
 const KEY="mf_map_progression_v1";
-function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");return {level:Math.max(1,Number(s.level)||1),hp:Math.max(1,Number(s.hp)||100),maxHp:Math.max(1,Number(s.maxHp)||100),totalExp:Math.max(0,Number(s.totalExp)||0)};}catch(e){return {level:1,hp:100,maxHp:100,totalExp:0};}}
+function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");let legacy={};try{legacy=JSON.parse(localStorage.getItem("mf_active_skill_state_v1")||"{}");}catch(e){}const maxHp=Math.max(1,Number(s.maxHp)||100),rawHp=Number(s.hp);const maxMp=Math.max(1,Number(s.maxMp)||Number(legacy.maxMp)||100),rawMp=Number(s.mp??legacy.mp);return {level:Math.max(1,Number(s.level)||1),hp:Number.isFinite(rawHp)?Math.max(0,Math.min(maxHp,rawHp)):maxHp,maxHp,mp:Number.isFinite(rawMp)?Math.max(0,Math.min(maxMp,rawMp)):maxMp,maxMp,totalExp:Math.max(0,Number(s.totalExp)||0)};}catch(e){return {level:1,hp:100,maxHp:100,mp:100,maxMp:100,totalExp:0};}}
 const state=read();
 if(state.totalExp===0){const prior=Number(window.MapleForestRewards?.getState?.()?.exp)||0;if(prior>0)state.totalExp=prior;}
 const baseLevel=Math.max(1,Number($("level")?.textContent)||1);
@@ -22,6 +22,7 @@ function render(){
  if(level)level.textContent=String(state.level);
  if(exp)exp.textContent=p.into+" / "+p.need;
  if(hp)hp.textContent=Math.ceil(state.hp)+" / "+state.maxHp;
+ const skillMp=$("skillMP");if(skillMp)skillMp.textContent=Math.floor(state.mp)+" / "+state.maxMp;
  const atk=$("atk");if(atk)atk.textContent=String(getPlayerAttack());
  const status=$("homeStatus");if(status)status.textContent="地圖角色狀態已同步｜Lv."+state.level+"｜EXP "+p.into+"/"+p.need+"｜HP "+Math.ceil(state.hp)+"/"+state.maxHp;
  save();
@@ -39,7 +40,9 @@ function hit(id,currentHp,overrideDamage){
  const next=Math.max(0,hp-damage),killed=next<=0;
  return {ok:true,id:String(m.id),name:m.name||String(id),damage,hp:next,maxHp:Math.max(1,Number(m.hp)||hp),killed,exp:Math.max(0,Number(m.exp)||0),gold:Math.max(1,Math.floor((Number(m.level)||1)*1.5+Math.random()*Math.max(1,Number(m.level)||1)))};
 }
-function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,level:state.level};}
+function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp,level:state.level};}
+function spendMp(amount){const cost=Math.max(0,Math.floor(Number(amount)||0));if(state.mp<cost)return {ok:false,message:"MP 不足",mp:state.mp,maxMp:state.maxMp};state.mp=Math.max(0,state.mp-cost);render();return {ok:true,spent:cost,mp:state.mp,maxMp:state.maxMp};}
+function restoreMp(amount){const n=Math.max(0,Math.floor(Number(amount)||0)),before=state.mp;state.mp=Math.min(state.maxMp,state.mp+n);render();return {ok:state.mp>before,restored:state.mp-before,mp:state.mp,maxMp:state.maxMp};}
 function receiveMonsterAttack(id){
  const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-(Number(equipmentTotals().def)||0)*.2));
  state.hp=Math.max(0,state.hp-damage);render();return {ok:true,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0};
@@ -60,7 +63,7 @@ function bindRewards(){
  const inv=window.MapleForestInventory;if(inv&&!inv.__mapProgressionBound){for(const name of ["addItem","removeItem","useItem"]){const fn=inv[name];if(typeof fn!=="function")continue;inv[name]=function(...args){const result=fn.apply(this,args);render();return result;};}inv.__mapProgressionBound=true;}
  return true;
 }
-window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,receiveMonsterAttack,healPlayer,respawnPlayer};
+window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,spendMp,restoreMp,receiveMonsterAttack,healPlayer,respawnPlayer};
 window.MapleForestMapProgression={getState:()=>JSON.parse(JSON.stringify(state)),gainExp,refresh:render,requiredExp:required};
 if(!bindRewards()){
  const timer=setInterval(()=>{if(bindRewards()){clearInterval(timer);}},100);
