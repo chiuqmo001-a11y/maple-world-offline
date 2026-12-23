@@ -3834,6 +3834,9 @@ function updateWorldMobTargetLabel(){
  if(revive)revive.style.display=hp<=0?'inline-block':'none';
 }
 function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapCombat?.getPlayerVitals?.()?.hp)||0);}catch(e){return 0;}}
+let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
+let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
+let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
 function resetWorldMobInstances(){
  // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）完全禁止生成怪物。
  if(isMonsterFreeVillage()){
@@ -3996,9 +3999,7 @@ canvas.addEventListener('pointerdown',e=>{
 window.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.repeat){e.preventDefault();attackSelectedWorldMob();}});
 setInterval(()=>{if(worldMobAttackCooldown>0)worldMobAttackCooldown=Math.max(0,worldMobAttackCooldown-100);updateWorldMobTargetLabel();},100);
 
-let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
-let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
-let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
+
 const assetPath=(kind,parts)=>'assets/'+kind+'__'+parts+'.png';
 const MAP_MARK_ZH={
  'Henesys':'弓箭手村','Perion':'勇士之村','Ellinia':'魔法森林','KerningCity':'墮落城市',
