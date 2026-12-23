@@ -35,6 +35,7 @@ const names={
 };
 const parseErrors=[],missingFiles=[],missingAssets=[],blankScenes=[],unresolvedLinks=[];
 const specialMarks=new Set(["Event","Quest","Wedding","FreeMarket","PcZone","Goldrich","HappyVillage","GoddessTower","DevijonParty","RomioJuliet","Halloween","Guild","MuruengRaid","KerningParty"]);
+const excludedTrainingMobIds=new Set(["9619999"]);
 const sceneById=new Map();
 let assetReferences=0,monsterSpawns=0,unknownMonsterSpawns=0;
 for(const record of mapIndex){
@@ -94,6 +95,7 @@ for(const record of mapIndex){
   monsterSpawns++;
   const mob=monsterById.get(mobId);
   if(!mob||!Number.isFinite(Number(mob.level))){unknownMonsterSpawns++;continue;}
+  if(excludedTrainingMobIds.has(mobId))continue;
   const lv=Math.max(1,Number(mob.level));
   levels.push(lv);
   const old=used.get(mobId)||{id:mobId,name:mob.name||mobId,level:lv,count:0};
@@ -102,7 +104,8 @@ for(const record of mapIndex){
  const info={...(record.info||{}),...(scene.info||{})};
  const rawName=String(info.mapName||"").trim();
  const displayName=/[\u4e00-\u9fff]/.test(rawName)?rawName:(names[info.mapMark]||rawName||("地圖 "+id));
- if(!levels.length||specialMarks.has(String(info.mapMark||""))){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:!!info.town,special:specialMarks.has(String(info.mapMark||""))});continue;}
+ const special=specialMarks.has(String(info.mapMark||""));
+ if(!levels.length||special||Number(info.town)===1||Number(info.mobRate)===0){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:Number(info.town)===1,special});continue;}
  const sorted=[...levels].sort((a,b)=>a-b);
  const median=sorted[Math.floor((sorted.length-1)/2)];
  progression.push({
@@ -118,7 +121,7 @@ const audit={
  missingMapFiles:missingFiles.length,parseErrors:parseErrors.length,blankScenes:blankScenes.length,
  assetKeyCount:assetKeys.size,assetReferences,missingAssetReferences:missingAssets.length,
  mapsWithMonsterLevels:progression.length,mapsWithoutKnownMonsters:noMonsterMaps.length,
- monsterSpawns,unknownMonsterSpawns,unresolvedLinks:unresolvedLinks.length,
+ monsterSpawns,unknownMonsterSpawns,excludedTrainingMobIds:[...excludedTrainingMobIds],unresolvedLinks:unresolvedLinks.length,
  details:{missingFiles,parseErrors,blankScenes,missingAssets:missingAssets.slice(0,500),unresolvedLinks}
 };
 const output="/* Generated from all Map.wz JSON scenes and EMS 113 Mob.wz levels. Do not edit by hand. */\nwindow.MAPWZ_MAP_PROGRESSION_INDEX="+JSON.stringify({maps:progression,noMonsterMaps,audit})+";\n";
