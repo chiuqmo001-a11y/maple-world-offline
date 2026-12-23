@@ -4009,6 +4009,16 @@ function drawWorldMobInstances(time){
  }
  ctx.restore();
 }
+function showZakumDamageFloat(damage,wx,wy){
+ const frame=document.getElementById('worldCanvasFrame');if(!frame||!canvas)return;
+ const cr=canvas.getBoundingClientRect(),fr=frame.getBoundingClientRect(),zoom=getWorldZoom();
+ const px=cr.left-fr.left+(canvas.width/2+(wx-x)*zoom)*(cr.width/canvas.width);
+ const py=cr.top-fr.top+(canvas.height/2+(wy-y+50)*zoom)*(cr.height/canvas.height);
+ const el=document.createElement('div');el.textContent='-'+Math.max(0,Math.floor(Number(damage)||0)).toLocaleString();
+ el.style.cssText='position:absolute;z-index:30;left:'+px+'px;top:'+py+'px;transform:translate(-50%,-50%);pointer-events:none;color:#fff36a;font:bold 22px system-ui;text-shadow:0 2px 2px #000,0 0 5px #e33,1px 1px 0 #000;animation:zakumDamageFloat 850ms ease-out forwards;';
+ frame.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+if(!document.getElementById('zakumDamageFloatStyle')){const st=document.createElement('style');st.id='zakumDamageFloatStyle';st.textContent='@keyframes zakumDamageFloat{0%{opacity:1;transform:translate(-50%,-20%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-145%) scale(.9)}}';document.head.appendChild(st);}
 function attackSelectedWorldMob(){
  if(worldPlayerDead||bridgeVitalsHp()<=0){worldMobNotice='角色死亡中，請先按「復活」';updateWorldMobTargetLabel();return;}
  if(worldMobAttackCooldown>0)return;
@@ -4020,6 +4030,7 @@ function attackSelectedWorldMob(){
   catch(animError){console.warn('炎魔戰鬥角色攻擊動畫播放失敗：',animError);}
   worldMobAttackCooldown=Math.max(420,attackAnimDuration);
   const result=window.MapleForestZakumEncounter.hit(id);
+  if(result.ok)showZakumDamageFloat(result.damage||9999,0,-260);
   worldMobNotice=result.ok?(result.killed?'炎魔部位已擊破！':`角色攻擊成功｜造成 ${Number(result.damage||9999).toLocaleString()} 傷害`):(result.message||'炎魔攻擊未命中');
   updateWorldMobTargetLabel();return;
  }
@@ -4065,9 +4076,11 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
  const wx=x+(sx-canvas.width/2)/getWorldZoom(),wy=(y-50)+(sy-canvas.height/2 )/getWorldZoom();
- if(String(current?.id)==='280030000'&&window.MapleForestZakumEncounter?.isActive()){
+ if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
-  if(partId){selectedWorldMob=null;worldMobNotice='殘暴炎魔部位 '+partId+'｜已選取';updateWorldMobTargetLabel();return;}
+  if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
+  worldMobNotice='未點中部位：請點擊炎魔手臂圖像；也可再點一次手臂中央。';
+  updateWorldMobTargetLabel();return;
  }
  let best=null,dist=Infinity;for(const mob of worldMobInstances){if(mob.dead)continue;const dx=Math.abs(mob.x-wx),dy=Math.abs((mob.y-45)-wy),d=Math.hypot(dx,dy);if(dx<115&&dy<145&&d<dist){best=mob;dist=d;}}
  if(best){selectedWorldMob=best.uid;worldMobNotice='已選取怪物';updateWorldMobTargetLabel();}
