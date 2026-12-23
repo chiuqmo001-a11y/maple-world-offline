@@ -16,6 +16,9 @@
 .character-vitals .vital-note{font-size:9px;line-height:1.2;opacity:.78;margin-top:3px}
 @media(max-width:480px){.character-vitals{gap:5px;padding:7px}.character-vitals .vital-head{font-size:11px}.character-vitals .vital-value{font-size:10px}.character-vitals .vital-track{height:8px}}
 
+
+/* Diagnostic only: hide the new vitals panel to isolate map-layout regression */
+#characterVitals { display: none !important; }
 </style></head><body><div class="app">
 <header class="top"><div><div class="brand">🍁 楓葉森林</div><div class="sub">正式裝備換裝測試版｜不含時裝工坊</div></div><div class="charline"><label class="muted">角色名稱</label><input id="charName" value="冒險者" maxlength="12"><button id="saveBtn">保存</button></div></header>
 <nav class="nav" id="nav"><button data-tab="creator">創建角色</button><button data-tab="home" class="active">角色</button><button data-tab="bag">背包</button><button data-tab="gear">正式裝備</button><button data-tab="catalog">資料圖鑑</button><button data-tab="world">地圖測試</button><button data-tab="hunt">怪物／道具／楓幣</button></nav>
