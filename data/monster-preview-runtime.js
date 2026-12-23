@@ -98,13 +98,15 @@ function render(){
 }
 function choose(id){stop();current=mobs.find(m=>String(m.id)===String(id))||null;if(current)render();else message('沒有符合的怪物');}
 function fillSelect(list){
- const q=$('mobSearch').value.trim().toLowerCase();list=list.filter(m=>matchesFilter(m)&&(!q||String(m.name||'').toLowerCase().includes(q)||String(m.id).toLowerCase().includes(q)||String(m.sourceId||'').includes(q)));\n const sel=$('mobSelect'),old=sel.value;sel.replaceChildren();
+ const q=$('mobSearch').value.trim().toLowerCase();list=list.filter(m=>matchesFilter(m)&&(!q||String(m.name||'').toLowerCase().includes(q)||String(m.id).toLowerCase().includes(q)||String(m.sourceId||'').includes(q)));
+ const sel=$('mobSelect'),old=sel.value;sel.replaceChildren();
  for(const m of list){const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+'｜Lv.'+(m.level||1)+'｜'+(anims.has(String(m.id))?'有動畫':'缺動畫');sel.append(o);}
  if(list.some(m=>String(m.id)===old))sel.value=old;else if(list.length)sel.value=list[0].id;
  if(list.length)choose(sel.value);else{current=null;message('沒有符合搜尋的怪物');$('mobSummary').textContent='沒有符合搜尋的怪物';}
 }
 function search(){fillSelect(mobs);}
-$('mobSearch').addEventListener('input',search);\n$('mobFilter').addEventListener('change',search);
+$('mobSearch').addEventListener('input',search);
+$('mobFilter').addEventListener('change',search);
 $('mobSelect').addEventListener('change',e=>choose(e.target.value));
 $('mobAction').addEventListener('change',e=>setAction(e.target.value,true));
 $('mobPrev').addEventListener('click',()=>{stop();step(-1);});
@@ -118,5 +120,6 @@ $('simulateDrop').addEventListener('click',()=>{
  });
  $('dropResult').textContent=wins.length?'模擬結果：'+wins.join('、'):'這次沒有道具掉落。';
 });
+renderAudit();
 fillSelect(mobs);
 })();
