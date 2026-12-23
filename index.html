@@ -3833,7 +3833,7 @@ function getWorldMobImage(key){
 }
 let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
 let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
-let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
+let entrySpawn=null,fallRespawnLock=0,mapFallBoundary=Infinity;
 function worldMobGroundAt(targetX){
  const segs=footholds.filter(s=>Math.abs(s.x2-s.x1)>40);if(!segs.length)return {x:targetX,y};
  let best=null,bestScore=Infinity;
@@ -4306,7 +4306,7 @@ function updateInfo(){
  const noBack=c.backs===0?'本圖沒有獨立背景配置。':'';
  const linkNote=selectedRecord&&selectedRecord.id!==current.id?`依原始 MapWZ link 共用 ${current.id} 的場景。`:'';
  const missNote=assets.miss?`仍有 ${assets.miss} 個原始素材引用未找到；不使用其他圖片替代。`:'目前已載入的素材均對應原始 WZ；不使用替代圖片。';
- status.textContent=`${linkNote}${noTiles}${noBack}${missNote}｜跌落測試 HP ${worldFallHP}/${worldFallMaxHP}｜依各地圖底界判定跌落，扣 10 HP 並返回進圖起點。`;
+ const liveHp=window.MapleForestMapCombat?.getPlayerVitals?.()||{hp:0,maxHp:100};status.textContent=`${linkNote}${noTiles}${noBack}${missNote}｜角色 HP ${Math.max(0,Number(liveHp.hp)||0)}/${Math.max(1,Number(liveHp.maxHp)||100)}｜跌出地圖底界會扣除 10 HP，並返回進圖起點。`;
 }
 function updateOriginalMinimap(m,resolved=null){
  const image=document.getElementById('worldMinimapImage');
@@ -4360,7 +4360,7 @@ async function selectMap(id){
  if(sequence!==mapLoadSequence)return;
  if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
- const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
+ const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;fallRespawnLock=0;resetWorldMobInstances();
  const WORLD_ZOOM=getWorldZoom();const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
  cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
@@ -4437,14 +4437,17 @@ function step(t){
     if(landing){y=landing.y;vy=0;grounded=true;}else if(!climbLandedThisFrame)grounded=false;
    }
   }
-  // 跌出地圖底界：扣除 10 點測試 HP，回到進入此地圖時記錄的起始點。
+  // 跌出地圖底界：扣除角色共用 HP；死亡狀態也由同一套角色戰鬥系統處理。
   if(entrySpawn && y>mapFallBoundary && fallRespawnLock<=0){
-   worldFallHP=Math.max(0,worldFallHP-10);
+   const fallHit=window.MapleForestMapCombat?.receiveFallDamage?.(10);
+   const vitals=window.MapleForestMapCombat?.getPlayerVitals?.()||{};
+   const hpNow=Math.max(0,Number(fallHit?.hp??vitals.hp)||0),maxHp=Math.max(1,Number(fallHit?.maxHp??vitals.maxHp)||100);
    x=entrySpawn.x;y=entrySpawn.y;vx=0;vy=0;grounded=true;keys.jump=false;
    cameraX=x-canvas.width/getWorldZoom()/2;cameraY=y-canvas.height/getWorldZoom()/2;
    fallRespawnLock=0.8;
-   const hpText=`跌落！HP -10（${worldFallHP}/${worldFallMaxHP}），已返回地圖起點。`;
-   status.textContent=hpText;
+   const hpText=`跌落！HP -${Math.max(0,Number(fallHit?.damage)||0)}（${hpNow}/${maxHp}）${hpNow<=0?'角色死亡，請按復活。':'已返回地圖起點。'}`;
+   if(hpNow<=0){worldPlayerDead=true;worldPlayerDeathStartedAt=performance.now();worldPlayerDeadPoseApplied=false;}
+   worldMobNotice=hpText;status.textContent=hpText;updateWorldMobTargetLabel();
   }
   if(fallRespawnLock>0)fallRespawnLock=Math.max(0,fallRespawnLock-dt);
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
