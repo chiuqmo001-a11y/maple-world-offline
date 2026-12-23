@@ -3862,12 +3862,12 @@ function updateWorldMobTargetLabel(){
   const z=window.MapleForestZakumEncounter.status(),part=z.parts.find(v=>v.id===z.selected);
   const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
   if(label)label.textContent=part?`${part.name}｜HP ${part.hp}/${part.maxHp}`:`殘暴炎魔｜${z.armsDown?'手臂全數擊破，可攻擊本體':'手臂尚未全數擊破'}`;
-  if(button)button.disabled=worldPlayerDead||bridgeVitalsHp()<=0||worldMobAttackCooldown>0||!part;
+  if(button)button.disabled=worldPlayerDead||worldMobAttackCooldown>0||!part;
   const partsLabel=document.getElementById('worldZakumPartsLabel');if(partsLabel)partsLabel.textContent=z.parts.map(v=>`${v.id===8800002?'本體':v.name.replace('殘暴炎魔','炎魔')}：${v.dead?'已擊破':Math.ceil(v.hp).toLocaleString()+'/'+Math.ceil(v.maxHp).toLocaleString()}`).join('　｜　');
   const hpLabel=document.getElementById('worldPlayerHpLabel');if(hpLabel)hpLabel.textContent=`玩家 HP ${bridgeVitalsHp()}`;
   const revive=document.getElementById('worldMobRespawnButton');if(revive)revive.style.display=bridgeVitalsHp()<=0?'inline-block':'none';
   // 炎魔地圖也必須走自動攻擊排程；原本此處提前 return，導致自動練功永遠不會出手。
-  if(worldAutoMode&&part&&!worldPlayerDead&&bridgeVitalsHp()>0&&worldMobAttackCooldown<=0){
+  if(worldAutoMode&&part&&!worldPlayerDead&&worldMobAttackCooldown<=0){
    const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}
   }
   return;
@@ -3875,8 +3875,8 @@ function updateWorldMobTargetLabel(){
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
- if(button)button.disabled=worldPlayerDead||!worldMobInstances.some(v=>!v.dead)||worldMobAttackCooldown>0||hp<=0;
- if(worldAutoMode&&worldMobInstances.some(v=>!v.dead)&&!worldPlayerDead&&hp>0&&worldMobAttackCooldown<=0){const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}}
+ if(button)button.disabled=worldPlayerDead||!worldMobInstances.some(v=>!v.dead)||worldMobAttackCooldown>0;
+ if(worldAutoMode&&worldMobInstances.some(v=>!v.dead)&&!worldPlayerDead&&worldMobAttackCooldown<=0){const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}}
  const revive=document.getElementById('worldMobRespawnButton');
  if(revive)revive.style.display=hp<=0?'inline-block':'none';
 }
@@ -4020,7 +4020,7 @@ function showZakumDamageFloat(damage,wx,wy){
 }
 if(!document.getElementById('zakumDamageFloatStyle')){const st=document.createElement('style');st.id='zakumDamageFloatStyle';st.textContent='@keyframes zakumDamageFloat{0%{opacity:1;transform:translate(-50%,-20%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-145%) scale(.9)}}';document.head.appendChild(st);}
 function attackSelectedWorldMob(){
- if(worldPlayerDead||bridgeVitalsHp()<=0){worldMobNotice='角色死亡中，請先按「復活」';updateWorldMobTargetLabel();return;}
+ if(worldPlayerDead){worldMobNotice='角色死亡中，請先按「復活」';updateWorldMobTargetLabel();return;}
  if(worldMobAttackCooldown>0)return;
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const id=window.MapleForestZakumEncounter.getSelected();
@@ -4041,6 +4041,7 @@ function attackSelectedWorldMob(){
  let attackAnimDuration=420;try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}catch(animError){console.warn('角色攻擊動畫播放失敗，仍繼續執行攻擊結算：',animError);const avatar=document.getElementById('avatar');if(avatar){avatar.classList.remove('map-attack-fallback');void avatar.offsetWidth;avatar.classList.add('map-attack-fallback');}}worldMobAttackCooldown=Math.max(420,attackAnimDuration);
  let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗，改用本地傷害',err);}
  const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
+ showZakumDamageFloat(damage,mob.x,mob.y-70);
  if(result?.ok){mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);mob.name=result.name||mob.name;worldMobNotice=result.killed?`擊敗 ${mob.name}！EXP +${result.exp||0}｜楓幣 +${result.gold||0}`:`${mob.name} 受到 ${damage} 傷害`;
   if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
  }else{mob.hp=Math.max(0,mob.hp-damage);worldMobNotice=`${mob.name} 受到 ${damage} 傷害`;if(mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}}
@@ -4079,7 +4080,12 @@ canvas.addEventListener('pointerdown',e=>{
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
   if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
-  worldMobNotice='未點中部位：請點擊炎魔手臂圖像；也可再點一次手臂中央。';
+  // WZ 透明留白及動畫影格位移可能令精準框漏點；在炎魔附近點擊時，自動選取第一隻尚存手臂。
+  const z=window.MapleForestZakumEncounter.status();
+  const nearBoss=Math.abs(wx)<=620&&wy>=-900&&wy<=180;
+  const fallback=nearBoss&&z.parts.find(v=>v.id>=8800003&&v.id<=8800010&&!v.dead);
+  if(fallback&&window.MapleForestZakumEncounter.select(fallback.id)){selectedWorldMob=null;worldMobNotice='已協助選取炎魔手臂 '+fallback.id+'｜可按攻擊或自動練功';updateWorldMobTargetLabel();return;}
+  worldMobNotice='請點擊炎魔本體或手臂附近區域。';
   updateWorldMobTargetLabel();return;
  }
  let best=null,dist=Infinity;for(const mob of worldMobInstances){if(mob.dead)continue;const dx=Math.abs(mob.x-wx),dy=Math.abs((mob.y-45)-wy),d=Math.hypot(dx,dy);if(dx<115&&dy<145&&d<dist){best=mob;dist=d;}}
