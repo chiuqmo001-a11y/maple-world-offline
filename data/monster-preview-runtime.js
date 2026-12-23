@@ -4,6 +4,10 @@ const mobs=Array.isArray(R.monsters)?R.monsters:[];
 const items=Array.isArray(R.items)?R.items:[];
 const anims=new Map((window.MAPLE_MOB_ANIM_INDEX||[]).map(m=>[String(m.gameId),m]));
 const itemById=new Map(items.map(i=>[String(i.id),i]));
+const combatMobs=mobs.filter(m=>Number(m.exp)>0);
+const missingCombatAnimation=combatMobs.filter(m=>!anims.has(String(m.id))).length;
+const missingCombatDrops=combatMobs.filter(m=>!Array.isArray(m.dropTable)||!m.dropTable.length).length;
+const flyOnly=Array.from(anims.values()).filter(m=>!(m.animations?.stand||[]).length&&(m.animations?.fly||[]).length).length;
 const $=id=>document.getElementById(id);
 const canvas=$('mobCanvas'),ctx=canvas.getContext('2d');
 let current=null,action='',frame=0,timer=null,playing=false,drawToken=0;
@@ -75,7 +79,7 @@ function render(){
  const box=$('mobStats');box.replaceChildren();
  for(const pair of stats){const d=document.createElement('div');d.className='stat';const l=document.createElement('span'),b=document.createElement('b');l.textContent=pair[0];b.textContent=String(pair[1]??'未提供');d.append(l,b);box.append(d);}
  const actions=a?.animations||{},stand=actions.stand?.length||0,fly=actions.fly?.length||0;
- $('mobSummary').textContent='怪物資料 '+mobs.length+' 筆｜動畫索引 '+anims.size+' 隻｜目前：'+current.name+'（'+current.id+'）';
+ $('mobSummary').textContent='怪物資料 '+mobs.length+' 筆｜戰鬥怪物 '+combatMobs.length+' 隻｜動畫索引 '+anims.size+' 隻｜缺動畫 '+missingCombatAnimation+' 隻｜飛行待機 '+flyOnly+' 隻｜無掉落項目 '+missingCombatDrops+' 隻｜目前：'+current.name+'（'+current.id+'）';
  $('mobDataStatus').textContent=(a?'動畫動作：'+Object.keys(actions).join('、')+'。':'缺少原版動畫索引。')+(stand?' 有站立動畫。':fly?' 沒有站立動畫，地圖待機可使用飛行動畫。':' 沒有可用的站立／飛行動畫。')+((current.dropTable||[]).length?' 掉落表已建立。':' 尚無掉落表。')+' 資料來源：'+(current.sourceVersion||'未標示')+'；地圖關聯 '+(current.mapIds||[]).length+' 筆。';
  renderDrops();renderActions();
  $('dropResult').textContent='模擬結果只顯示於此預覽頁，不會加入正式背包或楓幣。';
