@@ -15,9 +15,9 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 @media (max-width:760px){#worldTouchControls{display:flex!important}} @media (max-height:600px) and (orientation:landscape){#worldTouchControls{display:flex!important}}
 /* 原版小地圖已取消顯示；不受地圖切換程式改寫 inline display 影響。 */
 #worldMinimapPanel{display:none!important;}
-/* 手機直向不顯示地圖畫布；地圖視覺操作限定在橫向。 */
+/* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
- #worldCanvasFrame{display:none!important;}
+ #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
 }
 /* 手機橫向使用 16:9 畫布與精簡介面。 */
 @media (orientation:landscape) and (max-width:1000px) and (max-height:700px){
