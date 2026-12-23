@@ -3738,6 +3738,7 @@ window.MAPWZ_INLINE_ASSETS["Tile__woodSand.img__enH1__0.png"]='assets/inline/077
 <script src="data/map-index.js"></script>
 <script src="data/map-monster-index.js"></script>
 <script src="data/raw-map-assets.js"></script>
+<script src="data/map-progression-index.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -4524,20 +4525,38 @@ function mapTrainingBand(m){
 function fillOptions(q=''){
  const term=String(q).trim().toLowerCase(),old=select.value;
  const filtered=maps.filter(m=>!term||String(m.id).includes(term)||chineseMapName(m).toLowerCase().includes(term)||String(m.info?.mapMark||'').toLowerCase().includes(term)||String(m.info?.mapName||'').toLowerCase().includes(term));
- const groups=new Map();
- for(const band of MAP_TRAINING_BANDS)groups.set(band.label,[]);
- groups.set('城鎮／任務／活動／特殊地圖',[]);
- groups.set('其他地區｜等級待核實',[]);
- for(const m of filtered){
-  const band=mapTrainingBand(m);
-  const key=band==='special'?'城鎮／任務／活動／特殊地圖':band==='unclassified'?'其他地區｜等級待核實':band;
-  groups.get(key).push(m);
+ const exactIndex=window.MAPWZ_MAP_PROGRESSION_INDEX;
+ if(Array.isArray(exactIndex?.maps)&&exactIndex.maps.length){
+  const byId=new Map(exactIndex.maps.map(v=>[String(v.mapId),v]));
+  const noMob=new Set((exactIndex.noMonsterMaps||[]).map(v=>String(v.mapId)));
+  const groups=new Map();
+  for(let start=1;start<=100;start+=10)groups.set(start+'–'+Math.min(100,start+9)+' 級',[]);
+  groups.set('101 級以上',[]);
+  groups.set('城鎮／無怪物／無法判定怪物等級',[]);
+  for(const m of filtered){
+   const id=String(m.id),p=byId.get(id);
+   if(p){
+    const lv=Math.max(1,Number(p.recommendedLevel)||1),start=Math.floor((lv-1)/10)*10+1;
+    const key=start>100?'101 級以上':start+'–'+Math.min(100,start+9)+' 級';
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({m,p});
+   }else if(noMob.has(id))groups.get('城鎮／無怪物／無法判定怪物等級').push({m,p:null});
+  }
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>a.p&&b.p?(a.p.recommendedLevel-b.p.recommendedLevel||a.m.id.localeCompare(b.m.id)):a.m.id.localeCompare(b.m.id)).map(({m,p})=>'<option value="'+esc(m.id)+'">'+esc(chineseMapName(m))+(p?'｜怪物 Lv.'+p.minMonsterLevel+'–'+p.maxMonsterLevel+'｜':'｜')+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
+  if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
+  if(filtered.length)selectMap(select.value);
+  window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,source:'actual Map.wz life + Mob.wz levels',progressionMaps:exactIndex.maps.length,noMonsterMaps:exactIndex.noMonsterMaps?.length||0,integrity:exactIndex.audit};
+  return;
  }
+ const groups=new Map();for(const band of MAP_TRAINING_BANDS)groups.set(band.label,[]);
+ groups.set('城鎮／任務／活動／特殊地圖',[]);groups.set('其他地區｜等級待核實',[]);
+ for(const m of filtered){const band=mapTrainingBand(m),key=band==='special'?'城鎮／任務／活動／特殊地圖':band==='unclassified'?'其他地區｜等級待核實':band;groups.get(key).push(m);}
  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(m=>'<option value="'+esc(m.id)+'">'+esc(chineseMapName(m))+'｜'+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
  if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
  if(filtered.length)selectMap(select.value);
- window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,trainingBands:MAP_TRAINING_BANDS.map(b=>({label:b.label,count:groups.get(b.label).length})),special:groups.get('城鎮／任務／活動／特殊地圖').length,unclassified:groups.get('其他地區｜等級待核實').length,method:'area-based provisional training bands; monster life/level not yet batch-verified'};
+ window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,trainingBands:MAP_TRAINING_BANDS.map(b=>({label:b.label,count:groups.get(b.label).length})),special:groups.get('城鎮／任務／活動／特殊地圖').length,unclassified:groups.get('其他地區｜等級待核實').length,method:'temporary area-based fallback; waiting for exact map monster index'};
 }
 function setKey(k,v){keys[k]=v;}
 window.addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','A','d','D','w','W','s','S'].includes(k)){e.preventDefault();const key=k==='ArrowLeft'||k.toLowerCase()==='a'?'left':k==='ArrowRight'||k.toLowerCase()==='d'?'right':k==='ArrowUp'||k.toLowerCase()==='w'?'up':k==='ArrowDown'||k.toLowerCase()==='s'?'down':'jump';setKey(key,true);}});
