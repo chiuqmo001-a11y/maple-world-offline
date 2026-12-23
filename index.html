@@ -3794,6 +3794,9 @@ function getWorldMobImage(key){
  if(!im){const url=window.getMapleMobEmbeddedFrameURL?.(key);if(!url)return null;im=new Image();im.src=url;worldMobImageCache.set(key,im);}
  return im.complete&&im.naturalWidth?im:null;
 }
+let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
+let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
+let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
 function worldMobGroundAt(targetX){
  const segs=footholds.filter(s=>Math.abs(s.x2-s.x1)>40);if(!segs.length)return {x:targetX,y};
  let best=null,bestScore=Infinity;
@@ -3834,9 +3837,7 @@ function updateWorldMobTargetLabel(){
  if(revive)revive.style.display=hp<=0?'inline-block':'none';
 }
 function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapCombat?.getPlayerVitals?.()?.hp)||0);}catch(e){return 0;}}
-let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
-let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
-let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
+
 function resetWorldMobInstances(){
  // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）完全禁止生成怪物。
  if(isMonsterFreeVillage()){
