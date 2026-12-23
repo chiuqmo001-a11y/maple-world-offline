@@ -3838,6 +3838,7 @@ function ensureWorldMobAttackPanel(){
  const panel=document.createElement('div');panel.id='worldMobAttackPanel';panel.style.cssText='position:static;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:10px 12px;border:1px solid #8da77e;border-radius:10px;background:rgba(12,25,18,.72);color:#fff;font:13px system-ui;';
  const label=document.createElement('span');label.id='worldMobTargetLabel';label.textContent=worldMobNotice;
  const hpLabel=document.createElement('span');hpLabel.id='worldPlayerHpLabel';hpLabel.style.cssText='color:#ffcf87;font-weight:700';hpLabel.textContent='玩家 HP';
+ const partsLabel=document.createElement('span');partsLabel.id='worldZakumPartsLabel';partsLabel.style.cssText='flex-basis:100%;line-height:1.55;color:#d9e8d4;font-size:12px';partsLabel.textContent='炎魔部位血量載入中';
  const attack=document.createElement('button');attack.id='worldMobAttackButton';attack.type='button';attack.textContent='攻擊';attack.style.cssText='padding:8px 16px;border:0;border-radius:8px;background:#d97726;color:white;font-weight:700;';attack.disabled=true;attack.addEventListener('click',attackSelectedWorldMob);
  const revive=document.createElement('button');revive.id='worldMobRespawnButton';revive.type='button';revive.textContent='復活';revive.style.cssText='display:none;padding:8px 16px;border:0;border-radius:8px;background:#4f8b62;color:white;font-weight:700;';
  revive.addEventListener('click',()=>{
@@ -3853,7 +3854,7 @@ function ensureWorldMobAttackPanel(){
   worldMobNotice='角色已復活，短暫無敵保護中。';
   updateWorldMobTargetLabel();
  });
- panel.append(label,hpLabel,attack,revive);host.append(panel);
+ panel.append(label,hpLabel,attack,revive,partsLabel);host.append(panel);
 }
 function updateWorldMobTargetLabel(){
  ensureWorldMobAttackPanel();
@@ -3862,6 +3863,7 @@ function updateWorldMobTargetLabel(){
   const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
   if(label)label.textContent=part?`${part.name}｜HP ${part.hp}/${part.maxHp}`:`殘暴炎魔｜${z.armsDown?'手臂全數擊破，可攻擊本體':'手臂尚未全數擊破'}`;
   if(button)button.disabled=worldPlayerDead||bridgeVitalsHp()<=0||worldMobAttackCooldown>0||!part;
+  const partsLabel=document.getElementById('worldZakumPartsLabel');if(partsLabel)partsLabel.textContent=z.parts.map(v=>`${v.id===8800002?'本體':v.name.replace('殘暴炎魔','炎魔')}：${v.dead?'已擊破':Math.ceil(v.hp).toLocaleString()+'/'+Math.ceil(v.maxHp).toLocaleString()}`).join('　｜　');
   const hpLabel=document.getElementById('worldPlayerHpLabel');if(hpLabel)hpLabel.textContent=`玩家 HP ${bridgeVitalsHp()}`;
   const revive=document.getElementById('worldMobRespawnButton');if(revive)revive.style.display=bridgeVitalsHp()<=0?'inline-block':'none';
   return;
@@ -3969,7 +3971,7 @@ function updateWorldMobAI(dt,time){
    }
   }else mob.aiState='idle';
  }
- if(window.MapleForestZakumEncounter?.isActive())window.MapleForestZakumEncounter.updateAI(time);
+ if(window.MapleForestZakumEncounter?.isActive())window.MapleForestZakumEncounter.updateAI(time,protectedNow);
  const hp=document.getElementById('worldPlayerHpLabel');
  if(hp&&bridge?.getPlayerVitals){const v=bridge.getPlayerVitals();hp.textContent=`玩家 HP ${v.hp}/${v.maxHp}`;}
 }
@@ -4006,7 +4008,7 @@ function drawWorldMobInstances(time){
 function attackSelectedWorldMob(){
  if(worldPlayerDead||bridgeVitalsHp()<=0){worldMobNotice='角色死亡中，請先按「復活」';updateWorldMobTargetLabel();return;}
  if(worldMobAttackCooldown>0)return;
- if(String(current?.id)==='280030000'&&window.MapleForestZakumEncounter?.isActive()){
+ if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const id=window.MapleForestZakumEncounter.getSelected();
   const result=id?window.MapleForestZakumEncounter.hit(id):{ok:false,message:'請先點選炎魔手臂。'};
   worldMobAttackCooldown=420;worldMobNotice=result.message||(result.killed?'部位已擊破':`造成 ${result.damage||0} 傷害`);updateWorldMobTargetLabel();return;
