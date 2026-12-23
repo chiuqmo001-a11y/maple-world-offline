@@ -13,11 +13,13 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 })();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17251f"><title>楓葉森林 V48 - 物件型地圖視覺複核版</title>
 <style>
 @media (max-width:760px){#worldTouchControls{display:flex!important}} @media (max-height:600px) and (orientation:landscape){#worldTouchControls{display:flex!important}}
-/* 手機橫向：地圖維持 16:9，依可用高度縮小，並隱藏原版小地圖以免擠壓操作區。 */
-@media (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){
- #worldCanvas{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(100svh - 220px)!important;aspect-ratio:16/9!important;margin:0 auto!important;}
- #worldCanvas{width:min(100%,calc((100svh - 220px)*16/9))!important;}
- #worldMinimapPanel{display:none!important;}
+/* 原版小地圖已取消顯示；不受地圖切換程式改寫 inline display 影響。 */
+#worldMinimapPanel{display:none!important;}
+/* 手機橫向畫布尺寸由 JS 依實際視窗計算，這裡只固定比例與置中。 */
+@media (orientation:landscape) and (max-width:1000px) and (max-height:700px){
+ #worldCanvas{display:block!important;height:auto!important;max-width:100%!important;aspect-ratio:900/506!important;margin:0 auto!important;}
+ #worldCanvas{width:100%!important;}
+ #worldCanvasFrame{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;}
  #worldMapExtraInfo{gap:5px!important;margin-top:5px!important;}
 }
 
@@ -3737,6 +3739,27 @@ let mapLoadSequence=0;
 window.MAPWZ_V55_MAP_INDEX_AUDIT={total:maps.length,linked:maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,sourceMaps:maps.length-maps.filter(m=>m.info?.link!==undefined&&m.info?.link!==null&&m.info?.link!=='').length,lazySceneFiles:true};
 const canvas=document.getElementById('worldCanvas');
 if(!canvas||!maps.length)return;
+const worldCanvasFrame=document.getElementById('worldCanvasFrame');
+function fitWorldCanvasToLandscape(){
+ const landscape=window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
+ if(landscape){
+  const availableW=Math.max(180,window.innerWidth-28);
+  const availableH=Math.max(120,window.innerHeight-245);
+  const cssW=Math.floor(Math.min(availableW,availableH*900/506));
+  const cssH=Math.floor(cssW*506/900);
+  canvas.style.setProperty('width',cssW+'px','important');
+  canvas.style.setProperty('height',cssH+'px','important');
+  canvas.style.setProperty('max-width','100%','important');
+  if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
+ }else{
+  canvas.style.removeProperty('width');canvas.style.removeProperty('height');canvas.style.removeProperty('max-width');
+ }
+ const minimap=document.getElementById('worldMinimapPanel');
+ if(minimap)minimap.style.setProperty('display','none','important');
+}
+fitWorldCanvasToLandscape();
+window.addEventListener('resize',fitWorldCanvasToLandscape,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(fitWorldCanvasToLandscape,150));
 const ctx=canvas.getContext('2d');
 const avatar=document.getElementById('avatar');
 const search=document.getElementById('worldMapSearch');
