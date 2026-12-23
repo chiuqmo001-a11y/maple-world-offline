@@ -8,6 +8,7 @@ const combatMobs=mobs.filter(m=>Number(m.exp)>0);
 const missingCombatAnimation=combatMobs.filter(m=>!anims.has(String(m.id))).length;
 const missingCombatDrops=combatMobs.filter(m=>!Array.isArray(m.dropTable)||!m.dropTable.length).length;
 const flyOnly=Array.from(anims.values()).filter(m=>!(m.animations?.stand||[]).length&&(m.animations?.fly||[]).length).length;
+const missingFrameCount=Array.from(anims.values()).reduce((sum,m)=>sum+Object.entries(m.animations||{}).reduce((n,pair)=>n+pair[1].filter(f=>!window.MAPLE_MOB_FRAME_OFFSETS?.[String(m.mobId)+'/'+pair[0]+'/'+String(f.f)]).length,0),0);
 const $=id=>document.getElementById(id);
 const canvas=$('mobCanvas'),ctx=canvas.getContext('2d');
 let current=null,action='',frame=0,timer=null,playing=false,drawToken=0;
