@@ -22,6 +22,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: scene-viewport-fill-test
+          filter: blob:none
+          sparse-checkout: |
+            /data/maps/
+            /data/map-index.js
+            /data/raw-map-assets.js
+            /data/wz-gameplay-data.js
+            /data/map-progression-index.js
+            /scripts/build-map-progression-index.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
