@@ -32,7 +32,8 @@ function getMonster(id){
  return monsters.find(m=>String(m.id)===raw)||monsters.find(m=>String(m.sourceId)===raw)||monsters.find(m=>String(m.id).endsWith("-"+raw))||null;
 }
 function equipmentTotals(){try{return window.MapleForestEquipment?.getTotals?.()||{atk:0,def:0,str:0,dex:0};}catch(e){return {atk:0,def:0,str:0,dex:0};}}
-function getPlayerAttack(){const e=equipmentTotals();return Math.max(1,baseAtk+(Number(e.atk)||0)+Math.floor((Number(e.str)||0)*.25));}
+function getPlayerAttack(){try{const actual=window.MapleForestCharacterState?.getAttack?.();if(Number.isFinite(Number(actual)))return Math.max(1,Number(actual));}catch(e){}const e=equipmentTotals();return Math.max(1,baseAtk+(Number(e.atk)||0)+Math.floor((Number(e.str)||0)*.25));}
+function getPlayerDefense(){try{const actual=window.MapleForestCharacterState?.getDefense?.();if(Number.isFinite(Number(actual)))return Math.max(0,Number(actual));}catch(e){}return Math.max(0,Number(equipmentTotals().def)||0);}
 function hit(id,currentHp,overrideDamage){
  const m=getMonster(id);if(!m)return {ok:false,message:"找不到怪物資料："+id};
  const hp=Math.max(0,Number(currentHp)||Number(m.hp)||1);
@@ -44,7 +45,7 @@ function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,mp:state.mp,max
 function spendMp(amount){const cost=Math.max(0,Math.floor(Number(amount)||0));if(state.mp<cost)return {ok:false,message:"MP 不足",mp:state.mp,maxMp:state.maxMp};state.mp=Math.max(0,state.mp-cost);render();return {ok:true,spent:cost,mp:state.mp,maxMp:state.maxMp};}
 function restoreMp(amount){const n=Math.max(0,Math.floor(Number(amount)||0)),before=state.mp;state.mp=Math.min(state.maxMp,state.mp+n);render();return {ok:state.mp>before,restored:state.mp-before,mp:state.mp,maxMp:state.maxMp};}
 function receiveMonsterAttack(id){
- const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-(Number(equipmentTotals().def)||0)*.2));
+ const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-getPlayerDefense()*.2));
  state.hp=Math.max(0,state.hp-damage);render();return {ok:true,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0};
 }
 function healPlayer(amount){const before=state.hp;state.hp=Math.min(state.maxHp,state.hp+Math.max(0,Number(amount)||0));render();return {ok:state.hp>before,healed:state.hp-before,hp:state.hp,maxHp:state.maxHp};}
