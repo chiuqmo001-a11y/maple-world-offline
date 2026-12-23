@@ -17,6 +17,7 @@ const mapIndex=JSON.parse(fs.readFileSync(path.join(root,"data/map-index.js"),"u
 const gameplay=readJsonAssignment(path.join(root,"data/wz-gameplay-data.js"),"window.MAPLE_WZ_GAMEPLAY_DATA=");
 const monsterById=new Map(gameplay.monsters.map(m=>[String(m.id),m]));
 const mapById=new Map(mapIndex.map(m=>[String(m.id),m]));
+const mapByNum=new Map(mapIndex.map(m=>[String(parseInt(m.id,10)),m]));
 const mapDir=path.join(root,"data/maps");
 const files=new Set(fs.readdirSync(mapDir).filter(f=>f.endsWith(".json")));
 const assetText=fs.readFileSync(path.join(root,"data/raw-map-assets.js"),"utf8");
@@ -74,7 +75,7 @@ function resolvedLife(id,seen=new Set()){
  if(life.length)return life;
  const link=scene.info?.link;
  if(link!==undefined&&link!==null&&String(link)!==""){
-  const target=mapById.get(String(link))||mapById.get(String(parseInt(String(link),10)));
+  const target=mapById.get(String(link))||mapByNum.get(String(parseInt(String(link),10)));
   if(target)return resolvedLife(String(target.id),seen);
   unresolvedLinks.push({mapId:id,link:String(link)});
  }
