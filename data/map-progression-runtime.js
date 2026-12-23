@@ -9,6 +9,7 @@ const monsters=Array.isArray(R.monsters)?R.monsters:[];
 const KEY="mf_map_progression_v1";
 function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");return {level:Math.max(1,Number(s.level)||1),hp:Math.max(1,Number(s.hp)||100),maxHp:Math.max(1,Number(s.maxHp)||100),totalExp:Math.max(0,Number(s.totalExp)||0)};}catch(e){return {level:1,hp:100,maxHp:100,totalExp:0};}}
 const state=read();
+if(state.totalExp===0){const prior=Number(window.MapleForestRewards?.getState?.()?.exp)||0;if(prior>0)state.totalExp=prior;}
 const baseLevel=Math.max(1,Number($("level")?.textContent)||1);
 const baseAtk=Math.max(1,Number($("atk")?.textContent)||4);
 const baseHp=100;
