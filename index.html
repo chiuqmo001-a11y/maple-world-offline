@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 /* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
+ /* 直向強制縮小地圖，避免被 canvas 原始 width:100% 撐滿。 */
+ #worldCanvasFrame{position:relative!important;width:100%!important;min-height:0!important;justify-content:center!important;align-items:center!important;}
+ #worldCanvas{display:block!important;width:min(88vw,560px)!important;height:auto!important;max-width:calc(100vw - 32px)!important;aspect-ratio:16/9!important;}
+ #worldVitalsHud{display:flex!important;width:min(168px,48%)!important;top:6px!important;left:6px!important;font-size:10px!important;padding:5px 6px!important;}
 }
 /* 手機橫向使用 16:9 畫布與精簡介面。 */
 @media (orientation:landscape) and (max-width:1000px) and (max-height:700px){
