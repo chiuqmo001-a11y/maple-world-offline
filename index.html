@@ -41,10 +41,11 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 <input id="worldMapSearch" type="search" placeholder="搜尋中文地圖名稱／地圖 ID…" style="min-width:180px;flex:1">
 <select id="worldMapSelect" style="min-width:220px;flex:2"></select>
 </div>
-<div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div style="background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas>
 </div>
+<div class="muted" style="margin:8px 0">地圖素材與操作說明：共 677 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
+<div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div id="worldMapExtraInfo" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
 <div id="worldMinimapPanel" style="position:static;width:100%;max-width:none;padding:8px;background:rgba(13,25,19,.72);border:1px solid #617b62;border-radius:9px;box-shadow:none;text-align:left;pointer-events:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:12px;font-weight:800;color:#f1d59b">原版小地圖</div><img id="worldMinimapImage" alt="目前地圖的原版小地圖" style="display:none;max-width:180px;max-height:100px;object-fit:contain;image-rendering:pixelated"><div id="worldMinimapEmpty" style="font-size:11px;line-height:1.45;color:#c8d2c0">載入中…</div><div id="worldMinimapId" style="font-size:10px;color:#b9c6b3"></div></div>
 </div>
@@ -3787,16 +3788,8 @@ function updateWorldMobTargetLabel(){
 }
 function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapCombat?.getPlayerVitals?.()?.hp)||0);}catch(e){return 0;}}
 function resetWorldMobInstances(){
- // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）先保持完全無怪物。
- // 這個判斷放在所有怪物候選生成之前，確保切入地圖或重置場景時都不會重新生成。
- const selectedMapId=String(selectedRecord?.id||'').replace(/^0+/, '');
- const sceneMapId=String(current?.id||'').replace(/^0+/, '');
- const selectedMapMark=String(selectedRecord?.info?.mapMark||'');
- const sceneMapMark=String(current?.info?.mapMark||'');
- const mapMark=selectedMapMark||sceneMapMark;
- // selectedRecord 是地圖選單選取的原始地圖紀錄；current 是載入後場景。
- // 任一來源確認為菇菇村，就禁止生成，避免場景合併後遺失 id/mapMark。
- if(selectedMapId==='1'||sceneMapId==='1'||mapMark==='MushroomVillage'){
+ // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）完全禁止生成怪物。
+ if(isMonsterFreeVillage()){
   worldMobInstances=[];selectedWorldMob=null;worldMobNotice='菇菇村｜目前此地圖不生成怪物';
   updateWorldMobTargetLabel();
   return;
@@ -3881,7 +3874,14 @@ function updateWorldMobAI(dt,time){
  const hp=document.getElementById('worldPlayerHpLabel');
  if(hp&&bridge?.getPlayerVitals){const v=bridge.getPlayerVitals();hp.textContent=`玩家 HP ${v.hp}/${v.maxHp}`;}
 }
+function isMonsterFreeVillage(){
+ const selectedId=String(selectedRecord?.id||'').replace(/^0+/, '');
+ const sceneId=String(current?.id||'').replace(/^0+/, '');
+ return selectedId==='1'||sceneId==='1'||selectedRecord?.info?.mapMark==='MushroomVillage'||current?.info?.mapMark==='MushroomVillage';
+}
 function drawWorldMobInstances(time){
+ // 菇菇村是無怪物起始村；繪圖層再做一次硬性攔截，避免殘留實例被畫回畫布。
+ if(isMonsterFreeVillage()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
  if(!worldMobInstances.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
  for(const inst of worldMobInstances){
   if(inst.dead)continue;
@@ -4219,7 +4219,7 @@ function updateInfo(){
  const noBack=c.backs===0?'本圖沒有獨立背景配置。':'';
  const linkNote=selectedRecord&&selectedRecord.id!==current.id?`依原始 MapWZ link 共用 ${current.id} 的場景。`:'';
  const missNote=assets.miss?`仍有 ${assets.miss} 個原始素材引用未找到；不使用其他圖片替代。`:'目前已載入的素材均對應原始 WZ；不使用替代圖片。';
- status.textContent=`${linkNote}${noTiles}${noBack}${missNote}｜跌落測試 HP ${worldFallHP}/${worldFallMaxHP}｜依各地圖底界判定跌落，扣 10 HP 並返回進圖起點；怪物已接入地圖測試，可點選怪物攻擊。`;
+ status.textContent=`${linkNote}${noTiles}${noBack}${missNote}｜跌落測試 HP ${worldFallHP}/${worldFallMaxHP}｜依各地圖底界判定跌落，扣 10 HP 並返回進圖起點。`;
 }
 function updateOriginalMinimap(m,resolved=null){
  const image=document.getElementById('worldMinimapImage');
@@ -4368,7 +4368,7 @@ function step(t){
 }
 select.addEventListener('change',()=>selectMap(select.value));
 search.addEventListener('input',()=>fillOptions(search.value));
-const tabBtn=document.querySelector('[data-tab="world"]');if(tabBtn)tabBtn.addEventListener('click',()=>{const village=maps.find(m=>String(m.id)==='000000001'||String(m.id)==='00000001'||String(parseInt(m.id,10))==='1');if(village&&String(select.value)!==String(village.id)){select.value=village.id;selectMap(village.id);}if(!raf){last=0;raf=requestAnimationFrame(step);}});
+const tabBtn=document.querySelector('[data-tab="world"]');if(tabBtn)tabBtn.addEventListener('click',()=>{const village=maps.find(m=>String(m.id)==='000000001'||String(m.id)==='00000001'||String(parseInt(m.id,10))==='1');if(village){select.value=village.id;selectMap(village.id);}if(!raf){last=0;raf=requestAnimationFrame(step);}});
 window.addEventListener('blur',()=>{keys={};});
 fillOptions('');const villageMap=maps.find(m=>String(m.id)==='000000001'||String(m.id)==='00000001'||String(parseInt(m.id,10))==='1');select.value=villageMap?.id||(maps[0]?.id||'');selectMap(select.value);
 last=0;raf=requestAnimationFrame(step);
