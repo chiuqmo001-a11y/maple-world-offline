@@ -1,0 +1,68 @@
+/* MapleForest map-first progression bridge v1
+ * One authoritative player/monster state for map combat, XP, level, HP and MP-facing APIs.
+ */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const R=window.MAPLE_REBUILD_DATA?.resources||{};
+const monsters=Array.isArray(R.monsters)?R.monsters:[];
+const KEY="mf_map_progression_v1";
+function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");return {level:Math.max(1,Number(s.level)||1),hp:Math.max(1,Number(s.hp)||100),maxHp:Math.max(1,Number(s.maxHp)||100),totalExp:Math.max(0,Number(s.totalExp)||0)};}catch(e){return {level:1,hp:100,maxHp:100,totalExp:0};}}
+const state=read();
+const baseLevel=Math.max(1,Number($("level")?.textContent)||1);
+const baseAtk=Math.max(1,Number($("atk")?.textContent)||4);
+const baseHp=100;
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function required(level){return Math.floor(100*Math.pow(Math.max(1,level),1.35));}
+function levelFromTotal(total){let lv=1,remain=Math.max(0,total);while(lv<250){const need=required(lv);if(remain<need)break;remain-=need;lv++;}return {level:lv,into:remain,need:required(lv)};}
+function render(){
+ const p=levelFromTotal(state.totalExp);state.level=p.level;
+ const level=$("level"),exp=$("exp"),hp=$("hp");
+ if(level)level.textContent=String(state.level);
+ if(exp)exp.textContent=p.into+" / "+p.need;
+ if(hp)hp.textContent=Math.ceil(state.hp)+" / "+state.maxHp;
+ const atk=$("atk");if(atk)atk.textContent=String(getPlayerAttack());
+ const status=$("homeStatus");if(status)status.textContent="地圖角色狀態已同步｜Lv."+state.level+"｜EXP "+p.into+"/"+p.need+"｜HP "+Math.ceil(state.hp)+"/"+state.maxHp;
+ save();
+}
+function getMonster(id){
+ const raw=String(id??"");
+ return monsters.find(m=>String(m.id)===raw)||monsters.find(m=>String(m.sourceId)===raw)||monsters.find(m=>String(m.id).endsWith("-"+raw))||null;
+}
+function equipmentTotals(){try{return window.MapleForestEquipment?.getTotals?.()||{atk:0,def:0,str:0,dex:0};}catch(e){return {atk:0,def:0,str:0,dex:0};}}
+function getPlayerAttack(){const e=equipmentTotals();return Math.max(1,baseAtk+(Number(e.atk)||0)+Math.floor((Number(e.str)||0)*.25));}
+function hit(id,currentHp,overrideDamage){
+ const m=getMonster(id);if(!m)return {ok:false,message:"找不到怪物資料："+id};
+ const hp=Math.max(0,Number(currentHp)||Number(m.hp)||1);
+ const damage=Math.max(1,Math.floor(Number(overrideDamage)||getPlayerAttack()));
+ const next=Math.max(0,hp-damage),killed=next<=0;
+ return {ok:true,id:String(m.id),name:m.name||String(id),damage,hp:next,maxHp:Math.max(1,Number(m.hp)||hp),killed,exp:Math.max(0,Number(m.exp)||0),gold:Math.max(1,Math.floor((Number(m.level)||1)*1.5+Math.random()*Math.max(1,Number(m.level)||1)))};
+}
+function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,level:state.level};}
+function receiveMonsterAttack(id){
+ const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-(Number(equipmentTotals().def)||0)*.2));
+ state.hp=Math.max(0,state.hp-damage);render();return {ok:true,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0};
+}
+function healPlayer(amount){const before=state.hp;state.hp=Math.min(state.maxHp,state.hp+Math.max(0,Number(amount)||0));render();return {ok:state.hp>before,healed:state.hp-before,hp:state.hp,maxHp:state.maxHp};}
+function respawnPlayer(){state.hp=state.maxHp;render();return {ok:true,hp:state.hp,maxHp:state.maxHp};}
+function gainExp(amount,source){
+ const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return;
+ const before=state.level;state.totalExp+=n;render();
+ if(state.level>before){state.hp=state.maxHp;render();window.dispatchEvent(new CustomEvent("mapleforest:level-up",{detail:{level:state.level,previousLevel:before,exp:n,source:String(source||"地圖狩獵")}}));}
+}
+function bindRewards(){
+ const api=window.MapleForestRewards;if(!api||api.__mapProgressionBound)return false;
+ const original=api.addExp;
+ api.addExp=function(amount,source){const result=original.call(this,amount,source);gainExp(amount,source);return result;};
+ api.__mapProgressionBound=true;
+ return true;
+}
+window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,receiveMonsterAttack,healPlayer,respawnPlayer};
+window.MapleForestMapProgression={getState:()=>JSON.parse(JSON.stringify(state)),gainExp,refresh:render,requiredExp:required};
+if(!bindRewards()){
+ const timer=setInterval(()=>{if(bindRewards()){clearInterval(timer);}},100);
+}
+window.addEventListener("mapleforest:quest-reward-granted",e=>{const n=Math.max(0,Number(e.detail?.exp)||0);if(n)gainExp(n,"任務獎勵");});
+window.addEventListener("mapleforest:equipment-changed",render);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render();
+})();
