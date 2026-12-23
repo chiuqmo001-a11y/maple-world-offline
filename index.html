@@ -3768,7 +3768,7 @@ function ensureWorldMobAttackPanel(){
  revive.addEventListener('click',()=>{
   const result=window.MapleForestMapCombat?.respawnPlayer?.();
   if(!result?.ok)return;
-  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x-canvas.width/WORLD_ZOOM/2;cameraY=(y-50)-canvas.height/WORLD_ZOOM/2;}
+  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;}
   vx=0;vy=0;grounded=true;for(const k of ['left','right','up','down','jump'])keys[k]=false;
   worldMobInvulnerableUntil=performance.now()+2500;
   worldPlayerDead=false;worldPlayerDeathStartedAt=0;worldPlayerDeadPoseApplied=false;
@@ -3910,7 +3910,7 @@ function attackSelectedWorldMob(){
 }
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
- const wx=x+(sx-canvas.width/2)/WORLD_ZOOM,wy=(y-50)+(sy-canvas.height/2)/WORLD_ZOOM;
+ const wx=x+(sx-canvas.width/2)/2.5,wy=(y-50)+(sy-canvas.height/2)/2.5;
  let best=null,dist=Infinity;for(const mob of worldMobInstances){if(mob.dead)continue;const dx=Math.abs(mob.x-wx),dy=Math.abs((mob.y-45)-wy),d=Math.hypot(dx,dy);if(dx<115&&dy<145&&d<dist){best=mob;dist=d;}}
  if(best){selectedWorldMob=best.uid;worldMobNotice='已選取怪物';updateWorldMobTargetLabel();}
 });
@@ -3918,7 +3918,6 @@ window.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.repeat){
 setInterval(()=>{if(worldMobAttackCooldown>0)worldMobAttackCooldown=Math.max(0,worldMobAttackCooldown-100);updateWorldMobTargetLabel();},100);
 
 let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
-const WORLD_ZOOM=1.0; // V55.1.5: world pixels per canvas pixel, shared by rendering and input
 let keys={},last=0,raf=0,cameraX=0,cameraY=0,loaded=0,missing=0;
 let entrySpawn=null,worldFallHP=100,worldFallMaxHP=100,fallRespawnLock=0,mapFallBoundary=Infinity;
 const assetPath=(kind,parts)=>'assets/'+kind+'__'+parts+'.png';
@@ -4006,18 +4005,6 @@ function sceneFallBoundary(m,b){
  return b.bottom+100;
 }
 function spawnAt(m){
- // V55.1.7: prefer the original start portal, then a nearby foothold.
- const portals=Object.values(m.portal||{}).filter(p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y))&&p.x!=null&&p.y!=null);
- const start=portals.find(p=>p.pn==='sp')||portals.find(p=>p.name==='sp')||portals.find(p=>Number(p.pt)===0);
- if(start){
-  const sx=Number(start.x),sy=Number(start.y);let floor=null,score=Infinity;
-  for(const f of allFootholds(m)){
-   const dx=f.x2-f.x1;if(!Number.isFinite(dx)||Math.abs(dx)<1||sx<Math.min(f.x1,f.x2)||sx>Math.max(f.x1,f.x2))continue;
-   const fy=f.y1+(f.y2-f.y1)*(sx-f.x1)/dx;
-   const d=fy-sy;if(d>=-15&&d<=120&&d<score){floor=fy;score=d;}
-  }
-  return {x:sx,y:floor??sy};
- }
  let best=null;
  for(const groups of Object.values(m.foothold||{})){
   for(const chain of Object.values(groups||{})){
@@ -4070,35 +4057,20 @@ function drawBacks(front){
   const parX=(Number(b.cx)||0)/100,parY=(Number(b.cy)||0)/100;
   const bx=(Number(b.x)||0)+cameraX*(1-parX),by=(Number(b.y)||0)+cameraY*(1-parY);
   const alpha=Math.max(0,Math.min(255,Number(b.a??255)))/255;
-  const type=Number(b.type)||0;
-  const repeatX=[1,3,4,6,7].includes(type),repeatY=[2,3,5,6,7].includes(type);
-  const stepX=Math.max(1,Math.abs(Number(b.rx)||im.width)),stepY=Math.max(1,Math.abs(Number(b.ry)||im.height));
-  const vw=canvas.width/WORLD_ZOOM,vh=canvas.height/WORLD_ZOOM;
-  const left=x-vw/2,right=x+vw/2,top=y-50-vh/2,bottom=y-50+vh/2;
-  const meta=window.MAPWZ_ASSET_META?.[key]||{};
-  const ox=Number(meta.originX)||0,oy=Number(meta.originY)||0;
-  const startX=repeatX?bx+Math.floor((left-bx+ox-im.width)/stepX)*stepX:bx;
-  const startY=repeatY?by+Math.floor((top-by+oy-im.height)/stepY)*stepY:by;
-  const endX=repeatX?right+Math.abs(ox)+stepX:bx;
-  const endY=repeatY?bottom+Math.abs(oy)+stepY:by;
   ctx.save();ctx.globalAlpha=alpha;
-  let count=0;
-  for(let yy=startY;yy<=endY&&count<4096;yy+=stepY){
-   for(let xx=startX;xx<=endX&&count<4096;xx+=stepX){drawAssetAt(url,xx,yy,Number(b.f)===1);count++;if(!repeatX)break;}
-   if(!repeatY)break;
-  }
+  if(Number(b.type)===1||Number(b.type)===2){
+   const stepX=Math.max(1,im.width);
+   for(let xx=bounds.left-stepX;xx<bounds.right+stepX;xx+=stepX)drawAssetAt(url,xx+(Number(b.x)||0)+cameraX*(1-parX),by,Number(b.f)===1);
+  }else drawAssetAt(url,bx,by,Number(b.f)===1);
   ctx.restore();
  }
 }
 function drawScene(){
- // Synchronize before drawing, not only during the physics step.
- cameraX=x-canvas.width/WORLD_ZOOM/2;
- cameraY=y-50-canvas.height/WORLD_ZOOM/2;
 
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.save();ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-cameraX,-cameraY);
+ ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
  // 所有地圖統一使用原始 WZ 背景、地磚、物件資料繪製。
  // 不再對 105040316 套用單張重建背景，避免放大木紋覆蓋原始場景圖層。
  drawBacks(false);
@@ -4114,12 +4086,12 @@ function drawScene(){
   for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
  }
  drawBacks(true);
- // 原始 foothold 僅在開啟平台線檢視時繪製；不影響碰撞與地圖資料。
+ // 所有地圖都顯示原始 WZ foothold 平台線；105040316 加強顏色，避免背景覆蓋後看不見。
  ctx.save();
  ctx.strokeStyle=String(current?.id)==='105040316'?'rgba(54,190,91,.96)':'rgba(35,95,48,.28)';
  ctx.lineWidth=String(current?.id)==='105040316'?3.5:2;
  ctx.lineCap='round';
- for(const s of (document.getElementById('worldShowPlatforms')?.checked ? footholds : [])){
+ for(const s of footholds){
   if(Math.abs(s.x2-s.x1)<1)continue;
   ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();
  }
@@ -4135,10 +4107,9 @@ function drawScene(){
   else if(face<0){ctx.translate(px+pw/2,0);ctx.scale(-1,1);ctx.drawImage(avatar,-pw/2,py,pw,ph);}
   else ctx.drawImage(avatar,px,py,pw,ph);ctx.restore();
  }
- ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
  ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,8,205,26);
  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(`X ${Math.round(x)}  Y ${Math.round(y)}`,16,26);
- ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,38,190,22);ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(`地圖怪物：${worldMobInstances.length} 隻（離線素材）`,16,53);ctx.restore();
+ ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,38,190,22);ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(`地圖怪物：${worldMobInstances.length} 隻（離線素材）`,16,53);
 
 }
 function hasSceneContent(m){
@@ -4265,9 +4236,9 @@ async function selectMap(id){
  }
  if(sequence!==mapLoadSequence)return;
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
- const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;{const v=window.MapleForestMapCombat?.getPlayerVitals?.();if(v){worldFallHP=v.hp;worldFallMaxHP=v.maxHp;}}fallRespawnLock=0;resetWorldMobInstances();
- const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
- cameraX=x-viewW*0.5;cameraY=(y-50)-viewH*0.5;
+ const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
+ const WORLD_ZOOM=2.5;const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
+ cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
 }
 function fillOptions(q=''){
@@ -4343,19 +4314,17 @@ function step(t){
   }
   // 跌出地圖底界：扣除 10 點測試 HP，回到進入此地圖時記錄的起始點。
   if(entrySpawn && y>mapFallBoundary && fallRespawnLock<=0){
-   const fallResult=window.MapleForestMapCombat?.applyFallDamage?.(10);
-   if(fallResult?.ok){worldFallHP=fallResult.hp;worldFallMaxHP=fallResult.maxHp;}
-   else worldFallHP=Math.max(0,worldFallHP-10);
+   worldFallHP=Math.max(0,worldFallHP-10);
    x=entrySpawn.x;y=entrySpawn.y;vx=0;vy=0;grounded=true;keys.jump=false;
-   cameraX=x-canvas.width/WORLD_ZOOM/2;cameraY=(y-50)-canvas.height/WORLD_ZOOM/2;
+   cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;
    fallRespawnLock=0.8;
    const hpText=`跌落！HP -10（${worldFallHP}/${worldFallMaxHP}），已返回地圖起點。`;
    status.textContent=hpText;
   }
   if(fallRespawnLock>0)fallRespawnLock=Math.max(0,fallRespawnLock-dt);
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
-  const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
-  cameraX=x-viewW*.5;cameraY=(y-50)-viewH*.5;
+  const viewW=canvas.width/2.5,viewH=canvas.height/2.5;
+  cameraX=x-viewW*.5;cameraY=y-viewH*.5;
  }
  drawScene();raf=requestAnimationFrame(step);
 }
@@ -4371,7 +4340,6 @@ last=0;raf=requestAnimationFrame(step);
 
 
 
-
-<script id="world-platform-overlay-control">(()=>{const canvas=document.getElementById('worldCanvas');if(!canvas)return;const label=document.createElement('label');label.style.cssText='display:block;margin:6px 0;color:inherit';const input=document.createElement('input');input.type='checkbox';input.id='worldShowPlatforms';label.append(input,document.createTextNode(' 顯示原始平台線（僅供地圖測試）'));canvas.insertAdjacentElement('beforebegin',label);})();</script>
+<script id="map105040316-v32-background">(()=>{const img=new Image();window.MAP105040316_BG=img;img.onload=()=>console.info("105040316 reconstructed background loaded",img.naturalWidth,img.naturalHeight);img.src='assets/inline/bcce8c174d4dc7fcba692a8e59874db2cf0e72e2ca7e45507d5a149dca121b49.webp';})();</script>
 </body></html>
 
