@@ -3863,6 +3863,7 @@ function updateWorldMobTargetLabel(){
   if(label)label.textContent=part?`${part.name}｜HP ${part.hp}/${part.maxHp}`:`殘暴炎魔｜${z.armsDown?'手臂全數擊破，可攻擊本體':'手臂尚未全數擊破'}`;
   if(button)button.disabled=worldPlayerDead||bridgeVitalsHp()<=0||worldMobAttackCooldown>0||!part;
   const hpLabel=document.getElementById('worldPlayerHpLabel');if(hpLabel)hpLabel.textContent=`玩家 HP ${bridgeVitalsHp()}`;
+  const revive=document.getElementById('worldMobRespawnButton');if(revive)revive.style.display=bridgeVitalsHp()<=0?'inline-block':'none';
   return;
  }const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
@@ -3876,8 +3877,9 @@ function updateWorldMobTargetLabel(){
 function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapCombat?.getPlayerVitals?.()?.hp)||0);}catch(e){return 0;}}
 
 window.MapleForestZakumWorldBossReady = window.MapleForestZakumWorldBoss.load('data/zakum/zakum-animation-index.json','data/zakum/').catch(error => { console.error('Zakum load failed', error); return false; });
+function isZakumMap(){const ids=[current?.id,selectedRecord?.id].map(v=>String(v??'').replace(/^0+/,''));return ids.some(v=>v==='280030000'||v==='2800300000');}
 function resetWorldMobInstances(){
- if(String(current?.id)==='280030000'){
+ if(isZakumMap()){
   worldMobInstances=[];selectedWorldMob=null;worldMobNotice='殘暴炎魔｜先破壞八隻手臂';
   window.MapleForestZakumEncounter.start({x:0,y:-210,scale:.72});updateWorldMobTargetLabel();return;
  }
@@ -3977,6 +3979,7 @@ function isMonsterFreeVillage(){
  return selectedId==='1'||sceneId==='1'||selectedRecord?.info?.mapMark==='MushroomVillage'||current?.info?.mapMark==='MushroomVillage';
 }
 function drawWorldMobInstances(time){
+ if(isZakumMap()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
  // 菇菇村是無怪物起始村；繪圖層再做一次硬性攔截，避免殘留實例被畫回畫布。
  if(isMonsterFreeVillage()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
  if(!worldMobInstances.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
