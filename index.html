@@ -56,7 +56,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div class="muted">已接入 ZMS/TWMS v113 的 4,113 張地圖場景資料；選單依練功區間分類，城鎮與特殊地圖獨立列出。105040316 背景縮小顯示、恢復原始平台線；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。 V45 另以原版小地圖比對地區主題，對缺失的背景、地磚及裝飾物加入同類素材推算補位；補位素材不是原始 WZ，原版小地圖仍保留供核對。</div>
 <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-top:10px">
 <input id="worldMapSearch" type="search" placeholder="搜尋中文地圖名稱／地圖 ID…" style="min-width:180px;flex:1">
-<div class="muted" style="width:100%">練功地圖依實際出現怪物等級分區（每 10 級一組）；城鎮、任務活動及無怪物地圖另外分類。</div><select id="worldMapSelect" style="min-width:220px;flex:2"></select>
+<div class="muted" style="width:100%">每個等級區間各有獨立下拉選單；選單只顯示該區間的練級地圖。城鎮、任務活動及其他地圖另設分類選單。</div><div id="worldMapBandSelects" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;width:100%"></div><select id="worldMapSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
 </div>
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
@@ -4509,6 +4509,21 @@ function mapTrainingBand(m){
  const found=MAP_TRAINING_BANDS.find(b=>b.marks.includes(mark));
  return found?found.label:'unclassified';
 }
+function renderWorldMapBandSelects(){
+ const host=document.getElementById('worldMapBandSelects');if(!host)return;
+ const currentId=String(select.value||'');
+ host.innerHTML='';
+ [...select.querySelectorAll('optgroup')].forEach(group=>{
+  const options=[...group.querySelectorAll('option')];if(!options.length)return;
+  const box=document.createElement('label');box.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:700;color:#e5d8b5';
+  const caption=document.createElement('span');caption.textContent=group.label+'（'+options.length+' 張）';box.appendChild(caption);
+  const dropdown=document.createElement('select');dropdown.style.cssText='width:100%;min-width:0;padding:9px 10px;border:1px solid #71866e;border-radius:8px;background:#17251f;color:#fff;font-size:13px';
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='選擇'+group.label+'地圖…';placeholder.disabled=true;placeholder.selected=!options.some(o=>o.value===currentId);dropdown.appendChild(placeholder);
+  options.forEach(option=>{const item=document.createElement('option');item.value=option.value;item.textContent=option.textContent;item.selected=option.value===currentId;dropdown.appendChild(item);});
+  dropdown.addEventListener('change',()=>{if(!dropdown.value)return;select.value=dropdown.value;selectMap(dropdown.value);renderWorldMapBandSelects();});
+  box.appendChild(dropdown);host.appendChild(box);
+ });
+}
 function fillOptions(q=''){
  const term=String(q).trim().toLowerCase(),old=select.value;
  const filtered=maps.filter(m=>!term||String(m.id).includes(term)||chineseMapName(m).toLowerCase().includes(term)||String(m.info?.mapMark||'').toLowerCase().includes(term)||String(m.info?.mapName||'').toLowerCase().includes(term));
@@ -4533,6 +4548,7 @@ function fillOptions(q=''){
   select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>a.p&&b.p?(a.p.recommendedLevel-b.p.recommendedLevel||a.m.id.localeCompare(b.m.id)):a.m.id.localeCompare(b.m.id)).map(({m,p})=>'<option value="'+esc(m.id)+'">'+esc(p?.name&&!String(p.name).startsWith('地圖 ')?p.name:chineseMapName(m))+(p?.minMonsterLevel?'｜怪物 Lv.'+p.minMonsterLevel+'–'+p.maxMonsterLevel:'')+(p?.monsters?.length?'｜'+p.monsters.slice(0,3).map(v=>v.name).join('、'):'')+'｜'+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
   if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
   if(filtered.length)selectMap(select.value);
+  renderWorldMapBandSelects();
   window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,source:'actual Map.wz life + Mob.wz levels',progressionMaps:exactIndex.maps.length,noMonsterMaps:exactIndex.noMonsterMaps?.length||0,integrity:exactIndex.audit};
   return;
  }
@@ -4543,6 +4559,7 @@ function fillOptions(q=''){
  select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(m=>'<option value="'+esc(m.id)+'">'+esc(chineseMapName(m))+'｜'+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
  if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
  if(filtered.length)selectMap(select.value);
+ renderWorldMapBandSelects();
  window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,trainingBands:MAP_TRAINING_BANDS.map(b=>({label:b.label,count:groups.get(b.label).length})),special:groups.get('城鎮／任務／活動／特殊地圖').length,unclassified:groups.get('其他地區｜等級待核實').length,method:'temporary area-based fallback; waiting for exact map monster index'};
 }
 function setKey(k,v){keys[k]=v;}
