@@ -3784,9 +3784,14 @@ function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapComb
 function resetWorldMobInstances(){
  // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）先保持完全無怪物。
  // 這個判斷放在所有怪物候選生成之前，確保切入地圖或重置場景時都不會重新生成。
- const mapId=String(current?.id||'').replace(/^0+/, '')||'0';
- const mapMark=String(current?.info?.mapMark||'');
- if(mapId==='1'||mapMark==='MushroomVillage'){
+ const selectedMapId=String(selectedRecord?.id||'').replace(/^0+/, '');
+ const sceneMapId=String(current?.id||'').replace(/^0+/, '');
+ const selectedMapMark=String(selectedRecord?.info?.mapMark||'');
+ const sceneMapMark=String(current?.info?.mapMark||'');
+ const mapMark=selectedMapMark||sceneMapMark;
+ // selectedRecord 是地圖選單選取的原始地圖紀錄；current 是載入後場景。
+ // 任一來源確認為菇菇村，就禁止生成，避免場景合併後遺失 id/mapMark。
+ if(selectedMapId==='1'||sceneMapId==='1'||mapMark==='MushroomVillage'){
   worldMobInstances=[];selectedWorldMob=null;worldMobNotice='菇菇村｜目前此地圖不生成怪物';
   updateWorldMobTargetLabel();
   return;
