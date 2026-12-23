@@ -4067,9 +4067,9 @@ function attackSelectedWorldMob(){
   try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}
   catch(animError){console.warn('炎魔戰鬥角色攻擊動畫播放失敗：',animError);}
   worldMobAttackCooldown=Math.max(420,attackAnimDuration);
-  const result=window.MapleForestZakumEncounter.hit(id,999999,'玩家測試攻擊');
-  if(result.ok)showZakumDamageFloat(result.damage||9999,0,-260);
-  worldMobNotice=result.ok?(result.killed?'炎魔部位已擊破！':`角色攻擊成功｜造成 ${Number(result.damage||9999).toLocaleString()} 傷害`):(result.message||'炎魔攻擊未命中');
+  const result=window.MapleForestZakumEncounter.hit(id,'玩家攻擊');
+  if(result.ok)showZakumDamageFloat(result.damage||window.MapleForestMapCombat?.getPlayerAttack?.()||1,0,-260);
+  worldMobNotice=result.ok?(result.killed?'炎魔部位已擊破！':`角色攻擊成功｜造成 ${Number(result.damage||window.MapleForestMapCombat?.getPlayerAttack?.()||1).toLocaleString()} 傷害`):(result.message||'炎魔攻擊未命中');
   updateWorldMobTargetLabel();return;
  }
  // 若玩家尚未點選怪物，直接攻擊距離角色最近的存活怪物，避免手機點選困難而無法出手。
