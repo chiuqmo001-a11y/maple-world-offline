@@ -4051,7 +4051,7 @@ function drawScene(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
- if(String(current?.id)==='105040316'&&window.MAP105040316_BG?.complete&&window.MAP105040316_BG.naturalWidth){
+ if(false /* V55.1.9: use original WZ layer rendering instead of reconstructed background */){
   // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
   // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
   ctx.drawImage(window.MAP105040316_BG,-660,-3599,2180,4469);
