@@ -54,6 +54,7 @@ function bindRewards(){
  const api=window.MapleForestRewards;if(!api||api.__mapProgressionBound)return false;
  const original=api.addExp;
  api.addExp=function(amount,source){const result=original.call(this,amount,source);gainExp(amount,source);return result;};
+ for(const name of ["addGold","addItem","removeItem","spendGold","grant","useItem","refresh"]){const fn=api[name];if(typeof fn!=="function"||fn.__mapProgressionWrapped)continue;const wrapped=function(...args){const result=fn.apply(this,args);render();return result;};wrapped.__mapProgressionWrapped=true;api[name]=wrapped;}
  api.__mapProgressionBound=true;
  return true;
 }
