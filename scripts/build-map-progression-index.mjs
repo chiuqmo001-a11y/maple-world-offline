@@ -34,6 +34,7 @@ const names={
  Goldrich:"黃金海灘活動",MuruengRaid:"武陵道場"
 };
 const parseErrors=[],missingFiles=[],missingAssets=[],blankScenes=[],unresolvedLinks=[];
+const specialMarks=new Set(["Event","Quest","Wedding","FreeMarket","PcZone","Goldrich","HappyVillage","GoddessTower","DevijonParty","RomioJuliet","Halloween","Guild","MuruengRaid","KerningParty"]);
 const sceneById=new Map();
 let assetReferences=0,monsterSpawns=0,unknownMonsterSpawns=0;
 for(const record of mapIndex){
@@ -101,7 +102,7 @@ for(const record of mapIndex){
  const info={...(record.info||{}),...(scene.info||{})};
  const rawName=String(info.mapName||"").trim();
  const displayName=/[\u4e00-\u9fff]/.test(rawName)?rawName:(names[info.mapMark]||rawName||("地圖 "+id));
- if(!levels.length){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:!!info.town});continue;}
+ if(!levels.length||specialMarks.has(String(info.mapMark||""))){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:!!info.town,special:specialMarks.has(String(info.mapMark||""))});continue;}
  const sorted=[...levels].sort((a,b)=>a-b);
  const median=sorted[Math.floor((sorted.length-1)/2)];
  progression.push({
