@@ -298,6 +298,14 @@ window.MapleForestMapCombat.respawnPlayer=function(){
  try{render();}catch(e){console.warn('復活後角色面板重繪失敗',e);}
  return {ok:true,hp:state.hp,maxHp};
 };
+window.MapleForestMapCombat.applyFallDamage=function(amount){
+ const before=Math.max(0,Number(state.hp)||0);
+ const damage=Math.max(0,Math.floor(Number(amount)||0));
+ state.hp=Math.max(0,before-damage);
+ try{save();}catch(e){console.warn('跌落扣血儲存失敗',e);}
+ try{render();}catch(e){console.warn('跌落扣血面板更新失敗',e);}
+ return {ok:true,hp:state.hp,maxHp:Math.max(1,Number(state.maxHp)||1),damage:before-state.hp};
+};
 window.MapleForestMapCombat.receiveMonsterAttack=function(id){
  // 先直接修改與角色面板共用的 state.hp；畫面更新失敗不得中斷傷害回傳。
  const before=Math.max(0,Number(state.hp)||0);
