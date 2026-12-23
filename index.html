@@ -15,14 +15,12 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 @media (max-width:760px){#worldTouchControls{display:flex!important}} @media (max-height:600px) and (orientation:landscape){#worldTouchControls{display:flex!important}}
 /* 原版小地圖已取消顯示；不受地圖切換程式改寫 inline display 影響。 */
 #worldMinimapPanel{display:none!important;}
-/* 橫向手機由 JS 同步設定 4:3 backing store 與 CSS 尺寸；CSS 不再覆寫比例。 */
+/* 只有手機橫向套用 4:3 畫布與精簡介面；直向保留原本頁面配置。 */
 @media (orientation:landscape) and (max-width:1000px) and (max-height:700px){
  #worldCanvas{display:block!important;max-width:100%!important;margin:0 auto!important;image-rendering:pixelated!important;}
  #worldCanvasFrame{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;}
+ #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
 }
- /* 地圖遊戲畫面只保留搜尋、選圖、畫布與操作鍵；隱藏說明及診斷文字。 */
-#world h2,#world .muted,#world #worldMapInfo,#world #worldStatus{display:none!important;}
-#world #worldMapExtraInfo{display:none!important;}
 
 :root{--bg:#14231d;--panel:#20362c;--panel2:#2c4538;--line:#617b62;--gold:#e2bd77;--text:#f5ecd8;--muted:#b9c6b3;--red:#9b5c4e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#294737,#101a16 70%);color:var(--text);font-family:system-ui,"Noto Sans TC",sans-serif;min-height:100vh}button,input,select{font:inherit}button{border:1px solid #8b9a78;background:linear-gradient(#53694f,#354a39);color:#fff;border-radius:9px;padding:9px 12px;font-weight:700}button:disabled{opacity:.4}button:active{transform:translateY(1px)}.app{max-width:1100px;margin:auto;padding:12px;padding-bottom:40px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid #667b5c;border-radius:14px;padding:12px;background:#172b22;box-shadow:0 8px 24px #0005}.brand{font-size:22px;font-weight:900;color:#f4d99d}.sub{font-size:12px;color:var(--muted)}.nav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.nav button.active{background:linear-gradient(#a27d43,#6d512b);border-color:#f1d18e}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:12px}.panel{background:linear-gradient(150deg,#294334,#1b2e25);border:1px solid #5c765d;border-radius:14px;padding:13px;box-shadow:0 8px 20px #0003}.panel h2,.panel h3{margin:0 0 10px;color:#f1d59b}.muted{color:var(--muted);font-size:13px}.avatar{display:flex;align-items:center;justify-content:center;min-height:280px;background:radial-gradient(ellipse,#47694c,#1c3025 65%);border:1px solid #728b64;border-radius:12px;overflow:hidden}.avatar canvas{width:220px;height:260px;image-rendering:pixelated}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}.stat{background:#14241d;border:1px solid #526b54;border-radius:8px;padding:8px;font-size:13px}.section{display:none}.section.active{display:block}.slotgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.slot{background:#13251e;border:1px solid #617a5d;border-radius:10px;min-height:90px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px}.slot .slotname{font-size:12px;color:var(--muted)}.slot .itemname{font-size:13px;font-weight:800;overflow-wrap:anywhere}.slot button{padding:5px 8px;font-size:12px}.slot.empty{border-style:dashed;color:#92a38f}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar input,.toolbar select{min-width:0;flex:1;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px}.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:420px;overflow:auto}.item{background:#15291f;border:1px solid #526d55;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px;min-width:0}.item b{font-size:13px;overflow-wrap:anywhere}.item .wz-add-button{display:block;width:100%;margin-top:3px;padding:9px 8px;font-weight:800;border:1px solid #d6b76b;border-radius:8px;background:#d6b76b;color:#17251d}.item small{color:var(--muted)}.item .actions{display:flex;gap:5px;flex-wrap:wrap}.item button{font-size:12px;padding:6px}.notice{padding:10px;border-radius:9px;background:#15271f;border:1px solid #5d765c;color:#d8e2ce;font-size:13px;line-height:1.55;margin:9px 0}.status{min-height:24px;color:#f3d38c;font-size:13px;margin-top:8px}.badge{display:inline-block;border-radius:20px;background:#425b42;padding:2px 8px;font-size:11px;color:#e9e4ca}.empty-note{padding:18px;text-align:center;color:#b9c6b3;border:1px dashed #617b62;border-radius:10px}.charline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.charline input{flex:1;min-width:100px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px}.creator-layout{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:12px}.creator-preview{position:sticky;top:10px;align-self:start}.creator-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#creatorAvatar{transform:scale(.75);transform-origin:center center}.creator-preview .avatar{display:flex;align-items:center;justify-content:center;overflow:hidden}.creator-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:94px;padding:7px;background:#14271f;border:1px solid #617b62;border-radius:10px;color:var(--text);cursor:pointer}.creator-choice img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}.creator-choice span{font-size:12px;text-align:center}.creator-choice.selected{border:2px solid #f0ce84;background:#43583b;box-shadow:0 0 0 2px #e2bd7733}.creator-gender{display:flex;gap:10px;margin:6px 0 12px}.creator-gender button{min-width:84px;padding:9px 20px;border:1px solid #617b62;border-radius:9px;background:#20372a;color:var(--text);font-weight:800}.creator-gender button.selected{border:2px solid #f0ce84;background:#78592e;color:#fff}.creator-name{width:100%;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:10px}.creator-section-title{margin:12px 0 7px;color:#f1d59b;font-weight:800}.creator-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.creator-actions button.primary{background:linear-gradient(#b18a4d,#78592e);border-color:#f0d18f;color:#fff}.footer{color:#95a893;font-size:11px;text-align:center;margin:16px 0}@media(max-width:760px){.layout,.two,.creator-layout{grid-template-columns:1fr}.creator-preview{position:static}.creator-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.avatar{min-height:235px}.avatar canvas{height:220px;width:190px}.slot{min-height:82px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><div class="app">
@@ -3746,9 +3744,8 @@ function fitWorldCanvasToLandscape(){
  const minimap=document.getElementById('worldMinimapPanel');
  if(minimap)minimap.remove();
  if(landscape){
-  /* 橫向測試改用 4:3 畫布，連同 backing store 一起調整，避免只改 CSS 造成拉伸。 */
+  /* 橫向才切換 4:3；直向完全不沿用橫向的 inline 尺寸。 */
   if(canvas.width!==900||canvas.height!==675){canvas.width=900;canvas.height=675;}
-  /* 保留約 150px 給頁面導覽與下方操作鍵；不再過度扣除高度。 */
   const availableW=Math.max(240,window.innerWidth-32);
   const availableH=Math.max(180,window.innerHeight-150);
   const cssW=Math.floor(Math.min(availableW,availableH*4/3));
@@ -3759,13 +3756,21 @@ function fitWorldCanvasToLandscape(){
   canvas.style.setProperty('max-width','100%','important');
   if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
  }else{
+  /* 直向完整還原原始 900×506 畫布與 CSS，並還原外框配置。 */
   if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
-  canvas.style.removeProperty('width');canvas.style.removeProperty('height');canvas.style.removeProperty('max-width');canvas.style.removeProperty('aspect-ratio');
+  ['width','height','max-width','aspect-ratio'].forEach(k=>canvas.style.removeProperty(k));
+  if(worldCanvasFrame){worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';}
  }
+ if(typeof drawScene==='function')drawScene();
 }
 fitWorldCanvasToLandscape();
-window.addEventListener('resize',fitWorldCanvasToLandscape,{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(fitWorldCanvasToLandscape,150));
+let worldCanvasResizeTimer=0;
+function refreshWorldCanvasOrientation(){
+ clearTimeout(worldCanvasResizeTimer);
+ worldCanvasResizeTimer=setTimeout(()=>requestAnimationFrame(fitWorldCanvasToLandscape),220);
+}
+window.addEventListener('resize',refreshWorldCanvasOrientation,{passive:true});
+window.addEventListener('orientationchange',refreshWorldCanvasOrientation,{passive:true});
 const ctx=canvas.getContext('2d');
 const avatar=document.getElementById('avatar');
 const search=document.getElementById('worldMapSearch');
