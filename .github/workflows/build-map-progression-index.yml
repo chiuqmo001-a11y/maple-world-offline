@@ -1,0 +1,33 @@
+name: Build map progression index
+on:
+  push:
+    branches:
+      - scene-viewport-fill-test
+    paths:
+      - ".github/workflows/build-map-progression-index.yml"
+      - "scripts/build-map-progression-index.mjs"
+      - "data/maps/**"
+      - "data/map-index.js"
+      - "data/raw-map-assets.js"
+      - "data/wz-gameplay-data.js"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scene-viewport-fill-test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate exact monster-level map groups and integrity audit
+        run: node scripts/build-map-progression-index.mjs
+      - name: Commit generated index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/map-progression-index.js
+          git diff --cached --quiet || git commit -m "Generate exact map progression index"
+          git push
