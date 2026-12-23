@@ -3939,8 +3939,8 @@ function updateWorldMobAI(dt,time){
      let hpNow=Math.max(0,Number(hit?.hp??liveVitals?.hp)||0),maxNow=fallbackMax;
      if(liveVitals&&Number.isFinite(Number(liveVitals.hp))){hpNow=Math.max(0,Number(liveVitals.hp));maxNow=Math.max(1,Number(liveVitals.maxHp)||fallbackMax);}
      const hpText=`玩家 HP ${hpNow}/${maxNow}`;
-     const hp=document.getElementById('worldPlayerHpLabel'),hunt=document.getElementById('huntPlayerHp'),home=document.getElementById('hp');
-     if(hp)hp.textContent=hpText;if(hunt)hunt.textContent=`${hpNow} / ${maxNow}`;if(home)home.textContent=`${hpNow} / ${maxNow}`;
+     const hp=document.getElementById('worldPlayerHpLabel'),home=document.getElementById('hp');
+     if(hp)hp.textContent=hpText;if(home)home.textContent=`${hpNow} / ${maxNow}`;
      worldMobNotice=`${mob.name} 發動攻擊！HP -${Math.max(1,Number(hit.damage)||1)}（${hpNow}/${maxNow}）`;
      if(hpNow<=0){worldMobNotice='角色 HP 歸零，已死亡。';for(const k of ['left','right','up','down','jump'])keys[k]=false;}
     }else{
