@@ -3934,25 +3934,38 @@ function resetWorldMobInstances(){
   updateWorldMobTargetLabel();
   return;
  }
- const offsets=window.MAPLE_MOB_FRAME_OFFSETS||{},candidates=[];
+ const offsets=window.MAPLE_MOB_FRAME_OFFSETS||{},candidatesById=new Map();
  for(const mob of worldMobIndex){
-  // Use stand when present; flying monsters use fly, then move as a last fallback.
-  const idleAction=['stand','fly','move'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[String(mob.mobId)+'/'+k+'/'+String(f.f)]));
-  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>offsets[String(mob.mobId)+'/'+idleAction+'/'+String(f.f)]&&Number(f.w||0)>0&&Number(f.h||0)>0&&Number(f.w||0)<=1200&&Number(f.h||0)<=1200):[];
-  if(frames.length){
-   const animKey=['attack1','attack2','attack3','attack4','skill1','hit1'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[String(mob.mobId)+'/'+k+'/'+String(f.f)]));
-   const attackFrames=animKey?(mob.animations[animKey]||[]).filter(f=>offsets[String(mob.mobId)+'/'+animKey+'/'+String(f.f)]):[];
-   const allSizeFrames=[...frames,...attackFrames];const maxFrameSize=Math.max(1,...allSizeFrames.map(f=>Math.max(Number(f.w)||1,Number(f.h)||1)));const renderScale=Math.min(1,220/maxFrameSize);candidates.push({mob,frames,idleAction,attackFrames,attackAction:animKey||idleAction,renderScale});
-  }
+  const mobId=String(mob.mobId??'');
+  if(!mobId)continue;
+  const idleAction=['stand','fly','move'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[mobId+'/'+k+'/'+String(f.f)]));
+  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>offsets[mobId+'/'+idleAction+'/'+String(f.f)]&&Number(f.w||0)>0&&Number(f.h||0)>0&&Number(f.w||0)<=1200&&Number(f.h||0)<=1200):[];
+  if(!frames.length)continue;
+  const animKey=['attack1','attack2','attack3','attack4','skill1','hit1'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[mobId+'/'+k+'/'+String(f.f)]));
+  const attackFrames=animKey?(mob.animations[animKey]||[]).filter(f=>offsets[mobId+'/'+animKey+'/'+String(f.f)]):[];
+  const maxFrameSize=Math.max(1,...[...frames,...attackFrames].map(f=>Math.max(Number(f.w)||1,Number(f.h)||1)));
+  const choice={mob,frames,idleAction,attackFrames,attackAction:animKey||idleAction,renderScale:Math.min(1,220/maxFrameSize)};
+  if(!candidatesById.has(mobId))candidatesById.set(mobId,choice);
  }
- worldMobInstances=[];selectedWorldMob=null;if(!candidates.length){updateWorldMobTargetLabel();return;}
- let seed=0;for(const ch of String(current?.id||''))seed=(seed*31+ch.charCodeAt(0))>>>0;
- const spots=[-132,-44,44,132];
- for(let i=0;i<spots.length;i++){
-  const choice=candidates[(seed+i*37)%candidates.length],ground=worldMobGroundAt(Math.max(bounds.left+30,Math.min(bounds.right-30,x+spots[i])));
-  const gameId=String(choice.mob.gameId??choice.mob.mobId),record=window.MapleForestMapCombat?.getMonster(gameId)||window.MapleForestMapCombat?.getMonster(choice.mob.mobId);
+ worldMobInstances=[];selectedWorldMob=null;
+ // 依照每張 Map.wz 的 life[type=m] 原始配置生成；不再從全怪物圖鑑隨機抽怪。
+ const lifeEntries=Object.values(current?.life||{}).filter(v=>v&&String(v.type)==='m'&&v.hide!==1);
+ const missingMobIds=new Set();
+ for(let i=0;i<lifeEntries.length;i++){
+  const life=lifeEntries[i],mobId=String(life.id??''),choice=candidatesById.get(mobId);
+  if(!choice){if(mobId)missingMobIds.add(mobId);continue;}
+  const gameId=String(choice.mob.gameId??choice.mob.mobId);
+  const record=window.MapleForestMapCombat?.getMonster(gameId)||window.MapleForestMapCombat?.getMonster(choice.mob.mobId);
   const maxHp=Math.max(1,Number(record?.hp)||Math.max(25,Number(record?.level||1)*12));
-  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:ground.x,y:ground.y,phase:i*173,hp:maxHp,maxHp,name:record?.name||choice.mob.name||('怪物 '+gameId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+i*180,flashUntil:0,attackUntil:0});
+  const spawnX=Number(life.x),spawnY=Number(life.cy??life.y);
+  if(!Number.isFinite(spawnX)||!Number.isFinite(spawnY))continue;
+  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:spawnX,y:spawnY,phase:i*173,hp:maxHp,maxHp,name:record?.name||choice.mob.name||('怪物 '+mobId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+(i%8)*180,flashUntil:0,attackUntil:0,spawnData:{mapId:String(current?.id||''),mobId,lifeIndex:i,foothold:life.fh,mobTime:life.mobTime}});
+ }
+ if(missingMobIds.size)console.warn('[MapleForest] 此地圖缺少對應動畫素材，未以其他怪物替代：',String(current?.id||''),[...missingMobIds]);
+ if(!worldMobInstances.length){
+  worldMobNotice=lifeEntries.length?'此地圖有原始怪物配置，但缺少對應動畫素材':'此地圖原始資料沒有一般怪物配置';
+ }else{
+  worldMobNotice='已依原始地圖配置載入 '+worldMobInstances.length+' 隻怪物';
  }
  updateWorldMobTargetLabel();
 }
