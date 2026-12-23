@@ -52,8 +52,8 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 
 <section class="section" id="catalog"><div class="panel"><h2>原始資料圖鑑</h2><div class="toolbar"><a href="monster-preview.html" style="display:inline-block;padding:9px 14px;border-radius:8px;background:#d6b46a;color:#17251f;font-weight:700;text-decoration:none">開啟怪物動畫／掉落獨立預覽</a></div><div id="catalogCounts" class="stats"></div><div class="notice">本版搬入原檔中的資料目錄。來源資料內裝備屬性包含自訂平衡值；不是原廠遊戲原始屬性。普通裝備資料已接入遊戲背包／穿戴流程；未取得原版 Canvas 圖層的裝備不會假裝顯示貼圖。</div><div class="notice">六件指定普通裝備已直接從你上傳的 Character.wz v113 解析，透明 Canvas 圖片與 origin／map／z 定位已內嵌本版；不再依賴外部預覽 API，離線也可使用。</div><div class="toolbar"><input id="catalogSearch" placeholder="搜尋道具／裝備"><select id="catalogType"><option value="equipment">裝備</option><option value="items">道具</option><option value="monsters">怪物</option><option value="skills">技能</option><option value="quests">任務</option><option value="jobs">職業</option></select><button id="extractSix">一鍵套用已析出的六部位原版裝備</button></div><div id="catalogList" class="list"></div><div id="catalogStatus" class="status"></div></div></section>
 <section class="section" id="world"><div class="panel">
-<h2>MapWZ 原版地圖場景｜V48 物件型地圖視覺複核測試</h2>
-<div class="muted">已接入 ZMS/TWMS v113 的 677 張地圖場景資料。105040316 背景縮小顯示、恢復原始平台線；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。 V45 另以原版小地圖比對地區主題，對缺失的背景、地磚及裝飾物加入同類素材推算補位；補位素材不是原始 WZ，原版小地圖仍保留供核對。</div>
+<h2>MapWZ 原版地圖場景｜V55 全地圖選單分級測試</h2>
+<div class="muted">已接入 ZMS/TWMS v113 的 4,113 張地圖場景資料；選單依練功區間分類，城鎮與特殊地圖獨立列出。105040316 背景縮小顯示、恢復原始平台線；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。 V45 另以原版小地圖比對地區主題，對缺失的背景、地磚及裝飾物加入同類素材推算補位；補位素材不是原始 WZ，原版小地圖仍保留供核對。</div>
 <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-top:10px">
 <input id="worldMapSearch" type="search" placeholder="搜尋中文地圖名稱／地圖 ID…" style="min-width:180px;flex:1">
 <select id="worldMapSelect" style="min-width:220px;flex:2"></select>
@@ -62,7 +62,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
 <div id="worldVitalsHud" aria-live="polite"><div class="world-vital"><b>1.HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital"><b>2.MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital"><b>3.EXP</b><span id="worldHudExpText">0/100</span></div></div>
-<div class="muted" style="margin:8px 0">地圖素材與操作說明：共 677 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
+<div class="muted" style="margin:8px 0">地圖素材與操作說明：共 4,113 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
 <div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div id="worldMapExtraInfo" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
 <img id="worldMinimapImage" alt="目前地圖的原版小地圖" style="display:none;max-width:180px;max-height:100px;object-fit:contain;image-rendering:pixelated"><div id="worldMinimapEmpty" style="font-size:11px;line-height:1.45;color:#c8d2c0">載入中…</div><div id="worldMinimapId" style="font-size:10px;color:#b9c6b3"></div></div>
@@ -4501,12 +4501,43 @@ async function selectMap(id){
  cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
 }
+// 地圖選單分級：依原版地區所屬練功帶整理；特殊／城鎮地圖另列，不冒充怪物實測等級。
+const MAP_TRAINING_BANDS=[
+ {label:'1–10 級｜新手島與初期地區',marks:['MushroomVillage','SouthPerry','Amherst','Rien','Folkvillige']},
+ {label:'10–20 級｜弓箭手村、魔法森林、勇士之村、墮落城市周邊',marks:['Henesys','Ellinia','Perion','KerningCity','Nautilus','Ereb','Rith','MushroomCastle']},
+ {label:'20–30 級｜武陵、阿里安特與初階地城',marks:['Murueng','Ariant','Dungeon','KerningParty']},
+ {label:'30–40 級｜天空之城、玩具城初期與沙漠地區',marks:['Orbis','Ludibrium','Magatia']},
+ {label:'40–50 級｜玩具城、瑪迦提亞與中階地城',marks:['LudiTower1','MushCatle','WhiteHerb']},
+ {label:'50–60 級｜冰原雪域與中高階地城',marks:['ElNath','ElNathDungeon','OmegaSector','PoisonForest']},
+ {label:'60–70 級｜水世界與高階玩具城',marks:['AquaRoad','AbandonTower']},
+ {label:'70–80 級｜新加坡、海外與高階地城',marks:['Singapore','NLC','shouwa','jipangu','kinoko','Kampung','KualaLumpur','NightMarketTW']},
+ {label:'80–100 級｜神木村與高等地區',marks:['Leafre','MuruengRaid','BlackDragon','Shaolin','shaolin_songshan','shaolinsi']},
+ {label:'100 級以上｜東京與終局地區',marks:['Tokyo','TokyoK','TimeTemple']}
+];
+const MAP_SPECIAL_MARKS=new Set(['Event','Quest','Guild','Wedding','FreeMarket','PcZone','Goldrich','HappyVillage','GoddessTower','DevijonParty','KerningParty','RomioJuliet','Halloween','MuruengRaid']);
+function mapTrainingBand(m){
+ const info=m?.info||{},mark=String(info.mapMark||'');
+ if(info.town===1||Number(info.mobRate)===0||MAP_SPECIAL_MARKS.has(mark)||!mark||mark==='None')return 'special';
+ const found=MAP_TRAINING_BANDS.find(b=>b.marks.includes(mark));
+ return found?found.label:'unclassified';
+}
 function fillOptions(q=''){
- const term=String(q).trim().toLowerCase();const old=select.value;
- const rows=maps.filter(m=>!term||m.id.includes(term)||chineseMapName(m).toLowerCase().includes(term)||String(m.info?.mapMark||'').toLowerCase().includes(term)||String(m.info?.mapName||'').toLowerCase().includes(term));
- select.innerHTML=rows.map(m=>`<option value="${m.id}">${chineseMapName(m)}｜${m.id}</option>`).join('');
- if(rows.some(m=>m.id===old))select.value=old;else if(rows.length)select.value=rows[0].id;
- if(rows.length)selectMap(select.value);
+ const term=String(q).trim().toLowerCase(),old=select.value;
+ const filtered=maps.filter(m=>!term||String(m.id).includes(term)||chineseMapName(m).toLowerCase().includes(term)||String(m.info?.mapMark||'').toLowerCase().includes(term)||String(m.info?.mapName||'').toLowerCase().includes(term));
+ const groups=new Map();
+ for(const band of MAP_TRAINING_BANDS)groups.set(band.label,[]);
+ groups.set('城鎮／任務／活動／特殊地圖',[]);
+ groups.set('其他地區｜等級待核實',[]);
+ for(const m of filtered){
+  const band=mapTrainingBand(m);
+  const key=band==='special'?'城鎮／任務／活動／特殊地圖':band==='unclassified'?'其他地區｜等級待核實':band;
+  groups.get(key).push(m);
+ }
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>String(a.id).localeCompare(String(b.id))).map(m=>'<option value="'+esc(m.id)+'">'+esc(chineseMapName(m))+'｜'+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
+ if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
+ if(filtered.length)selectMap(select.value);
+ window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,trainingBands:MAP_TRAINING_BANDS.map(b=>({label:b.label,count:groups.get(b.label).length})),special:groups.get('城鎮／任務／活動／特殊地圖').length,unclassified:groups.get('其他地區｜等級待核實').length,method:'area-based provisional training bands; monster life/level not yet batch-verified'};
 }
 function setKey(k,v){keys[k]=v;}
 window.addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','A','d','D','w','W','s','S'].includes(k)){e.preventDefault();const key=k==='ArrowLeft'||k.toLowerCase()==='a'?'left':k==='ArrowRight'||k.toLowerCase()==='d'?'right':k==='ArrowUp'||k.toLowerCase()==='w'?'up':k==='ArrowDown'||k.toLowerCase()==='s'?'down':'jump';setKey(key,true);}});
