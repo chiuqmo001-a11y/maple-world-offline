@@ -37,8 +37,11 @@
   if(!active)return {ok:false,message:'殘暴炎魔尚未啟動。'};
   if(!targetable(id))return {ok:false,message:id===BODY?'必須先擊破八隻手臂才能攻擊本體。':'這隻手臂已被擊破。'};
   const part=state.get(id),bridge=combat();
+  // Zakum test encounter guarantees at least 9,999 damage per player hit.
+  const playerAttack=Math.max(0,Number(bridge?.getPlayerAttack?.())||0);
+  const damage=Math.max(9999,playerAttack,Math.floor(Number(overrideDamage)||0));
   let result=null;
-  try{result=bridge?.hit?.(String(id),part.hp,Number(overrideDamage)||undefined)||null;}catch(e){return {ok:false,message:'炎魔傷害結算失敗。',error:String(e)};}
+  try{result=bridge?.hit?.(String(id),part.hp,damage)||null;}catch(e){return {ok:false,message:'炎魔傷害結算失敗。',error:String(e)};}
   if(!result?.ok)return {ok:false,message:'現有戰鬥系統無法結算此部位傷害。'};
   part.hp=Math.max(0,Number(result.hp)||0);
   part.maxHp=Math.max(1,Number(result.maxHp)||part.maxHp);
