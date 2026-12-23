@@ -55,7 +55,8 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <input id="worldMapSearch" type="search" placeholder="搜尋中文地圖名稱／地圖 ID…" style="min-width:180px;flex:1">
 <select id="worldMapSelect" style="min-width:220px;flex:2"></select>
 </div>
-<div id="worldCanvasFrame" style="display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
+<div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
+<div id="worldVitalsHud" aria-live="polite" style="position:absolute;z-index:10;top:7px;left:7px;display:flex;flex-direction:column;gap:4px;width:min(190px,48%);padding:6px 8px;border:1px solid #ffffff40;border-radius:9px;background:#101a16d9;color:#fff;font-size:11px;line-height:1.2;pointer-events:none"><div style="display:flex;justify-content:space-between;gap:6px"><b>HP</b><span id="worldHudHpText">100/100</span></div><div style="height:5px;border-radius:5px;background:#49302d;overflow:hidden"><div id="worldHudHpBar" style="height:100%;width:100%;background:#e35e55"></div></div><div style="display:flex;justify-content:space-between;gap:6px"><b>MP</b><span id="worldHudMpText">100/100</span></div><div style="height:5px;border-radius:5px;background:#263d58;overflow:hidden"><div id="worldHudMpBar" style="height:100%;width:100%;background:#55a8ed"></div></div><div style="display:flex;justify-content:space-between;gap:6px"><b>EXP</b><span id="worldHudExpText">0/100</span></div><div style="height:5px;border-radius:5px;background:#4b4327;overflow:hidden"><div id="worldHudExpBar" style="height:100%;width:0%;background:#e8c85c"></div></div></div>
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
 <div class="muted" style="margin:8px 0">地圖素材與操作說明：共 677 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
@@ -3747,6 +3748,22 @@ const worldCanvasFrame=document.getElementById('worldCanvasFrame');
 let worldAutoMode=false,worldAutoLastAttack=0,worldLowPowerLastDraw=0;
 const autoStartButton=document.getElementById("worldAutoModeStart"),autoExitButton=document.getElementById("worldAutoModeExit"),autoHint=document.getElementById("worldAutoModeHint");
 function syncWorldAutoMode(){document.body.classList.toggle("map-auto-mode",worldAutoMode&&isWorldLandscape());if(autoStartButton){autoStartButton.textContent=worldAutoMode?"自動練功：ON":"自動練功：OFF";autoStartButton.setAttribute("aria-pressed",worldAutoMode?"true":"false");autoStartButton.style.background=worldAutoMode?"#8a4938":"#315b43";}if(autoHint)autoHint.textContent=worldAutoMode?(isWorldLandscape()?"自動練功已開啟｜省電模式":"已開啟，請將手機轉為橫向"):"目前手動模式";requestAnimationFrame(fitWorldCanvasToLandscape);}
+function updateWorldVitalsHud(){
+ const hud=document.getElementById("worldVitalsHud");if(!hud)return;
+ const vitals=window.MapleForestMapCombat?.getPlayerVitals?.()||{};
+ const hp=Math.max(0,Number(vitals.hp)||0),maxHp=Math.max(1,Number(vitals.maxHp)||100);
+ const skill=window.MapleForestSkills?.getState?.()||{},mp=Math.max(0,Number(skill.mp)||0),maxMp=Math.max(1,Number(skill.maxMp)||100);
+ const progression=window.MapleForestMapProgression?.getState?.()||{},level=Math.max(1,Number(progression.level)||Number(document.getElementById("level")?.textContent)||1),total=Math.max(0,Number(progression.totalExp)||0);
+ let remaining=total,base=1;while(base<level){remaining-=Math.floor(100*Math.pow(base,1.35));base++;}
+ const need=Math.max(1,Math.floor(100*Math.pow(level,1.35))),exp=Math.max(0,Math.min(need,remaining));
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ const bar=(id,value,max)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value/max*100))+"%";};
+ set("worldHudHpText",Math.ceil(hp)+"/"+maxHp);bar("worldHudHpBar",hp,maxHp);
+ set("worldHudMpText",Math.floor(mp)+"/"+maxMp);bar("worldHudMpBar",mp,maxMp);
+ set("worldHudExpText",exp+"/"+need);bar("worldHudExpBar",exp,need);
+}
+setInterval(updateWorldVitalsHud,300);
+updateWorldVitalsHud();
 function startWorldAutoMode(){worldAutoMode=true;syncWorldAutoMode();try{const p=document.documentElement.requestFullscreen?.();if(p?.catch)p.catch(()=>{});}catch(e){}try{screen.orientation?.lock?.("landscape")?.catch?.(()=>{});}catch(e){}}
 function stopWorldAutoMode(){worldAutoMode=false;document.body.classList.remove("map-auto-mode");try{if(document.fullscreenElement)document.exitFullscreen?.();}catch(e){}syncWorldAutoMode();}
 if(autoStartButton)autoStartButton.addEventListener("click",()=>{if(worldAutoMode)stopWorldAutoMode();else startWorldAutoMode();});if(autoExitButton)autoExitButton.addEventListener("click",stopWorldAutoMode);
@@ -3772,9 +3789,13 @@ function fitWorldCanvasToLandscape(){
   canvas.style.setProperty('max-width','100%','important');
   if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
  }else{
-  /* 直向恢復原始 16:9 尺寸；鏡頭遠近由 getWorldZoom 獨立控制。 */
+  /* 直向縮小畫布，仍維持 16:9；鏡頭遠近由 getWorldZoom 獨立控制。 */
   if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
-  ['width','height','max-width','aspect-ratio'].forEach(k=>canvas.style.removeProperty(k));
+  const portraitW=Math.floor(Math.min(window.innerWidth-40,560));
+  canvas.style.setProperty('width',portraitW+'px','important');
+  canvas.style.setProperty('height','auto','important');
+  canvas.style.setProperty('max-width','calc(100% - 24px)','important');
+  canvas.style.setProperty('aspect-ratio','16 / 9','important');
   if(worldCanvasFrame){worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';}
  }
  /* 不在 ctx 初始化前呼叫 drawScene；遊戲主迴圈會在下一幀重繪。 */
