@@ -3739,24 +3739,29 @@ window.MAPWZ_V55_MAP_INDEX_AUDIT={total:maps.length,linked:maps.filter(m=>m.info
 const canvas=document.getElementById('worldCanvas');
 if(!canvas||!maps.length)return;
 const worldCanvasFrame=document.getElementById('worldCanvasFrame');
+function isWorldLandscape(){
+ return window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
+}
+/* 直向降低世界縮放倍率，讓鏡頭拉遠；橫向維持角色原顯示比例。 */
+function getWorldZoom(){return isWorldLandscape()?2.5:2.0;}
 function fitWorldCanvasToLandscape(){
- const landscape=window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
+ const landscape=isWorldLandscape();
  const minimap=document.getElementById('worldMinimapPanel');
  if(minimap)minimap.remove();
  if(landscape){
-  /* 橫向才切換 4:3；直向完全不沿用橫向的 inline 尺寸。 */
-  if(canvas.width!==900||canvas.height!==675){canvas.width=900;canvas.height=675;}
+  /* 橫向改為 16:9，使用與原始畫布相同的 900×506 內部解析度。 */
+  if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
   const availableW=Math.max(240,window.innerWidth-32);
   const availableH=Math.max(180,window.innerHeight-150);
-  const cssW=Math.floor(Math.min(availableW,availableH*4/3));
-  const cssH=Math.floor(cssW*3/4);
+  const cssW=Math.floor(Math.min(availableW,availableH*16/9));
+  const cssH=Math.floor(cssW*9/16);
   canvas.style.setProperty('width',cssW+'px','important');
   canvas.style.setProperty('height',cssH+'px','important');
-  canvas.style.setProperty('aspect-ratio','4 / 3','important');
+  canvas.style.setProperty('aspect-ratio','16 / 9','important');
   canvas.style.setProperty('max-width','100%','important');
   if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
  }else{
-  /* 直向完整還原原始 900×506 畫布與 CSS，並還原外框配置。 */
+  /* 直向恢復原始 16:9 尺寸；鏡頭遠近由 getWorldZoom 獨立控制。 */
   if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
   ['width','height','max-width','aspect-ratio'].forEach(k=>canvas.style.removeProperty(k));
   if(worldCanvasFrame){worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';}
@@ -3807,7 +3812,7 @@ function ensureWorldMobAttackPanel(){
  revive.addEventListener('click',()=>{
   const result=window.MapleForestMapCombat?.respawnPlayer?.();
   if(!result?.ok)return;
-  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;}
+  if(entrySpawn){x=entrySpawn.x;y=entrySpawn.y;cameraX=x-canvas.width/getWorldZoom()/2;cameraY=y-canvas.height/getWorldZoom()/2;}
   vx=0;vy=0;grounded=true;for(const k of ['left','right','up','down','jump'])keys[k]=false;
   worldMobInvulnerableUntil=performance.now()+2500;
   worldPlayerDead=false;worldPlayerDeathStartedAt=0;worldPlayerDeadPoseApplied=false;
@@ -3984,7 +3989,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 });
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
- const wx=x+(sx-canvas.width/2)/2.5,wy=(y-50)+(sy-canvas.height/2)/2.5;
+ const wx=x+(sx-canvas.width/2)/getWorldZoom(),wy=(y-50)+(sy-canvas.height/2 )/getWorldZoom();
  let best=null,dist=Infinity;for(const mob of worldMobInstances){if(mob.dead)continue;const dx=Math.abs(mob.x-wx),dy=Math.abs((mob.y-45)-wy),d=Math.hypot(dx,dy);if(dx<115&&dy<145&&d<dist){best=mob;dist=d;}}
  if(best){selectedWorldMob=best.uid;worldMobNotice='已選取怪物';updateWorldMobTargetLabel();}
 });
@@ -4146,7 +4151,7 @@ function drawScene(){
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.save();const WORLD_ZOOM=2.5;ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
+ ctx.save();const WORLD_ZOOM=getWorldZoom();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
  if(false /* V55.1.9: use original WZ layer rendering instead of reconstructed background */){
   // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
   // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
@@ -4316,7 +4321,7 @@ async function selectMap(id){
  if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
- const WORLD_ZOOM=2.5;const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
+ const WORLD_ZOOM=getWorldZoom();const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
  cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
 }
@@ -4403,7 +4408,7 @@ function step(t){
   }
   if(fallRespawnLock>0)fallRespawnLock=Math.max(0,fallRespawnLock-dt);
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
-  const viewW=canvas.width/2.5,viewH=canvas.height/2.5;
+  const viewW=canvas.width/getWorldZoom(),viewH=canvas.height/getWorldZoom();
   cameraX=x-viewW*.5;cameraY=y-viewH*.5;
  }
  drawScene();raf=requestAnimationFrame(step);
