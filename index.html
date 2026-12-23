@@ -29,8 +29,8 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 @media (orientation:portrait) and (max-width:760px){
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
  /* 直向強制縮小地圖，避免被 canvas 原始 width:100% 撐滿。 */
- #worldCanvasFrame{position:relative!important;width:100%!important;min-height:0!important;justify-content:center!important;align-items:center!important;}
- #worldCanvas{display:block!important;width:min(88vw,560px)!important;height:auto!important;max-width:calc(100vw - 32px)!important;aspect-ratio:16/9!important;}
+ #worldCanvasFrame{position:relative!important;width:100vw!important;max-width:100vw!important;min-height:0!important;margin-left:calc(50% - 50vw)!important;border-radius:0!important;justify-content:center!important;align-items:center!important;}
+ #worldCanvas{display:block!important;width:100vw!important;height:auto!important;max-width:100vw!important;margin:0!important;aspect-ratio:16/9!important;}
  
 }
 /* 手機橫向使用 16:9 畫布與精簡介面。 */
@@ -3794,14 +3794,20 @@ function fitWorldCanvasToLandscape(){
   canvas.style.setProperty('max-width','100%','important');
   if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
  }else{
-  /* 直向縮小畫布，仍維持 16:9；鏡頭遠近由 getWorldZoom 獨立控制。 */
+  /* 直向遊戲畫面改為真正貼齊手機可用寬度，不再縮成置中的小畫布；保留 16:9 世界比例避免地圖與角色變形。 */
   if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
-  const portraitW=Math.floor(Math.min(window.innerWidth-40,560));
-  canvas.style.setProperty('width',portraitW+'px','important');
+  canvas.style.setProperty('width','100vw','important');
   canvas.style.setProperty('height','auto','important');
-  canvas.style.setProperty('max-width','calc(100% - 24px)','important');
+  canvas.style.setProperty('max-width','100vw','important');
+  canvas.style.setProperty('margin','0','important');
   canvas.style.setProperty('aspect-ratio','16 / 9','important');
-  if(worldCanvasFrame){worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';}
+  if(worldCanvasFrame){
+   worldCanvasFrame.style.setProperty('width','100vw','important');
+   worldCanvasFrame.style.setProperty('max-width','100vw','important');
+   worldCanvasFrame.style.setProperty('margin-left','calc(50% - 50vw)','important');
+   worldCanvasFrame.style.setProperty('border-radius','0','important');
+   worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';
+  }
  }
  /* 不在 ctx 初始化前呼叫 drawScene；遊戲主迴圈會在下一幀重繪。 */
 }
@@ -4061,7 +4067,7 @@ function attackSelectedWorldMob(){
   try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}
   catch(animError){console.warn('炎魔戰鬥角色攻擊動畫播放失敗：',animError);}
   worldMobAttackCooldown=Math.max(420,attackAnimDuration);
-  const result=window.MapleForestZakumEncounter.hit(id,99999,'玩家測試攻擊');
+  const result=window.MapleForestZakumEncounter.hit(id,999999,'玩家測試攻擊');
   if(result.ok)showZakumDamageFloat(result.damage||9999,0,-260);
   worldMobNotice=result.ok?(result.killed?'炎魔部位已擊破！':`角色攻擊成功｜造成 ${Number(result.damage||9999).toLocaleString()} 傷害`):(result.message||'炎魔攻擊未命中');
   updateWorldMobTargetLabel();return;
