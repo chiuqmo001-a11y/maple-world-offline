@@ -20,6 +20,9 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
  #worldCanvas{display:block!important;height:auto!important;max-width:100%!important;aspect-ratio:900/506!important;margin:0 auto!important;}
  #worldCanvas{width:100%!important;}
  #worldCanvasFrame{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;}
+/* 地圖遊戲畫面只保留搜尋、選圖、畫布與操作鍵；隱藏說明及診斷文字。 */
+#world h2,#world .muted,#world #worldMapInfo,#world #worldStatus{display:none!important;}
+#world #worldMapExtraInfo{display:none!important;}
  #worldMapExtraInfo{gap:5px!important;margin-top:5px!important;}
 }
 
