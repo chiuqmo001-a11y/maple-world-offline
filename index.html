@@ -3866,6 +3866,10 @@ function updateWorldMobTargetLabel(){
   const partsLabel=document.getElementById('worldZakumPartsLabel');if(partsLabel)partsLabel.textContent=z.parts.map(v=>`${v.id===8800002?'本體':v.name.replace('殘暴炎魔','炎魔')}：${v.dead?'已擊破':Math.ceil(v.hp).toLocaleString()+'/'+Math.ceil(v.maxHp).toLocaleString()}`).join('　｜　');
   const hpLabel=document.getElementById('worldPlayerHpLabel');if(hpLabel)hpLabel.textContent=`玩家 HP ${bridgeVitalsHp()}`;
   const revive=document.getElementById('worldMobRespawnButton');if(revive)revive.style.display=bridgeVitalsHp()<=0?'inline-block':'none';
+  // 炎魔地圖也必須走自動攻擊排程；原本此處提前 return，導致自動練功永遠不會出手。
+  if(worldAutoMode&&part&&!worldPlayerDead&&bridgeVitalsHp()>0&&worldMobAttackCooldown<=0){
+   const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}
+  }
   return;
  }const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
@@ -4010,8 +4014,14 @@ function attackSelectedWorldMob(){
  if(worldMobAttackCooldown>0)return;
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const id=window.MapleForestZakumEncounter.getSelected();
-  const result=id?window.MapleForestZakumEncounter.hit(id):{ok:false,message:'請先點選炎魔手臂。'};
-  worldMobAttackCooldown=420;worldMobNotice=result.message||(result.killed?'部位已擊破':`造成 ${result.damage||0} 傷害`);updateWorldMobTargetLabel();return;
+  if(!id){worldMobNotice='請先點選炎魔手臂或本體，再按攻擊／自動練功。';worldMobAttackCooldown=250;updateWorldMobTargetLabel();return;}
+  let attackAnimDuration=420;
+  try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}
+  catch(animError){console.warn('炎魔戰鬥角色攻擊動畫播放失敗：',animError);}
+  worldMobAttackCooldown=Math.max(420,attackAnimDuration);
+  const result=window.MapleForestZakumEncounter.hit(id);
+  worldMobNotice=result.ok?(result.killed?'炎魔部位已擊破！':`角色攻擊成功｜造成 ${Number(result.damage||9999).toLocaleString()} 傷害`):(result.message||'炎魔攻擊未命中');
+  updateWorldMobTargetLabel();return;
  }
  // 若玩家尚未點選怪物，直接攻擊距離角色最近的存活怪物，避免手機點選困難而無法出手。
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
@@ -4033,7 +4043,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  const base=Math.max(1,Number(window.MapleForestMapCombat?.getPlayerAttack?.())||Number(document.getElementById('atk')?.textContent)||4);
  const scale=Math.max(.1,Number(d.statScale)||1),per=Math.max(0,Number(d.damagePerLevel)||0),rank=Math.max(1,Number(d.level)||1);
  const damage=Math.max(1,Math.floor(base*scale*(1+per*(rank-1))));
- if(String(current?.id)==='280030000'&&window.MapleForestZakumEncounter?.isActive()){
+ if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const id=window.MapleForestZakumEncounter.getSelected();
   const zr=id?window.MapleForestZakumEncounter.hit(id,damage,d.name):{ok:false,message:'請先點選炎魔手臂。'};
   d.result=zr;worldMobNotice=zr.message||`${d.name} 造成 ${zr.damage||0} 傷害`;updateWorldMobTargetLabel();return;
