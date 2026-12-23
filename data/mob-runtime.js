@@ -270,8 +270,6 @@ window.MapleForestMapCombat={
    gainedExp=Number(m.exp)||0;state.exp=Number(state.exp||0)+gainedExp;
    gainedGold=Math.max(1,Math.floor(Math.max(1,Number(m.level)||1)*(2+Math.random()*4)));state.gold=Number(state.gold||0)+gainedGold;
    (m.dropTable||[]).forEach(d=>{if(Math.random()<(Number(d.chance)||0)){const it=hi.get(String(d.itemId||d.item));if(it){const qty=Math.max(1,Number(d.min)||1),old=state.inventory.find(v=>String(v.id)===String(it.id));if(old)old.qty=(Number(old.qty)||1)+qty;else state.inventory.push({id:String(it.id),qty});}}});
-  }else{
-   const retaliation=Math.max(0,Math.floor(Number(m.atk||0)*.15));state.hp=Math.max(0,Number(state.hp||0)-retaliation);
   }
   save();render();
   return {ok:true,id:String(m.id),name:m.name||String(m.id),damage,hp,maxHp:Number(m.hp)||1,killed:hp<=0,exp:gainedExp,gold:gainedGold,playerHp:Number(state.hp)||0,playerMaxHp:Number(state.maxHp)||0};
