@@ -29,7 +29,7 @@ function render(){
 }
 function getMonster(id){
  const raw=String(id??"");
- return monsters.find(m=>String(m.id)===raw)||monsters.find(m=>String(m.sourceId)===raw)||monsters.find(m=>String(m.id).endsWith("-"+raw))||null;
+ return monsters.find(m=>String(m.id)===raw)||monsters.find(m=>String(m.sourceId)===raw)||monsters.find(m=>String(m.id).endsWith("-"+raw))||(window.MAPLE_WZ_GAMEPLAY_DATA?.monsters||[]).find(m=>String(m.id)===raw)||null;
 }
 function equipmentTotals(){try{return window.MapleForestEquipment?.getTotals?.()||{atk:0,def:0,str:0,dex:0};}catch(e){return {atk:0,def:0,str:0,dex:0};}}
 function getPlayerAttack(){try{const actual=window.MapleForestCharacterState?.getAttack?.();if(Number.isFinite(Number(actual)))return Math.max(1,Number(actual));}catch(e){}const e=equipmentTotals();return Math.max(1,baseAtk+(Number(e.atk)||0)+Math.floor((Number(e.str)||0)*.25));}
