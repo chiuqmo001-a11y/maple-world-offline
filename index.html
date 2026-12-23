@@ -3967,6 +3967,7 @@ function updateWorldMobAI(dt,time){
    }
   }else mob.aiState='idle';
  }
+ if(window.MapleForestZakumEncounter?.isActive())window.MapleForestZakumEncounter.updateAI(time);
  const hp=document.getElementById('worldPlayerHpLabel');
  if(hp&&bridge?.getPlayerVitals){const v=bridge.getPlayerVitals();hp.textContent=`玩家 HP ${v.hp}/${v.maxHp}`;}
 }
