@@ -3876,11 +3876,11 @@ function resetWorldMobInstances(){
  for(const mob of worldMobIndex){
   // Use stand when present; flying monsters use fly, then move as a last fallback.
   const idleAction=['stand','fly','move'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[String(mob.mobId)+'/'+k+'/'+String(f.f)]));
-  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>offsets[String(mob.mobId)+'/'+idleAction+'/'+String(f.f)]&&Number(f.w||0)<=260&&Number(f.h||0)<=260):[];
+  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>offsets[String(mob.mobId)+'/'+idleAction+'/'+String(f.f)]&&Number(f.w||0)>0&&Number(f.h||0)>0&&Number(f.w||0)<=1200&&Number(f.h||0)<=1200):[];
   if(frames.length){
    const animKey=['attack1','attack2','attack3','attack4','skill1','hit1'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[String(mob.mobId)+'/'+k+'/'+String(f.f)]));
    const attackFrames=animKey?(mob.animations[animKey]||[]).filter(f=>offsets[String(mob.mobId)+'/'+animKey+'/'+String(f.f)]):[];
-   candidates.push({mob,frames,idleAction,attackFrames,attackAction:animKey||idleAction});
+   const allSizeFrames=[...frames,...attackFrames];const maxFrameSize=Math.max(1,...allSizeFrames.map(f=>Math.max(Number(f.w)||1,Number(f.h)||1)));const renderScale=Math.min(1,220/maxFrameSize);candidates.push({mob,frames,idleAction,attackFrames,attackAction:animKey||idleAction,renderScale});
   }
  }
  worldMobInstances=[];selectedWorldMob=null;if(!candidates.length){updateWorldMobTargetLabel();return;}
@@ -3890,7 +3890,7 @@ function resetWorldMobInstances(){
   const choice=candidates[(seed+i*37)%candidates.length],ground=worldMobGroundAt(Math.max(bounds.left+30,Math.min(bounds.right-30,x+spots[i])));
   const gameId=String(choice.mob.gameId??choice.mob.mobId),record=window.MapleForestMapCombat?.getMonster(gameId)||window.MapleForestMapCombat?.getMonster(choice.mob.mobId);
   const maxHp=Math.max(1,Number(record?.hp)||Math.max(25,Number(record?.level||1)*12));
-  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,x:ground.x,y:ground.y,phase:i*173,hp:maxHp,maxHp,name:record?.name||choice.mob.name||('怪物 '+gameId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+i*180,flashUntil:0,attackUntil:0});
+  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:ground.x,y:ground.y,phase:i*173,hp:maxHp,maxHp,name:record?.name||choice.mob.name||('怪物 '+gameId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+i*180,flashUntil:0,attackUntil:0});
  }
  updateWorldMobTargetLabel();
 }
@@ -3973,7 +3973,7 @@ function drawWorldMobInstances(time){
   if(attacking&&inst.attackFrames?.length)tick=((Number(time)||0)%total);
   for(const frame of frames){const delay=Math.max(40,Number(frame.d)||150);if(tick<delay){meta=frame;break;}tick-=delay;}
   const key=String(inst.mob.mobId)+'/'+action+'/'+String(meta.f),im=getWorldMobImage(key);if(!im)continue;
-  const ox=Number(meta.o?.[0])||0,oy=Number(meta.o?.[1])||0,w=Number(meta.w)||im.naturalWidth,h=Number(meta.h)||im.naturalHeight;
+  const scale=Math.min(1,Number(inst.renderScale)||1),ox=(Number(meta.o?.[0])||0)*scale,oy=(Number(meta.o?.[1])||0)*scale,w=(Number(meta.w)||im.naturalWidth)*scale,h=(Number(meta.h)||im.naturalHeight)*scale;
   const lunge=attacking&&!inst.attackFrames?.length?Math.sign(x-inst.x)*Math.max(0,10- Math.abs(Number(time)-Number(inst.flashUntil))/52):0;
   ctx.drawImage(im,inst.x-ox+lunge,inst.y-oy,w,h);
   if(attacking){ctx.fillStyle='rgba(255,55,45,.25)';ctx.fillRect(inst.x-ox+lunge,inst.y-oy,w,h);}
