@@ -3834,8 +3834,7 @@ function worldMobGroundAt(targetX){
 let selectedWorldMob=null,worldMobAttackCooldown=0,worldMobInvulnerableUntil=0,worldPlayerDead=false,worldPlayerDeathStartedAt=0,worldPlayerDeadPoseApplied=false,worldMobNotice='點選地圖上的怪物，再按「攻擊」';
 function ensureWorldMobAttackPanel(){
  if(document.getElementById('worldMobAttackPanel'))return;
- const host=document.getElementById('worldMapExtraInfo');if(!host)return;
- const panel=document.createElement('div');panel.id='worldMobAttackPanel';panel.style.cssText='position:static;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:10px 12px;border:1px solid #8da77e;border-radius:10px;background:rgba(12,25,18,.72);color:#fff;font:13px system-ui;';
+ const panel=document.createElement('div');panel.id='worldMobAttackPanel';panel.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(94vw,760px);max-height:34vh;overflow:auto;padding:10px 12px;border:1px solid #8da77e;border-radius:10px;background:rgba(12,25,18,.94);color:#fff;font:13px system-ui;box-shadow:0 4px 18px #0009;';
  const label=document.createElement('span');label.id='worldMobTargetLabel';label.textContent=worldMobNotice;
  const hpLabel=document.createElement('span');hpLabel.id='worldPlayerHpLabel';hpLabel.style.cssText='color:#ffcf87;font-weight:700';hpLabel.textContent='玩家 HP';
  const partsLabel=document.createElement('span');partsLabel.id='worldZakumPartsLabel';partsLabel.style.cssText='flex-basis:100%;line-height:1.55;color:#d9e8d4;font-size:12px';partsLabel.textContent='炎魔部位血量載入中';
@@ -3861,7 +3860,7 @@ function ensureWorldMobAttackPanel(){
   btn.addEventListener('click',()=>{const ok=window.MapleForestZakumEncounter?.select(id);worldMobNotice=ok?'已選取炎魔部位 '+id:'此部位目前不能選取';updateWorldMobTargetLabel();});
   selectBar.append(btn);
  }
- panel.append(label,hpLabel,attack,revive,partsLabel,selectBar);host.append(panel);
+ panel.append(label,hpLabel,attack,revive,partsLabel,selectBar);document.body.append(panel);
 }
 function updateWorldMobTargetLabel(){
  ensureWorldMobAttackPanel();
