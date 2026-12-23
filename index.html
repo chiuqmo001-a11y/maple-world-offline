@@ -3956,10 +3956,10 @@ function resetWorldMobInstances(){
  worldMobInstances=[];selectedWorldMob=null;
  // 依照每張 Map.wz 的 life[type=m] 原始配置生成；不再從全怪物圖鑑隨機抽怪。
  const lifeEntries=Object.values(current?.life||{}).filter(v=>v&&String(v.type)==='m'&&v.hide!==1);
- const missingMobIds=new Set();
+ const missingMobIds=new Set();let missingLifeCount=0;
  for(let i=0;i<lifeEntries.length;i++){
   const life=lifeEntries[i],mobId=String(life.id??''),choice=candidatesById.get(mobId);
-  if(!choice){if(mobId)missingMobIds.add(mobId);continue;}
+  if(!choice){if(mobId)missingMobIds.add(mobId);missingLifeCount++;continue;}
   const gameId=String(choice.mob.gameId??choice.mob.mobId);
   const record=window.MapleForestMapCombat?.getMonster(gameId)||window.MapleForestMapCombat?.getMonster(choice.mob.mobId);
   const maxHp=Math.max(1,Number(record?.hp)||Math.max(25,Number(record?.level||1)*12));
@@ -3971,7 +3971,7 @@ function resetWorldMobInstances(){
  if(!worldMobInstances.length){
   worldMobNotice=lifeEntries.length?'此地圖有原始怪物配置，但缺少對應動畫素材':'此地圖原始資料沒有一般怪物配置';
  }else{
-  worldMobNotice='已依原始地圖配置載入 '+worldMobInstances.length+' 隻怪物';
+  worldMobNotice=missingLifeCount?'已載入 '+worldMobInstances.length+' 隻原始怪物；另有 '+missingLifeCount+' 隻缺少動畫素材':'已依原始地圖配置載入 '+worldMobInstances.length+' 隻怪物';
  }
  updateWorldMobTargetLabel();
 }
