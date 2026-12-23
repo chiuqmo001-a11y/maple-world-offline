@@ -3766,7 +3766,7 @@ function fitWorldCanvasToLandscape(){
   ['width','height','max-width','aspect-ratio'].forEach(k=>canvas.style.removeProperty(k));
   if(worldCanvasFrame){worldCanvasFrame.style.justifyContent='center';worldCanvasFrame.style.alignItems='center';}
  }
- if(typeof drawScene==='function')drawScene();
+ /* 不在 ctx 初始化前呼叫 drawScene；遊戲主迴圈會在下一幀重繪。 */
 }
 fitWorldCanvasToLandscape();
 let worldCanvasResizeTimer=0;
