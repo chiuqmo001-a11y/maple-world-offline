@@ -3895,8 +3895,8 @@ function attackSelectedWorldMob(){
  let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗，改用本地傷害',err);}
  const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
  if(result?.ok){mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);mob.name=result.name||mob.name;worldMobNotice=result.killed?`擊敗 ${mob.name}！EXP +${result.exp||0}｜楓幣 +${result.gold||0}`:`${mob.name} 受到 ${damage} 傷害`;
-  if(result.killed||mob.hp<=0){mob.dead=true;selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
- }else{mob.hp=Math.max(0,mob.hp-damage);worldMobNotice=`${mob.name} 受到 ${damage} 傷害`;if(mob.hp<=0){mob.dead=true;selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}}
+  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
+ }else{mob.hp=Math.max(0,mob.hp-damage);worldMobNotice=`${mob.name} 受到 ${damage} 傷害`;if(mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}}
  updateWorldMobTargetLabel();
 }
 window.addEventListener('mapleforest:cast-skill',function(ev){
@@ -3910,12 +3910,12 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  let result=null;try{result=window.MapleForestMapCombat?.hit?.(mob.gameId,mob.hp)||null;}catch(err){console.warn('技能傷害橋接失敗，使用技能資料計算傷害',err);}
  if(result?.ok){
   mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);
-  if(result.killed||mob.hp<=0){mob.dead=true;selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
+  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
   worldMobNotice=result.killed?d.name+'！擊敗 '+mob.name+'！EXP +'+(result.exp||0)+'｜楓幣 +'+(result.gold||0):d.name+' 對 '+mob.name+' 造成 '+(Number(result.damage)||damage)+' 傷害';
   d.result={ok:true,damage:Number(result.damage)||damage,hp:mob.hp,killed:!!result.killed};
  }else{
   mob.hp=Math.max(0,mob.hp-damage);const killed=mob.hp<=0;
-  if(killed){mob.dead=true;selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
+  if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
   worldMobNotice=killed?d.name+' 擊敗 '+mob.name+'！':d.name+' 對 '+mob.name+' 造成 '+damage+' 傷害';
   d.result={ok:true,damage,hp:mob.hp,killed};
  }
@@ -4361,5 +4361,6 @@ last=0;raf=requestAnimationFrame(step);
 
 
 <script id="map105040316-v32-background">(()=>{const img=new Image();window.MAP105040316_BG=img;img.onload=()=>console.info("105040316 reconstructed background loaded",img.naturalWidth,img.naturalHeight);img.src='assets/inline/bcce8c174d4dc7fcba692a8e59874db2cf0e72e2ca7e45507d5a149dca121b49.webp';})();</script>
+<script src="data/job-progression.js"></script>
 </body></html>
 
