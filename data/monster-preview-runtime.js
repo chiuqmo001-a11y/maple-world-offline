@@ -80,7 +80,7 @@ function renderDrops(){
 function render(){
  if(!current)return;
  const a=anim(),stats=[
-  ['怪物編號',current.id],['等級',current.level],['HP',Number(current.hp||0).toLocaleString()],
+  ['怪物編號',current.id],['來源編號',current.sourceId??'未提供'],['WZ Mob ID',a?.mobId??'未建立'],['等級',current.level],['HP',Number(current.hp||0).toLocaleString()],
   ['MP',Number(current.mp||0).toLocaleString()],['攻擊',current.atk],['防禦',current.def],
   ['EXP',Number(current.exp||0).toLocaleString()],['掉落項目',(current.dropTable||[]).length],
   ['關聯地圖',(current.mapIds||[]).length],['重生間隔',current.respawnDelay?current.respawnDelay+' ms':'未提供']
