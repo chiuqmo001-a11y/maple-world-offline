@@ -3782,6 +3782,15 @@ function updateWorldMobTargetLabel(){
 }
 function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapCombat?.getPlayerVitals?.()?.hp)||0);}catch(e){return 0;}}
 function resetWorldMobInstances(){
+ // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）先保持完全無怪物。
+ // 這個判斷放在所有怪物候選生成之前，確保切入地圖或重置場景時都不會重新生成。
+ const mapId=String(current?.id||'').replace(/^0+/, '')||'0';
+ const mapMark=String(current?.info?.mapMark||'');
+ if(mapId==='1'||mapMark==='MushroomVillage'){
+  worldMobInstances=[];selectedWorldMob=null;worldMobNotice='菇菇村｜目前此地圖不生成怪物';
+  updateWorldMobTargetLabel();
+  return;
+ }
  const offsets=window.MAPLE_MOB_FRAME_OFFSETS||{},candidates=[];
  for(const mob of worldMobIndex){
   const frames=(mob.animations?.stand||[]).filter(f=>offsets[String(mob.mobId)+'/stand/'+String(f.f)]&&Number(f.w||0)<=180&&Number(f.h||0)<=190);
