@@ -3935,18 +3935,23 @@ function resetWorldMobInstances(){
   updateWorldMobTargetLabel();
   return;
  }
- const offsets=window.MAPLE_MOB_FRAME_OFFSETS||{},candidatesById=new Map();
+ const offsets=window.MAPLE_MOB_FRAME_OFFSETS||{},staticFrames=window.MAPLE_MOB_STATIC_FRAMES||{},candidatesById=new Map();
+ const hasEmbeddedFrame=key=>!!offsets[key]||!!staticFrames[key];
  for(const mob of worldMobIndex){
   const mobId=String(mob.mobId??'');
   if(!mobId)continue;
-  const idleAction=['stand','fly','move'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[mobId+'/'+k+'/'+String(f.f)]));
-  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>offsets[mobId+'/'+idleAction+'/'+String(f.f)]&&Number(f.w||0)>0&&Number(f.h||0)>0&&Number(f.w||0)<=1200&&Number(f.h||0)<=1200):[];
+  // 同時支援壓縮影格與 mob-linked-static.js 的靜態影格。
+  const idleAction=['stand','fly','move'].find(k=>(mob.animations?.[k]||[]).some(f=>hasEmbeddedFrame(mobId+'/'+k+'/'+String(f.f))));
+  const frames=idleAction?(mob.animations[idleAction]||[]).filter(f=>hasEmbeddedFrame(mobId+'/'+idleAction+'/'+String(f.f))&&Number(f.w||0)>0&&Number(f.h||0)>0&&Number(f.w||0)<=1200&&Number(f.h||0)<=1200):[];
   if(!frames.length)continue;
-  const animKey=['attack1','attack2','attack3','attack4','skill1','hit1'].find(k=>(mob.animations?.[k]||[]).some(f=>offsets[mobId+'/'+k+'/'+String(f.f)]));
-  const attackFrames=animKey?(mob.animations[animKey]||[]).filter(f=>offsets[mobId+'/'+animKey+'/'+String(f.f)]):[];
+  const animKey=['attack1','attack2','attack3','attack4','skill1','hit1'].find(k=>(mob.animations?.[k]||[]).some(f=>hasEmbeddedFrame(mobId+'/'+k+'/'+String(f.f))));
+  const attackFrames=animKey?(mob.animations[animKey]||[]).filter(f=>hasEmbeddedFrame(mobId+'/'+animKey+'/'+String(f.f))):[];
   const maxFrameSize=Math.max(1,...[...frames,...attackFrames].map(f=>Math.max(Number(f.w)||1,Number(f.h)||1)));
   const choice={mob,frames,idleAction,attackFrames,attackAction:animKey||idleAction,renderScale:Math.min(1,220/maxFrameSize)};
   if(!candidatesById.has(mobId))candidatesById.set(mobId,choice);
+  // Map.wz life.id 有時指向怪物索引的 link；保留原始 ID 作生成鍵。
+  const linkedId=String(mob.link??'');
+  if(linkedId&&!candidatesById.has(linkedId))candidatesById.set(linkedId,choice);
  }
  worldMobInstances=[];selectedWorldMob=null;
  // 依照每張 Map.wz 的 life[type=m] 原始配置生成；不再從全怪物圖鑑隨機抽怪。
