@@ -65,7 +65,7 @@
    if(!ok)return false;reset();active=true;renderer().spawn(opts||{x:0,y:-210,scale:.72});return true;
   });
  }
- function updateAI(now){
+ function updateAI(now,playerProtected){
   if(!active)return null;
   const t=Number(now)||performance.now();
   if(t<nextAttackAt)return null;
@@ -80,9 +80,11 @@
   }
   attackCycle++;
   let hit=null;
-  try{hit=combat()?.receiveMonsterAttack?.(String(BODY))||null;}catch(e){notice='殘暴炎魔攻擊結算失敗：'+String(e);}
-  if(hit?.ok)notice='殘暴炎魔發動攻擊！玩家 HP -'+hit.damage+'（'+hit.hp+'/'+hit.maxHp+'）';
-  else notice='殘暴炎魔發動攻擊！';
+  if(!playerProtected){
+   try{hit=combat()?.receiveMonsterAttack?.(String(BODY))||null;}catch(e){notice='殘暴炎魔攻擊結算失敗：'+String(e);}
+   if(hit?.ok)notice='殘暴炎魔發動攻擊！玩家 HP -'+hit.damage+'（'+hit.hp+'/'+hit.maxHp+'）';
+   else notice='殘暴炎魔發動攻擊！';
+  }else notice='殘暴炎魔攻擊動畫播放中｜玩家無敵保護';
   return hit;
  }
  function stop(){active=false;selected=null;renderer()?.despawn?.();}
