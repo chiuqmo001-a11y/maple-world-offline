@@ -4366,5 +4366,8 @@ last=0;raf=requestAnimationFrame(step);
 <script src="data/hunt-loot-bridge.js"></script>
 <script src="data/quest-runtime.js"></script>
 <script src="data/npc-button-center.js"></script>
+
+<section class="section" id="shop"><div class="panel"><h2>系統商店</h2><div class="notice">商店目前使用「系統道具收納」錢包交易，與正式裝備背包分開，避免未完成整合前影響六格穿戴資料。購買會扣除系統楓幣並加入系統庫存；出售會從系統庫存扣除道具。</div><div class="stats"><div class="stat">商品總數　<b id="shopCount">0</b></div><div class="stat">角色楓幣顯示　<b id="shopGold">0</b></div></div><div class="toolbar"><button id="shopBuyMode" class="active" type="button">購買</button><button id="shopSellMode" type="button">出售</button><input id="shopSearch" placeholder="搜尋商品名稱或 ID"><select id="shopFilter"><option value="all">全部商品</option><option value="consumable">消耗品</option><option value="equipment">裝備</option><option value="other">其他道具</option></select></div><div id="shopLimit" class="muted"></div><div id="shopList" class="list"></div><div id="shopStatus" class="status">商店已就緒。</div></div></section>
+<script src="data/shop-runtime.js"></script>
 </body></html>
 
