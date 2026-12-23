@@ -80,5 +80,6 @@ tab.addEventListener("click",()=>{section.classList.add("active");document.query
 document.querySelectorAll("#nav button[data-tab]").forEach(b=>{if(b===tab)return;b.addEventListener("click",()=>{section.classList.remove("active");});});
 setInterval(()=>{if(state.mp<state.maxMp){state.mp=Math.min(state.maxMp,state.mp+1);persist();const m=$("skillMP");if(m)m.textContent=Math.floor(state.mp)+" / "+state.maxMp;$("skillCast").disabled=!state.selected||(Number(state.learned[state.selected])||0)<=0||state.mp<(Number(skillById(state.selected)?.mpCost)||0);}},1000);
 render();
-window.MapleForestSkills={getState:()=>JSON.parse(JSON.stringify(state)),cast:cast};
+function restoreMP(amount){const n=Math.max(0,Number(amount)||0),before=state.mp;state.mp=Math.min(state.maxMp,state.mp+n);persist();render();return {ok:state.mp>before,restored:state.mp-before,mp:state.mp,maxMp:state.maxMp};}
+window.MapleForestSkills={getState:()=>JSON.parse(JSON.stringify(state)),cast:cast,restoreMP:restoreMP};
 })();
