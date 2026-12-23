@@ -4086,12 +4086,12 @@ function drawScene(){
   for(const o of objs)drawImageAt(imageUrlForObj(o),Number(o.x)||0,Number(o.y)||0,Number(o.f)===1);
  }
  drawBacks(true);
- // 所有地圖都顯示原始 WZ foothold 平台線；105040316 加強顏色，避免背景覆蓋後看不見。
+ // 原始 foothold 僅在開啟平台線檢視時繪製；不影響碰撞與地圖資料。
  ctx.save();
  ctx.strokeStyle=String(current?.id)==='105040316'?'rgba(54,190,91,.96)':'rgba(35,95,48,.28)';
  ctx.lineWidth=String(current?.id)==='105040316'?3.5:2;
  ctx.lineCap='round';
- for(const s of footholds){
+ for(const s of (document.getElementById('worldShowPlatforms')?.checked ? footholds : [])){
   if(Math.abs(s.x2-s.x1)<1)continue;
   ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke();
  }
@@ -4236,7 +4236,7 @@ async function selectMap(id){
  }
  if(sequence!==mapLoadSequence)return;
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
- const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
+ const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;{const v=window.MapleForestMapCombat?.getPlayerVitals?.();if(v){worldFallHP=v.hp;worldFallMaxHP=v.maxHp;}}fallRespawnLock=0;resetWorldMobInstances();
  const WORLD_ZOOM=2.5;const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
  cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
@@ -4314,7 +4314,9 @@ function step(t){
   }
   // 跌出地圖底界：扣除 10 點測試 HP，回到進入此地圖時記錄的起始點。
   if(entrySpawn && y>mapFallBoundary && fallRespawnLock<=0){
-   worldFallHP=Math.max(0,worldFallHP-10);
+   const fallResult=window.MapleForestMapCombat?.applyFallDamage?.(10);
+   if(fallResult?.ok){worldFallHP=fallResult.hp;worldFallMaxHP=fallResult.maxHp;}
+   else worldFallHP=Math.max(0,worldFallHP-10);
    x=entrySpawn.x;y=entrySpawn.y;vx=0;vy=0;grounded=true;keys.jump=false;
    cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;
    fallRespawnLock=0.8;
@@ -4340,6 +4342,7 @@ last=0;raf=requestAnimationFrame(step);
 
 
 
-<script id="map105040316-v32-background">(()=>{const img=new Image();window.MAP105040316_BG=img;img.onload=()=>console.info("105040316 reconstructed background loaded",img.naturalWidth,img.naturalHeight);img.src='assets/inline/bcce8c174d4dc7fcba692a8e59874db2cf0e72e2ca7e45507d5a149dca121b49.webp';})();</script>
+
+<script id="world-platform-overlay-control">(()=>{const canvas=document.getElementById('worldCanvas');if(!canvas)return;const label=document.createElement('label');label.style.cssText='display:block;margin:6px 0;color:inherit';const input=document.createElement('input');input.type='checkbox';input.id='worldShowPlatforms';label.append(input,document.createTextNode(' 顯示原始平台線（僅供地圖測試）'));canvas.insertAdjacentElement('beforebegin',label);})();</script>
 </body></html>
 
