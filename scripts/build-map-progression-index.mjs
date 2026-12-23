@@ -98,7 +98,7 @@ for(const record of mapIndex){
   const old=used.get(mobId)||{id:mobId,name:mob.name||mobId,level:lv,count:0};
   old.count++;used.set(mobId,old);
  }
- const info=record.info||scene.info||{};
+ const info={...(record.info||{}),...(scene.info||{})};
  const displayName=String(info.mapName||"").trim()||names[info.mapMark]||"楓之谷地圖";
  if(!levels.length){noMonsterMaps.push({mapId:id,name:displayName,mapMark:info.mapMark||"",town:!!info.town});continue;}
  const sorted=[...levels].sort((a,b)=>a-b);
