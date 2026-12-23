@@ -56,7 +56,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div class="muted">已接入 ZMS/TWMS v113 的 4,113 張地圖場景資料；選單依練功區間分類，城鎮與特殊地圖獨立列出。105040316 背景縮小顯示、恢復原始平台線；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。 V45 另以原版小地圖比對地區主題，對缺失的背景、地磚及裝飾物加入同類素材推算補位；補位素材不是原始 WZ，原版小地圖仍保留供核對。</div>
 <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-top:10px">
 <input id="worldMapSearch" type="search" placeholder="搜尋中文地圖名稱／地圖 ID…" style="min-width:180px;flex:1">
-<div class="muted" style="width:100%">每個等級區間各有獨立下拉選單；選單只顯示該區間的練級地圖。城鎮、任務活動及其他地圖另設分類選單。</div><div id="worldMapBandSelects" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;width:100%"></div><select id="worldMapSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
+<div class="muted" style="width:100%">每個等級區間各有獨立下拉選單；選單只顯示該區間的練級地圖。城鎮、任務活動及其他地圖另設分類選單。</div><div id="worldMapBandSelects" style="display:grid;grid-template-columns:minmax(112px,0.85fr) minmax(0,2fr);gap:8px;width:100%;align-items:end"></div><select id="worldMapSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
 </div>
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
@@ -4511,18 +4511,25 @@ function mapTrainingBand(m){
 }
 function renderWorldMapBandSelects(){
  const host=document.getElementById('worldMapBandSelects');if(!host)return;
+ const groups=[...select.querySelectorAll('optgroup')].filter(g=>g.querySelector('option'));
  const currentId=String(select.value||'');
+ let active=groups.findIndex(g=>[...g.querySelectorAll('option')].some(o=>o.value===currentId));
+ if(active<0)active=0;
  host.innerHTML='';
- [...select.querySelectorAll('optgroup')].forEach(group=>{
-  const options=[...group.querySelectorAll('option')];if(!options.length)return;
-  const box=document.createElement('label');box.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:700;color:#e5d8b5';
-  const caption=document.createElement('span');caption.textContent=group.label+'（'+options.length+' 張）';box.appendChild(caption);
-  const dropdown=document.createElement('select');dropdown.style.cssText='width:100%;min-width:0;padding:9px 10px;border:1px solid #71866e;border-radius:8px;background:#17251f;color:#fff;font-size:13px';
-  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='選擇'+group.label+'地圖…';placeholder.disabled=true;placeholder.selected=!options.some(o=>o.value===currentId);dropdown.appendChild(placeholder);
-  options.forEach(option=>{const item=document.createElement('option');item.value=option.value;item.textContent=option.textContent;item.selected=option.value===currentId;dropdown.appendChild(item);});
-  dropdown.addEventListener('change',()=>{if(!dropdown.value)return;select.value=dropdown.value;selectMap(dropdown.value);renderWorldMapBandSelects();});
-  box.appendChild(dropdown);host.appendChild(box);
- });
+ const makeSelect=()=>{const el=document.createElement('select');el.style.cssText='width:100%;min-width:0;height:46px;padding:8px 9px;border:1px solid #71866e;border-radius:8px;background:#17251f;color:#fff;font-size:13px';return el;};
+ const level=makeSelect();level.setAttribute('aria-label','選擇練級等級區間');
+ const map=makeSelect();map.setAttribute('aria-label','選擇地圖');
+ groups.forEach((g,i)=>{const op=document.createElement('option');op.value=String(i);op.textContent=g.label+'（'+g.querySelectorAll('option').length+'）';op.selected=i===active;level.appendChild(op);});
+ const fillMaps=(groupIndex,preferred='')=>{
+  map.innerHTML='';const opts=[...groups[groupIndex].querySelectorAll('option')];
+  const ph=document.createElement('option');ph.value='';ph.textContent='選擇地圖…';ph.disabled=true;ph.selected=true;map.appendChild(ph);
+  opts.forEach(o=>{const item=document.createElement('option');item.value=o.value;item.textContent=o.textContent;item.selected=o.value===preferred;map.appendChild(item);});
+  if(preferred&&opts.some(o=>o.value===preferred))map.value=preferred;
+ };
+ fillMaps(active,currentId);
+ level.addEventListener('change',()=>fillMaps(Number(level.value)));
+ map.addEventListener('change',()=>{if(!map.value)return;select.value=map.value;selectMap(map.value);});
+ host.appendChild(level);host.appendChild(map);
 }
 function fillOptions(q=''){
  const term=String(q).trim().toLowerCase(),old=select.value;
