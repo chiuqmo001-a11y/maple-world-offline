@@ -4,6 +4,7 @@ on:
     branches:
       - scene-viewport-fill-test
     paths:
+      - ".github/workflows/build-map-progression-index.yml"
       - "scripts/build-map-progression-index.mjs"
       - "data/maps/**"
       - "data/map-index.js"
@@ -11,6 +12,9 @@ on:
       - "data/wz-gameplay-data.js"
 permissions:
   contents: write
+concurrency:
+  group: map-progression-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,12 +27,14 @@ jobs:
           node-version: 20
       - name: Generate exact monster-level map groups and integrity audit
         run: node scripts/build-map-progression-index.mjs
-      - name: Publish generated index through GitHub API
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit and safely push generated index
         run: |
-          API_URL="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/data/map-progression-index.js"
-          EXISTING_SHA="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API_URL" | node -pe 'JSON.parse(fs.readFileSync(0,"utf8")).sha' 2>/dev/null || true)"
-          export EXISTING_SHA
-          node -e 'const fs=require("fs");const p={message:"Generate exact map progression index",content:Buffer.from(fs.readFileSync("data/map-progression-index.js","utf8")).toString("base64"),branch:"scene-viewport-fill-test"};if(process.env.EXISTING_SHA)p.sha=process.env.EXISTING_SHA;fs.writeFileSync("/tmp/map-index-payload.json",JSON.stringify(p));'
-          curl -fsS -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" --data-binary @/tmp/map-index-payload.json "$API_URL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/map-progression-index.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate exact map progression index"
+            git fetch origin scene-viewport-fill-test
+            git rebase origin/scene-viewport-fill-test
+            git push origin HEAD:scene-viewport-fill-test
+          fi
