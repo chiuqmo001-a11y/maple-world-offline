@@ -3775,8 +3775,8 @@ if(autoStartButton)autoStartButton.addEventListener("click",()=>{if(worldAutoMod
 function isWorldLandscape(){
  return window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
 }
-/* 直向降低世界縮放倍率，讓鏡頭拉遠；橫向維持角色原顯示比例。 */
-function getWorldZoom(){return isWorldLandscape()?2.5:2.0;}
+/* 直向與橫向統一使用 2.5 倍世界縮放，讓地圖場景、怪物與角色在 16:9 畫布內以足夠比例呈現；畫布本身仍維持 900×506。 */
+function getWorldZoom(){return 2.5;}
 function fitWorldCanvasToLandscape(){
  const landscape=isWorldLandscape();
  const minimap=document.getElementById('worldMinimapPanel');
