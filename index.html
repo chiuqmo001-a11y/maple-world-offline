@@ -4057,6 +4057,8 @@ function drawBacks(front){
  }
 }
 function drawScene(){
+ // V55.1.10: do not render a scene before asynchronous map loading completes.
+ if(!current || !bounds) return;
 
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -4224,12 +4226,13 @@ async function selectMap(id){
  const m=canonicalMapRecord(id)||maps[0];if(!m)return;
  const sequence=++mapLoadSequence;selectedRecord=m;
  status.textContent=`正在載入原始 Map.wz 地圖 ${m.id}…`;
- try{current=await resolveLinkedScene(m);}catch(error){
+ try{const resolved=await resolveLinkedScene(m);if(sequence!==mapLoadSequence)return;current=resolved;}catch(error){
   if(sequence!==mapLoadSequence)return;
   current=legacyById.get(String(m.id))||{id:m.id,info:m.info||{},back:{},layers:[],foothold:{}};
   status.textContent=`原始地圖載入失敗：${error.message}`;
  }
  if(sequence!==mapLoadSequence)return;
+ if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;worldFallHP=worldFallMaxHP;fallRespawnLock=0;resetWorldMobInstances();
  const WORLD_ZOOM=2.5;const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
