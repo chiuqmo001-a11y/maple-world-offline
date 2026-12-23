@@ -71,6 +71,7 @@ function cast(){
  else{$("skillStatus").textContent=s.name+" 已消耗 "+cost+" MP；"+(detail.result?.message||"請切換至地圖並確認附近有怪物。");}
 }
 panel();
+window.addEventListener("mapleforest:level-up",()=>{render();});
 window.addEventListener("mapleforest:job-changed",e=>{state.job=String(e.detail?.job||state.job);localStorage.setItem("mf_wz_selected_job",state.job);persist();const j=$("skillJob");if(j)j.value=state.job;render();});
 $("skillSearch").addEventListener("input",render);
 $("skillCast").addEventListener("click",cast);
