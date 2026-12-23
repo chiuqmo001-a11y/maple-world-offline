@@ -3869,7 +3869,8 @@ function ensureWorldMobAttackPanel(){
   btn.addEventListener('click',()=>{const ok=window.MapleForestZakumEncounter?.select(id);worldMobNotice=ok?'已選取炎魔部位 '+id:'此部位目前不能選取';updateWorldMobTargetLabel();});
   selectBar.append(btn);
  }
- panel.append(label,hpLabel,attack,revive,partsLabel,selectBar);
+ const mobSelectBar=document.createElement('div');mobSelectBar.id='worldMobSelectBar';mobSelectBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:4px;';
+ panel.append(label,hpLabel,attack,revive,partsLabel,selectBar,mobSelectBar);
  const controls=document.getElementById('worldTouchControls');
  if(controls&&controls.parentNode){controls.parentNode.insertBefore(panel,controls.nextSibling);}
  else{document.body.append(panel);}
@@ -3882,6 +3883,9 @@ function updateWorldMobTargetLabel(){
   if(label)label.textContent=part?`${part.name}｜HP ${part.hp}/${part.maxHp}`:`殘暴炎魔｜${z.armsDown?'手臂全數擊破，可攻擊本體':'手臂尚未全數擊破'}`;
   if(button)button.disabled=worldPlayerDead||worldMobAttackCooldown>0||!part;
   const partsLabel=document.getElementById('worldZakumPartsLabel');if(partsLabel)partsLabel.textContent=z.parts.map(v=>`${v.id===8800002?'本體':v.name.replace('殘暴炎魔','炎魔')}：${v.dead?'已擊破':Math.ceil(v.hp).toLocaleString()+'/'+Math.ceil(v.maxHp).toLocaleString()}`).join('　｜　');
+  const zakumBar=document.getElementById('worldZakumSelectBar'),mobBar=document.getElementById('worldMobSelectBar');
+  if(zakumBar)zakumBar.style.display='flex';if(mobBar)mobBar.style.display='none';
+  if(partsLabel)partsLabel.style.display='block';
   for(const v of z.parts){const b=document.getElementById('worldZakumSelect'+v.id);if(!b)continue;b.disabled=!v.targetable;b.textContent=(v.id===8800002?'本體':'手臂 '+(v.id-8800002))+'｜'+(v.dead?'已破壞':Math.ceil(v.hp).toLocaleString());b.style.opacity=v.targetable?'1':'.55';b.style.background=v.id===z.selected?'#b66a22':'#263d2d';}
   const hpLabel=document.getElementById('worldPlayerHpLabel');if(hpLabel)hpLabel.textContent=`玩家 HP ${bridgeVitalsHp()}`;
   const revive=document.getElementById('worldMobRespawnButton');if(revive)revive.style.display=bridgeVitalsHp()<=0?'inline-block':'none';
@@ -3890,8 +3894,17 @@ function updateWorldMobTargetLabel(){
    const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}
   }
   return;
- }const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
+ }
+ const label=document.getElementById('worldMobTargetLabel'),button=document.getElementById('worldMobAttackButton');
+ const partsLabel=document.getElementById('worldZakumPartsLabel'),zakumBar=document.getElementById('worldZakumSelectBar'),mobBar=document.getElementById('worldMobSelectBar');
+ if(partsLabel)partsLabel.style.display='none';if(zakumBar)zakumBar.style.display='none';if(mobBar)mobBar.style.display='flex';
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
+ if(mobBar){
+  mobBar.replaceChildren();
+  const alive=worldMobInstances.filter(v=>!v.dead);
+  if(alive.length){for(const v of alive){const b=document.createElement('button');b.type='button';b.textContent=v.name+'｜'+Math.ceil(v.hp).toLocaleString();b.style.cssText='padding:6px 9px;border:1px solid #b9c8ae;border-radius:7px;background:'+(v.uid===selectedWorldMob?'#b66a22':'#263d2d')+';color:#fff;font-size:11px;font-weight:700;';b.addEventListener('click',()=>{selectedWorldMob=v.uid;worldMobNotice='已選取 '+v.name;updateWorldMobTargetLabel();});mobBar.append(b);}}
+  else{const empty=document.createElement('span');empty.textContent=isMonsterFreeVillage()?'此地圖沒有怪物':'目前地圖沒有可選取的怪物';mobBar.append(empty);}
+ }
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
  if(button)button.disabled=worldPlayerDead||!worldMobInstances.some(v=>!v.dead)||worldMobAttackCooldown>0;
