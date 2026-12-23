@@ -4401,7 +4401,7 @@ function step(t){
   if(entrySpawn && y>mapFallBoundary && fallRespawnLock<=0){
    worldFallHP=Math.max(0,worldFallHP-10);
    x=entrySpawn.x;y=entrySpawn.y;vx=0;vy=0;grounded=true;keys.jump=false;
-   cameraX=x-canvas.width/2.5/2;cameraY=y-canvas.height/2.5/2;
+   cameraX=x-canvas.width/getWorldZoom()/2;cameraY=y-canvas.height/getWorldZoom()/2;
    fallRespawnLock=0.8;
    const hpText=`跌落！HP -10（${worldFallHP}/${worldFallMaxHP}），已返回地圖起點。`;
    status.textContent=hpText;
