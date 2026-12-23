@@ -4528,7 +4528,7 @@ function fillOptions(q=''){
  const exactIndex=window.MAPWZ_MAP_PROGRESSION_INDEX;
  if(Array.isArray(exactIndex?.maps)&&exactIndex.maps.length){
   const byId=new Map(exactIndex.maps.map(v=>[String(v.mapId),v]));
-  const noMob=new Set((exactIndex.noMonsterMaps||[]).map(v=>String(v.mapId)));
+  const noMob=new Map((exactIndex.noMonsterMaps||[]).map(v=>[String(v.mapId),v]));
   const groups=new Map();
   for(let start=1;start<=100;start+=10)groups.set(start+'–'+Math.min(100,start+9)+' 級',[]);
   groups.set('101 級以上',[]);
@@ -4540,10 +4540,10 @@ function fillOptions(q=''){
     const key=start>100?'101 級以上':start+'–'+Math.min(100,start+9)+' 級';
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push({m,p});
-   }else if(noMob.has(id))groups.get('城鎮／無怪物／無法判定怪物等級').push({m,p:null});
+   }else if(noMob.has(id))groups.get('城鎮／無怪物／無法判定怪物等級').push({m,p:noMob.get(id)});
   }
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>a.p&&b.p?(a.p.recommendedLevel-b.p.recommendedLevel||a.m.id.localeCompare(b.m.id)):a.m.id.localeCompare(b.m.id)).map(({m,p})=>'<option value="'+esc(m.id)+'">'+esc(chineseMapName(m))+(p?'｜怪物 Lv.'+p.minMonsterLevel+'–'+p.maxMonsterLevel+'｜':'｜')+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
+  select.innerHTML=[...groups.entries()].filter(([,rows])=>rows.length).map(([label,rows])=>'<optgroup label="'+esc(label)+'">'+rows.sort((a,b)=>a.p&&b.p?(a.p.recommendedLevel-b.p.recommendedLevel||a.m.id.localeCompare(b.m.id)):a.m.id.localeCompare(b.m.id)).map(({m,p})=>'<option value="'+esc(m.id)+'">'+esc(p?.name||chineseMapName(m))+(p?.minMonsterLevel?'｜怪物 Lv.'+p.minMonsterLevel+'–'+p.maxMonsterLevel+'｜':'｜')+esc(m.id)+'</option>').join('')+'</optgroup>').join('');
   if(filtered.some(m=>String(m.id)===old))select.value=old;else if(filtered.length)select.value=filtered[0].id;
   if(filtered.length)selectMap(select.value);
   window.MAPWZ_MAP_MENU_AUDIT={total:maps.length,visible:filtered.length,source:'actual Map.wz life + Mob.wz levels',progressionMaps:exactIndex.maps.length,noMonsterMaps:exactIndex.noMonsterMaps?.length||0,integrity:exactIndex.audit};
