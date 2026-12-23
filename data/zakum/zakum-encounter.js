@@ -5,7 +5,7 @@
 (function(root){
  'use strict';
  const BODY=8800002, ARMS=[8800003,8800004,8800005,8800006,8800007,8800008,8800009,8800010];
- let active=false, selected=null, state=new Map(), notice='殘暴炎魔尚未進入戰鬥';
+ let active=false, selected=null, state=new Map(), notice='殘暴炎魔尚未進入戰鬥',nextAttackAt=0,attackCycle=0;
  const renderer=()=>root.MapleForestZakumWorldBoss;
  const combat=()=>root.MapleForestMapCombat;
  function record(id){try{return combat()?.getMonster?.(String(id))||combat()?.getMonster?.(id)||null;}catch(e){return null;}}
@@ -15,7 +15,7 @@
    const m=record(id),hp=Math.max(1,Number(m?.hp)||1);
    state.set(id,{id,hp,maxHp:hp,name:m?.name||('怪物 '+id),dead:false,rewarded:false});
   }
-  selected=null;notice='殘暴炎魔出現！先破壞八隻手臂。';
+  selected=null;notice='殘暴炎魔出現！先破壞八隻手臂。';nextAttackAt=performance.now()+2600;attackCycle=0;
  }
  function armsDown(){return ARMS.every(id=>state.get(id)?.dead);}
  function targetable(id){return id===BODY?armsDown():ARMS.includes(id)&&!state.get(id)?.dead;}
@@ -65,6 +65,26 @@
    if(!ok)return false;reset();active=true;renderer().spawn(opts||{x:0,y:-210,scale:.72});return true;
   });
  }
+ function updateAI(now){
+  if(!active)return null;
+  const t=Number(now)||performance.now();
+  if(t<nextAttackAt)return null;
+  nextAttackAt=t+3200;
+  const bodyActions=['attack1','skill1','attack2','skill2','attack3','skill3'];
+  const bodyAction=bodyActions[attackCycle%bodyActions.length];
+  renderer()?.setPartAction?.(BODY,bodyAction,t,false);
+  for(const id of ARMS){
+   if(state.get(id)?.dead)continue;
+   const action=(id===8800005||id===8800007||id===8800008)?'skill1':'attack1';
+   renderer()?.setPartAction?.(id,action,t,false);
+  }
+  attackCycle++;
+  let hit=null;
+  try{hit=combat()?.receiveMonsterAttack?.(String(BODY))||null;}catch(e){notice='殘暴炎魔攻擊結算失敗：'+String(e);}
+  if(hit?.ok)notice='殘暴炎魔發動攻擊！玩家 HP -'+hit.damage+'（'+hit.hp+'/'+hit.maxHp+'）';
+  else notice='殘暴炎魔發動攻擊！';
+  return hit;
+ }
  function stop(){active=false;selected=null;renderer()?.despawn?.();}
- root.MapleForestZakumEncounter={start,stop,reset,select,selectAt,hit,status,getSelected:()=>selected,isActive:()=>active,armsDown};
+ root.MapleForestZakumEncounter={start,stop,reset,select,selectAt,hit,status,updateAI,getSelected:()=>selected,isActive:()=>active,armsDown};
 })(typeof window!=='undefined'?window:globalThis);
