@@ -15,6 +15,17 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
 @media (max-width:760px) and (orientation:portrait){#worldTouchControls{display:flex!important}} @media (orientation:landscape){#worldTouchControls{display:none!important}}
 /* 原版小地圖已取消顯示；不受地圖切換程式改寫 inline display 影響。 */
 #worldMinimapPanel{display:none!important;}
+/* 炎魔戰鬥面板在手機直向固定收納於左側搖桿下方，不遮住地圖中央。 */
+#worldJoystickColumn{display:contents;}
+@media (max-width:760px) and (orientation:portrait){
+ #worldJoystickColumn{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;align-self:flex-start;gap:6px;min-width:0;}
+ #worldMobAttackPanel{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;width:min(42vw,220px)!important;max-width:220px!important;max-height:25vh!important;box-sizing:border-box;justify-content:center;gap:5px!important;padding:6px!important;border-radius:9px!important;font-size:11px!important;}
+ #worldMobTargetLabel,#worldPlayerHpLabel{flex-basis:100%;line-height:1.35;overflow-wrap:anywhere;}
+ #worldZakumPartsLabel{max-height:9vh;overflow:auto;overflow-wrap:anywhere;font-size:10px!important;}
+ #worldZakumSelectBar{gap:4px!important;}
+ #worldZakumSelectBar button{padding:5px 6px!important;font-size:10px!important;max-width:100%;}
+ #worldMobAttackButton,#worldMobRespawnButton{padding:6px 10px!important;font-size:12px!important;}
+}
 #worldVitalsHud{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:8px;width:100%;margin:8px 0 2px;padding:8px 6px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;flex:1;}#worldVitalsHud .world-vital b{color:#e8d19c;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;}
 /* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
@@ -3860,7 +3871,12 @@ function ensureWorldMobAttackPanel(){
   btn.addEventListener('click',()=>{const ok=window.MapleForestZakumEncounter?.select(id);worldMobNotice=ok?'已選取炎魔部位 '+id:'此部位目前不能選取';updateWorldMobTargetLabel();});
   selectBar.append(btn);
  }
- panel.append(label,hpLabel,attack,revive,partsLabel,selectBar);document.body.append(panel);
+ panel.append(label,hpLabel,attack,revive,partsLabel,selectBar);
+ const joystick=document.getElementById('worldJoystick');
+ if(joystick&&joystick.parentElement?.id!=='worldJoystickColumn'){
+  const column=document.createElement('div');column.id='worldJoystickColumn';column.style.cssText='display:contents;';
+  joystick.parentNode.insertBefore(column,joystick);column.append(joystick,panel);
+ }else if(joystick){joystick.parentElement.append(panel);}else{document.body.append(panel);}
 }
 function updateWorldMobTargetLabel(){
  ensureWorldMobAttackPanel();
