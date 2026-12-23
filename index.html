@@ -3757,7 +3757,7 @@ function updateWorldVitalsHud(){
  const hud=document.getElementById("worldVitalsHud");if(!hud)return;
  const vitals=window.MapleForestMapCombat?.getPlayerVitals?.()||{};
  const hp=Math.max(0,Number(vitals.hp)||0),maxHp=Math.max(1,Number(vitals.maxHp)||100);
- const skill=window.MapleForestSkills?.getState?.()||{},mp=Math.max(0,Number(skill.mp)||0),maxMp=Math.max(1,Number(skill.maxMp)||100);
+ const mp=Math.max(0,Number(vitals.mp)||0),maxMp=Math.max(1,Number(vitals.maxMp)||100);
  const progression=window.MapleForestMapProgression?.getState?.()||{},level=Math.max(1,Number(progression.level)||Number(document.getElementById("level")?.textContent)||1),total=Math.max(0,Number(progression.totalExp)||0);
  let remaining=total,base=1;while(base<level){remaining-=Math.floor(100*Math.pow(base,1.35));base++;}
  const need=Math.max(1,Math.floor(100*Math.pow(level,1.35))),exp=Math.max(0,Math.min(need,remaining));
