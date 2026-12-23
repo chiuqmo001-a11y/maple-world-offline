@@ -60,7 +60,7 @@ function renderGear(){
 }
 function renderBag(){
  const list=$("bagList");if(!list)return;
- for(const entry of list.querySelectorAll(".item")){const title=entry.querySelector("b"),name=title?.textContent;const row=(window.MapleForestInventory?.getItems?.()||[]).find(x=>x.name===name);if(!row)continue;const item=find(row.itemId),slot=slotOf(item);if(!slot)continue;
+ for(const entry of list.querySelectorAll(".item")){const id=entry.dataset.itemId;const row=(window.MapleForestInventory?.getItems?.()||[]).find(x=>String(x.itemId)===String(id));if(!row)continue;const item=find(row.itemId),slot=slotOf(item);if(!slot)continue;
   if(entry.querySelector("[data-formal-equip]"))continue;
   const btn=document.createElement("button");btn.type="button";btn.dataset.formalEquip="1";btn.textContent="穿戴到"+slot.label;btn.addEventListener("click",()=>{const r=equip(item.id);notify(r.message);window.MapleForestUnifiedBag?.refresh?.();});entry.appendChild(btn);
  }
