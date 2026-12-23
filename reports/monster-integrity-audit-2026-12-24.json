@@ -4,41 +4,42 @@
   "source": {
     "repository": "chiuqmo001-a11y/maple-world-offline",
     "branch": "main",
-    "commit": "9f3c7675d21c66aaa14b711319611ad68ab4224a",
+    "commit": "77bea005c339e3e1210d3228250b035bbd998a6b",
     "files": {
       "data/rebuild-data.js": "d78444999d17b768a42ae2591b0c8df517997500",
-      "data/mob-index-00.js": "3fc6afc42604ac3ae42030d221d2651772d46bf2",
-      "data/mob-index-01.js": "07e186657498d335b6ee6d4b84eb7221b9cc266b",
-      "data/mob-index-02.js": "b7f4cdd41768ec7eb9bf93c0dad0677379550612",
-      "data/mob-index-03.js": "86db7e563d8a5077a2ab1e8ec139d931d57889b9",
-      "data/mob-index-04.js": "90d20cdaf3367e5a21e1d4a4b769683fe2b3d3cb",
-      "data/mob-frame-runtime.js": "8a7d7197ebed4c6173600a2980c33505c037e1a1"
+      "data/mob-index-00.js": "e38b9375c7f5d815cd64240cc843ce16803698d4",
+      "data/mob-index-01.js": "f786b24e48c6b1a5900dee3d65ea184bc29b57c0",
+      "data/mob-index-02.js": "6bcf88301413c8ea38073507a54f7cfeb1211e27",
+      "data/mob-index-03.js": "0f2c4f6e0b62436a8f44bc4a27c59b892550b2d1",
+      "data/mob-index-04.js": "f5003b7fad49960c84d87469342bd4d2883bad39",
+      "data/mob-frame-runtime.js": "ebe529dab38ad00e3855d2961ccd8e85279e64b9",
+      "data/mob-linked-static.js": "0b41d4214d00b888872a42c1545be52b5c76b89d",
+      "index.html": "cfbc3a320f3302a9d7f67be0ec56c628a646f44d"
     }
   },
   "counts": {
     "monsterCount": 435,
     "combatMonsterCount": 387,
-    "animationIndexCount": 328,
-    "combatMonstersMissingAnimationIndex": 66,
-    "missingPackedAnimationFrames": 87,
-    "missingPackedFramesByAction": {
-      "attack1": 76,
-      "attack2": 3,
-      "attack3": 8
-    },
+    "animationIndexCount": 334,
+    "combatMonstersMissingAnimationIndex": 60,
+    "missingPackedAnimationFrames": 0,
+    "missingPackedFramesByAction": {},
     "combatMonstersMissingDropTable": 57,
     "flyFallbackCandidates": 17,
     "invalidDropItemReferences": 0,
-    "monstersWithMissingRequiredFields": 0
+    "monstersWithMissingRequiredFields": 0,
+    "partialStaticAnimationIndex": 4,
+    "linkedAnimationIndexRestored": 6
   },
   "methodology": {
     "monsterCount": "resources.monsters entries in data/rebuild-data.js",
     "combatMonster": "exp > 0",
     "missingAnimationIndex": "combat monsters whose id is absent from mob-index gameId across mob-index-00.js..04.js",
-    "missingPackedAnimationFrames": "animation frame entries in mob-index for which mob-frame-runtime.js has no <mobId>/<action>/<frame> offset key. This is the exact missing packed-frame inventory detectable from current files; it does not infer unindexed source frames absent from the index.",
+    "missingPackedAnimationFrames": "Index frames without either a packed WebP offset or an explicit static PNG fallback. UOL aliases point to their target body frames; nested effect/hit/areaWarning Canvas paths are excluded from body animation sequences.",
     "missingDropTable": "combat monster with absent or empty dropTable",
     "dropItemReferences": "each dropTable item ID checked against resources.items values[].id",
-    "mapIds": "kept verbatim; short numeric IDs are not expanded into full map IDs because the mapping rule is unverified"
+    "mapIds": "kept verbatim; short numeric IDs are not expanded into full map IDs because the mapping rule is unverified",
+    "animationIndexCount": "Count of monster gameIds represented in mob-index files. Some linked records may be stand-only partials; see partialAnimationIndex."
   },
   "completeIntegrity": [
     {
@@ -594,7 +595,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 69,
+      "animationFrameCount": 57,
       "missingEmbeddedFrames": [],
       "dropTableCount": 6,
       "dropTableStatus": "present",
@@ -639,9 +640,11 @@
       "atk": 27,
       "def": 0,
       "exp": 4,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "stand"
+      ],
+      "animationFrameCount": 1,
       "missingEmbeddedFrames": [],
       "dropTableCount": 10,
       "dropTableStatus": "present",
@@ -677,7 +680,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "static-stand-only"
     },
     {
       "monsterId": "v113-mob-26",
@@ -722,9 +726,11 @@
       "atk": 35,
       "def": 3,
       "exp": 8,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "stand"
+      ],
+      "animationFrameCount": 1,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -763,7 +769,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "static-stand-only"
     },
     {
       "monsterId": "v113-mob-28",
@@ -775,9 +782,11 @@
       "atk": 40,
       "def": 3,
       "exp": 8,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "stand"
+      ],
+      "animationFrameCount": 1,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -815,7 +824,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "static-stand-only"
     },
     {
       "monsterId": "v113-mob-29",
@@ -1532,7 +1542,7 @@
         "hit1",
         "attack1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 10,
       "dropTableStatus": "present",
@@ -1694,7 +1704,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 22,
+      "animationFrameCount": 21,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -2478,7 +2488,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -2634,7 +2644,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 56,
+      "animationFrameCount": 50,
       "missingEmbeddedFrames": [],
       "dropTableCount": 7,
       "dropTableStatus": "present",
@@ -2827,7 +2837,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 39,
       "missingEmbeddedFrames": [],
       "dropTableCount": 11,
       "dropTableStatus": "present",
@@ -2860,7 +2870,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 45,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -2893,7 +2903,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 45,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -3076,7 +3086,7 @@
         "die1",
         "regen"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 24,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -3405,7 +3415,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 32,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -3811,7 +3821,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 38,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 21,
       "dropTableStatus": "present",
@@ -3949,7 +3959,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -3982,7 +3992,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 78,
+      "animationFrameCount": 61,
       "missingEmbeddedFrames": [],
       "dropTableCount": 2,
       "dropTableStatus": "present",
@@ -4236,7 +4246,7 @@
         "attack1",
         "chase"
       ],
-      "animationFrameCount": 40,
+      "animationFrameCount": 36,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -4268,7 +4278,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 21,
       "missingEmbeddedFrames": [],
       "dropTableCount": 23,
       "dropTableStatus": "present",
@@ -4416,7 +4426,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 24,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -4510,7 +4520,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -4541,7 +4551,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 28,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -4574,7 +4584,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 32,
+      "animationFrameCount": 28,
       "missingEmbeddedFrames": [],
       "dropTableCount": 15,
       "dropTableStatus": "present",
@@ -4607,7 +4617,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 32,
+      "animationFrameCount": 28,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -4639,7 +4649,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 51,
+      "animationFrameCount": 47,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -4759,7 +4769,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 21,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -4800,7 +4810,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 70,
+      "animationFrameCount": 51,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -4862,7 +4872,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 24,
+      "animationFrameCount": 23,
       "missingEmbeddedFrames": [],
       "dropTableCount": 21,
       "dropTableStatus": "present",
@@ -4895,7 +4905,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 42,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -4927,7 +4937,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 25,
+      "animationFrameCount": 23,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -5000,14 +5010,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 52,
-      "missingEmbeddedFrames": [
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12"
-      ],
+      "animationFrameCount": 38,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 1,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -5210,14 +5214,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
-      "missingEmbeddedFrames": [
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12"
-      ],
+      "animationFrameCount": 37,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -5247,7 +5245,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 62,
+      "animationFrameCount": 52,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -5312,7 +5310,7 @@
         "die1",
         "attack1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 34,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -5344,7 +5342,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 29,
+      "animationFrameCount": 22,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -5408,7 +5406,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 21,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -5442,7 +5440,7 @@
         "die1",
         "attack1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 22,
       "dropTableStatus": "present",
@@ -5472,7 +5470,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -5599,7 +5597,7 @@
         "die1",
         "attack1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -5760,7 +5758,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 15,
       "dropTableStatus": "present",
@@ -5792,7 +5790,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 34,
       "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
@@ -5829,7 +5827,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 36,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -5894,7 +5892,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 32,
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -5987,7 +5985,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 6,
       "dropTableStatus": "present",
@@ -6138,11 +6136,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 18,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3"
-      ],
+      "animationFrameCount": 11,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -6173,7 +6168,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 52,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -6209,14 +6204,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
-      "missingEmbeddedFrames": [
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12"
-      ],
+      "animationFrameCount": 37,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -6245,7 +6234,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 29,
+      "animationFrameCount": 22,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -6275,7 +6264,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 30,
+      "animationFrameCount": 28,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -6307,7 +6296,7 @@
         "die1",
         "skill1"
       ],
-      "animationFrameCount": 53,
+      "animationFrameCount": 51,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -6371,7 +6360,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 36,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -6683,7 +6672,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 56,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -6716,7 +6705,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 56,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -6774,7 +6763,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 44,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 2,
       "dropTableStatus": "present",
@@ -6895,13 +6884,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 44,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3",
-        "attack1/4",
-        "attack1/5"
-      ],
+      "animationFrameCount": 42,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -6993,7 +6977,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 50,
+      "animationFrameCount": 39,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -7025,7 +7009,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -7057,7 +7041,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 25,
+      "animationFrameCount": 24,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -7089,7 +7073,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -7121,7 +7105,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 42,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -7156,7 +7140,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 42,
+      "animationFrameCount": 37,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -7243,7 +7227,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 60,
+      "animationFrameCount": 55,
       "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
@@ -7399,12 +7383,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3",
-        "attack1/4"
-      ],
+      "animationFrameCount": 21,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -7496,7 +7476,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 46,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -7573,7 +7553,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 6,
       "dropTableStatus": "present",
@@ -7606,10 +7586,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
-      "missingEmbeddedFrames": [
-        "attack1/4"
-      ],
+      "animationFrameCount": 36,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -7639,10 +7617,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
-      "missingEmbeddedFrames": [
-        "attack1/4"
-      ],
+      "animationFrameCount": 36,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -7669,7 +7645,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 21,
+      "animationFrameCount": 19,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -7737,12 +7713,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3",
-        "attack1/4"
-      ],
+      "animationFrameCount": 21,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -7778,7 +7750,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 48,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 7,
       "dropTableStatus": "present",
@@ -7811,7 +7783,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 54,
+      "animationFrameCount": 39,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -7898,16 +7870,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 31,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3",
-        "attack1/4",
-        "attack1/5",
-        "attack1/6",
-        "attack1/7",
-        "attack1/8"
-      ],
+      "animationFrameCount": 16,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -7936,7 +7900,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 32,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -7959,9 +7923,11 @@
       "atk": 190,
       "def": 210,
       "exp": 220,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "stand"
+      ],
+      "animationFrameCount": 1,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -7972,7 +7938,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "static-stand-only"
     },
     {
       "monsterId": "v113-mob-248",
@@ -7994,19 +7961,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 40,
-      "missingEmbeddedFrames": [
-        "attack1/5",
-        "attack1/6",
-        "attack1/7",
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12",
-        "attack1/13",
-        "attack1/14"
-      ],
+      "animationFrameCount": 24,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 4,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -8035,7 +7991,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 28,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 2,
       "dropTableStatus": "present",
@@ -8119,7 +8075,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 53,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 20,
       "dropTableStatus": "present",
@@ -8150,7 +8106,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -8183,7 +8139,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 42,
+      "animationFrameCount": 39,
       "missingEmbeddedFrames": [],
       "dropTableCount": 11,
       "dropTableStatus": "present",
@@ -8270,7 +8226,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 60,
+      "animationFrameCount": 58,
       "missingEmbeddedFrames": [],
       "dropTableCount": 2,
       "dropTableStatus": "present",
@@ -8306,7 +8262,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -8338,7 +8294,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -8388,7 +8344,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 21,
+      "animationFrameCount": 19,
       "missingEmbeddedFrames": [],
       "dropTableCount": 6,
       "dropTableStatus": "present",
@@ -8498,7 +8454,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 38,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -8533,7 +8489,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 60,
+      "animationFrameCount": 58,
       "missingEmbeddedFrames": [],
       "dropTableCount": 1,
       "dropTableStatus": "present",
@@ -8567,7 +8523,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 63,
+      "animationFrameCount": 47,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -8600,7 +8556,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 23,
       "dropTableStatus": "present",
@@ -8623,9 +8579,16 @@
       "atk": 190,
       "def": 170,
       "exp": 390,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "move",
+        "stand",
+        "attack1",
+        "skill1",
+        "hit1",
+        "die1"
+      ],
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -8636,7 +8599,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "linked-full-actions"
     },
     {
       "monsterId": "v113-mob-270",
@@ -8658,19 +8622,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
-      "missingEmbeddedFrames": [
-        "attack1/5",
-        "attack1/6",
-        "attack1/7",
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12",
-        "attack1/13",
-        "attack1/14"
-      ],
+      "animationFrameCount": 23,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 3,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -8797,7 +8750,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 22,
       "dropTableStatus": "present",
@@ -8923,7 +8876,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 21,
       "dropTableStatus": "present",
@@ -9021,7 +8974,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
@@ -9043,9 +8996,16 @@
       "atk": 220,
       "def": 190,
       "exp": 445,
-      "animationIndex": false,
-      "animationActions": [],
-      "animationFrameCount": 0,
+      "animationIndex": true,
+      "animationActions": [
+        "move",
+        "stand",
+        "skill1",
+        "attack1",
+        "hit1",
+        "die1"
+      ],
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 26,
       "dropTableStatus": "present",
@@ -9055,7 +9015,8 @@
       ],
       "levelSource": "custom_estimate_from_exp",
       "dropRateSource": "custom_v61_balance",
-      "missingRequiredFields": []
+      "missingRequiredFields": [],
+      "animationCompleteness": "linked-full-actions"
     },
     {
       "monsterId": "v113-mob-286",
@@ -9075,7 +9036,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 40,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -9128,7 +9089,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 4,
       "dropTableStatus": "present",
@@ -9160,7 +9121,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 42,
+      "animationFrameCount": 35,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -9238,7 +9199,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 32,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -9271,7 +9232,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -9299,7 +9260,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 40,
+      "animationFrameCount": 37,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -9329,7 +9290,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 40,
+      "animationFrameCount": 37,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -9360,7 +9321,7 @@
         "skill1",
         "attack1"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 47,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -9413,7 +9374,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 51,
+      "animationFrameCount": 44,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -9445,7 +9406,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
+      "animationFrameCount": 37,
       "missingEmbeddedFrames": [],
       "dropTableCount": 22,
       "dropTableStatus": "present",
@@ -9476,7 +9437,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -9573,7 +9534,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 24,
+      "animationFrameCount": 22,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -9602,7 +9563,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 92,
+      "animationFrameCount": 73,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -9630,7 +9591,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 31,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 23,
       "dropTableStatus": "present",
@@ -9662,7 +9623,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 35,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -9694,7 +9655,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 23,
+      "animationFrameCount": 20,
       "missingEmbeddedFrames": [],
       "dropTableCount": 10,
       "dropTableStatus": "present",
@@ -9757,7 +9718,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 50,
+      "animationFrameCount": 48,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -9791,7 +9752,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 28,
+      "animationFrameCount": 27,
       "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
@@ -9884,7 +9845,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -9913,7 +9874,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 51,
+      "animationFrameCount": 44,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -9946,7 +9907,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 36,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -9999,11 +9960,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
-      "missingEmbeddedFrames": [
-        "attack1/2",
-        "attack1/3"
-      ],
+      "animationFrameCount": 36,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 29,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -10033,7 +9991,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 21,
       "dropTableStatus": "present",
@@ -10063,7 +10021,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 21,
+      "animationFrameCount": 19,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -10175,7 +10133,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
@@ -10204,7 +10162,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 29,
+      "animationFrameCount": 26,
       "missingEmbeddedFrames": [],
       "dropTableCount": 10,
       "dropTableStatus": "present",
@@ -10235,7 +10193,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 41,
+      "animationFrameCount": 34,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -10268,7 +10226,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 37,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -10299,7 +10257,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -10327,7 +10285,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 46,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -10359,7 +10317,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 68,
+      "animationFrameCount": 60,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -10387,7 +10345,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 22,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -10420,7 +10378,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -10452,7 +10410,7 @@
         "die1",
         "jump"
       ],
-      "animationFrameCount": 31,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -10481,7 +10439,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 40,
+      "animationFrameCount": 35,
       "missingEmbeddedFrames": [],
       "dropTableCount": 23,
       "dropTableStatus": "present",
@@ -10516,11 +10474,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 214,
-      "missingEmbeddedFrames": [
-        "attack3/19",
-        "attack3/20"
-      ],
+      "animationFrameCount": 145,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -10549,7 +10504,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -10580,7 +10535,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 51,
+      "animationFrameCount": 48,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -10664,7 +10619,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 57,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -10724,7 +10679,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 26,
+      "animationFrameCount": 22,
       "missingEmbeddedFrames": [],
       "dropTableCount": 28,
       "dropTableStatus": "present",
@@ -10754,7 +10709,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -10783,7 +10738,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 54,
+      "animationFrameCount": 45,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -10816,7 +10771,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 87,
+      "animationFrameCount": 62,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -10876,7 +10831,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 24,
       "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
@@ -10907,7 +10862,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 105,
+      "animationFrameCount": 90,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -10939,7 +10894,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 41,
       "missingEmbeddedFrames": [],
       "dropTableCount": 15,
       "dropTableStatus": "present",
@@ -10971,7 +10926,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 25,
       "missingEmbeddedFrames": [],
       "dropTableCount": 30,
       "dropTableStatus": "present",
@@ -11003,7 +10958,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -11037,7 +10992,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 15,
       "dropTableStatus": "present",
@@ -11071,7 +11026,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -11106,7 +11061,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 73,
+      "animationFrameCount": 51,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -11137,7 +11092,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 27,
+      "animationFrameCount": 24,
       "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
@@ -11167,7 +11122,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -11200,7 +11155,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
+      "animationFrameCount": 34,
       "missingEmbeddedFrames": [],
       "dropTableCount": 30,
       "dropTableStatus": "present",
@@ -11257,7 +11212,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -11290,7 +11245,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 67,
+      "animationFrameCount": 59,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -11319,7 +11274,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 45,
+      "animationFrameCount": 40,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -11350,7 +11305,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 36,
+      "animationFrameCount": 31,
       "missingEmbeddedFrames": [],
       "dropTableCount": 32,
       "dropTableStatus": "present",
@@ -11379,7 +11334,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 46,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -11412,7 +11367,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 18,
       "dropTableStatus": "present",
@@ -11443,7 +11398,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -11475,7 +11430,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 93,
+      "animationFrameCount": 91,
       "missingEmbeddedFrames": [],
       "dropTableCount": 2,
       "dropTableStatus": "present",
@@ -11509,7 +11464,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 64,
+      "animationFrameCount": 49,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -11541,7 +11496,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 38,
+      "animationFrameCount": 33,
       "missingEmbeddedFrames": [],
       "dropTableCount": 25,
       "dropTableStatus": "present",
@@ -11573,7 +11528,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 61,
+      "animationFrameCount": 49,
       "missingEmbeddedFrames": [],
       "dropTableCount": 12,
       "dropTableStatus": "present",
@@ -11605,7 +11560,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 36,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -11638,7 +11593,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 35,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 27,
       "dropTableStatus": "present",
@@ -11668,7 +11623,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 37,
+      "animationFrameCount": 30,
       "missingEmbeddedFrames": [],
       "dropTableCount": 28,
       "dropTableStatus": "present",
@@ -11765,7 +11720,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 16,
       "dropTableStatus": "present",
@@ -11797,10 +11752,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 86,
-      "missingEmbeddedFrames": [
-        "attack1/6"
-      ],
+      "animationFrameCount": 59,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
       "invalidDropItemIds": [],
@@ -11850,7 +11803,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 33,
+      "animationFrameCount": 29,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -11909,7 +11862,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 49,
+      "animationFrameCount": 45,
       "missingEmbeddedFrames": [],
       "dropTableCount": 10,
       "dropTableStatus": "present",
@@ -11940,7 +11893,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 43,
+      "animationFrameCount": 36,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -11974,7 +11927,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 46,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -12005,13 +11958,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 64,
-      "missingEmbeddedFrames": [
-        "attack1/18",
-        "attack1/19",
-        "attack1/20",
-        "attack1/21"
-      ],
+      "animationFrameCount": 42,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -12044,7 +11992,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 39,
+      "animationFrameCount": 35,
       "missingEmbeddedFrames": [],
       "dropTableCount": 19,
       "dropTableStatus": "present",
@@ -12077,7 +12025,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 56,
+      "animationFrameCount": 43,
       "missingEmbeddedFrames": [],
       "dropTableCount": 9,
       "dropTableStatus": "present",
@@ -12111,7 +12059,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 98,
+      "animationFrameCount": 85,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -12144,7 +12092,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 97,
+      "animationFrameCount": 74,
       "missingEmbeddedFrames": [],
       "dropTableCount": 5,
       "dropTableStatus": "present",
@@ -12178,7 +12126,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 65,
+      "animationFrameCount": 58,
       "missingEmbeddedFrames": [],
       "dropTableCount": 30,
       "dropTableStatus": "present",
@@ -12210,7 +12158,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 75,
+      "animationFrameCount": 63,
       "missingEmbeddedFrames": [],
       "dropTableCount": 30,
       "dropTableStatus": "present",
@@ -12241,7 +12189,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 73,
+      "animationFrameCount": 52,
       "missingEmbeddedFrames": [],
       "dropTableCount": 13,
       "dropTableStatus": "present",
@@ -12277,13 +12225,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 159,
-      "missingEmbeddedFrames": [
-        "attack1/36",
-        "attack1/37",
-        "attack2/24",
-        "attack2/25"
-      ],
+      "animationFrameCount": 120,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 24,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -12313,7 +12256,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 14,
       "dropTableStatus": "present",
@@ -12345,7 +12288,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 47,
+      "animationFrameCount": 42,
       "missingEmbeddedFrames": [],
       "dropTableCount": 17,
       "dropTableStatus": "present",
@@ -12381,7 +12324,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 147,
+      "animationFrameCount": 104,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -12411,7 +12354,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 62,
+      "animationFrameCount": 48,
       "missingEmbeddedFrames": [],
       "dropTableCount": 7,
       "dropTableStatus": "present",
@@ -12448,7 +12391,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 217,
+      "animationFrameCount": 154,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -12481,7 +12424,7 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 157,
+      "animationFrameCount": 94,
       "missingEmbeddedFrames": [],
       "dropTableCount": 31,
       "dropTableStatus": "present",
@@ -12539,27 +12482,8 @@
         "hit1",
         "die1"
       ],
-      "animationFrameCount": 217,
-      "missingEmbeddedFrames": [
-        "attack1/8",
-        "attack1/9",
-        "attack1/10",
-        "attack1/11",
-        "attack1/12",
-        "attack1/13",
-        "attack1/14",
-        "attack1/15",
-        "attack1/16",
-        "attack1/17",
-        "attack1/18",
-        "attack2/8",
-        "attack3/13",
-        "attack3/14",
-        "attack3/15",
-        "attack3/16",
-        "attack3/17",
-        "attack3/18"
-      ],
+      "animationFrameCount": 105,
+      "missingEmbeddedFrames": [],
       "dropTableCount": 34,
       "dropTableStatus": "present",
       "invalidDropItemIds": [],
@@ -12853,7 +12777,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 64,
+      "animationFrameCount": 62,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -12884,7 +12808,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 74,
+      "animationFrameCount": 72,
       "missingEmbeddedFrames": [],
       "dropTableCount": 0,
       "dropTableStatus": "empty",
@@ -13424,7 +13348,7 @@
         "attack1",
         "attack2"
       ],
-      "animationFrameCount": 102,
+      "animationFrameCount": 80,
       "missingEmbeddedFrames": [],
       "dropTableCount": 42,
       "dropTableStatus": "present",
@@ -13439,48 +13363,12 @@
   ],
   "missingAnimationIndex": [
     {
-      "monsterId": "v113-mob-25",
-      "sourceId": 25,
-      "name": "藍寶",
-      "level": 3,
-      "hp": 15,
-      "exp": 4,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
       "monsterId": "v113-mob-26",
       "sourceId": 26,
       "name": "菇菇仔",
       "level": 3,
       "hp": 20,
       "exp": 5,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
-      "monsterId": "v113-mob-27",
-      "sourceId": 27,
-      "name": "紅寶",
-      "level": 4,
-      "hp": 40,
-      "exp": 8,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
-      "monsterId": "v113-mob-28",
-      "sourceId": 28,
-      "name": "木妖",
-      "level": 4,
-      "hp": 65,
-      "exp": 8,
       "missingActions": [
         "all (no animation index)"
       ],
@@ -13667,18 +13555,6 @@
       "status": "missing"
     },
     {
-      "monsterId": "v113-mob-247",
-      "sourceId": 247,
-      "name": "企鵝王",
-      "level": 21,
-      "hp": 7200,
-      "exp": 220,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
       "monsterId": "v113-mob-250",
       "sourceId": 250,
       "name": "夾娃娃機器人",
@@ -13733,18 +13609,6 @@
       "level": 35,
       "hp": 16000,
       "exp": 600,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
-      "monsterId": "v113-mob-269",
-      "sourceId": 269,
-      "name": "變形雪吉拉",
-      "level": 28,
-      "hp": 11000,
-      "exp": 390,
       "missingActions": [
         "all (no animation index)"
       ],
@@ -13853,18 +13717,6 @@
       "level": 32,
       "hp": 7000,
       "exp": 500,
-      "missingActions": [
-        "all (no animation index)"
-      ],
-      "status": "missing"
-    },
-    {
-      "monsterId": "v113-mob-285",
-      "sourceId": 285,
-      "name": "變形黑吉拉",
-      "level": 30,
-      "hp": 13000,
-      "exp": 445,
       "missingActions": [
         "all (no animation index)"
       ],
@@ -14231,791 +14083,7 @@
       "status": "missing"
     }
   ],
-  "missingFrames": [
-    {
-      "monsterId": "v113-mob-153",
-      "mobId": "9303002",
-      "name": "超級綠水靈",
-      "level": 40,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-153",
-      "mobId": "9303002",
-      "name": "超級綠水靈",
-      "level": 40,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-153",
-      "mobId": "9303002",
-      "name": "超級綠水靈",
-      "level": 40,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-153",
-      "mobId": "9303002",
-      "name": "超級綠水靈",
-      "level": 40,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-153",
-      "mobId": "9303002",
-      "name": "超級綠水靈",
-      "level": 40,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-160",
-      "mobId": "4230114",
-      "name": "進化妖魔",
-      "level": 14,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-160",
-      "mobId": "4230114",
-      "name": "進化妖魔",
-      "level": 14,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-160",
-      "mobId": "4230114",
-      "name": "進化妖魔",
-      "level": 14,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-160",
-      "mobId": "4230114",
-      "name": "進化妖魔",
-      "level": 14,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-160",
-      "mobId": "4230114",
-      "name": "進化妖魔",
-      "level": 14,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-189",
-      "mobId": "4130101",
-      "name": "烏龜",
-      "level": 15,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-189",
-      "mobId": "4130101",
-      "name": "烏龜",
-      "level": 15,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-191",
-      "mobId": "4230115",
-      "name": "妖魔隊長",
-      "level": 15,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-191",
-      "mobId": "4230115",
-      "name": "妖魔隊長",
-      "level": 15,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-191",
-      "mobId": "4230115",
-      "name": "妖魔隊長",
-      "level": 15,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-191",
-      "mobId": "4230115",
-      "name": "妖魔隊長",
-      "level": 15,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-191",
-      "mobId": "4230115",
-      "name": "妖魔隊長",
-      "level": 15,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-213",
-      "mobId": "5100002",
-      "name": "火精靈",
-      "level": 17,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-213",
-      "mobId": "5100002",
-      "name": "火精靈",
-      "level": 17,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-213",
-      "mobId": "5100002",
-      "name": "火精靈",
-      "level": 17,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-213",
-      "mobId": "5100002",
-      "name": "火精靈",
-      "level": 17,
-      "action": "attack1",
-      "frame": 5,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-229",
-      "mobId": "5130104",
-      "name": "野狼",
-      "level": 18,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-229",
-      "mobId": "5130104",
-      "name": "野狼",
-      "level": 18,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-229",
-      "mobId": "5130104",
-      "name": "野狼",
-      "level": 18,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-236",
-      "mobId": "5130107",
-      "name": "殭屍",
-      "level": 19,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-237",
-      "mobId": "5130108",
-      "name": "礦山殭屍",
-      "level": 19,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-240",
-      "mobId": "5140000",
-      "name": "白狼",
-      "level": 21,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-240",
-      "mobId": "5140000",
-      "name": "白狼",
-      "level": 21,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-240",
-      "mobId": "5140000",
-      "name": "白狼",
-      "level": 21,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 4,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 5,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 6,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 7,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-245",
-      "mobId": "6130100",
-      "name": "赤龍",
-      "level": 21,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 5,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 6,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 7,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 13,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-248",
-      "mobId": "9300191",
-      "name": "蘑菇王",
-      "level": 49,
-      "action": "attack1",
-      "frame": 14,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 5,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 6,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 7,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 13,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-270",
-      "mobId": "9300196",
-      "name": "殭屍蘑菇王",
-      "level": 55,
-      "action": "attack1",
-      "frame": 14,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-318",
-      "mobId": "7130200",
-      "name": "狼人",
-      "level": 26,
-      "action": "attack1",
-      "frame": 2,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-318",
-      "mobId": "7130200",
-      "name": "狼人",
-      "level": 26,
-      "action": "attack1",
-      "frame": 3,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-335",
-      "mobId": "8830000",
-      "name": "巴洛古",
-      "level": 63,
-      "action": "attack3",
-      "frame": 19,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-335",
-      "mobId": "8830000",
-      "name": "巴洛古",
-      "level": 63,
-      "action": "attack3",
-      "frame": 20,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-377",
-      "mobId": "9400405",
-      "name": "地獄巴洛古",
-      "level": 84,
-      "action": "attack1",
-      "frame": 6,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-384",
-      "mobId": "8810021",
-      "name": "黑翼龍",
-      "level": 79,
-      "action": "attack1",
-      "frame": 18,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-384",
-      "mobId": "8810021",
-      "name": "黑翼龍",
-      "level": 79,
-      "action": "attack1",
-      "frame": 19,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-384",
-      "mobId": "8810021",
-      "name": "黑翼龍",
-      "level": 79,
-      "action": "attack1",
-      "frame": 20,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-384",
-      "mobId": "8810021",
-      "name": "黑翼龍",
-      "level": 79,
-      "action": "attack1",
-      "frame": 21,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-392",
-      "mobId": "8510000",
-      "name": "海怒斯",
-      "level": 1612,
-      "action": "attack1",
-      "frame": 36,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-392",
-      "mobId": "8510000",
-      "name": "海怒斯",
-      "level": 1612,
-      "action": "attack1",
-      "frame": 37,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-392",
-      "mobId": "8510000",
-      "name": "海怒斯",
-      "level": 1612,
-      "action": "attack2",
-      "frame": 24,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-392",
-      "mobId": "8510000",
-      "name": "海怒斯",
-      "level": 1612,
-      "action": "attack2",
-      "frame": 25,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 9,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 10,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 11,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 12,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 13,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 14,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 15,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 16,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 17,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack1",
-      "frame": 18,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack2",
-      "frame": 8,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 13,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 14,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 15,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 16,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 17,
-      "status": "index metadata exists; packed frame offset missing"
-    },
-    {
-      "monsterId": "v113-mob-400",
-      "mobId": "8800002",
-      "name": "殘暴炎魔",
-      "level": 1,
-      "action": "attack3",
-      "frame": 18,
-      "status": "index metadata exists; packed frame offset missing"
-    }
-  ],
+  "missingFrames": [],
   "missingDropTables": [
     {
       "monsterId": "v113-mob-45",
@@ -15472,6 +14540,94 @@
       "level": 2903,
       "exp": 4213000,
       "dropTableStatus": "empty"
+    }
+  ],
+  "partialAnimationIndex": [
+    {
+      "monsterId": "v113-mob-25",
+      "mobId": "9300217",
+      "name": "藍寶",
+      "animationSourceId": "0100101",
+      "status": "static-stand-only",
+      "frameCount": 1,
+      "note": "原始 WZ 的 stand/0 已接入；其他動作影格仍待擷取。"
+    },
+    {
+      "monsterId": "v113-mob-27",
+      "mobId": "9300218",
+      "name": "紅寶",
+      "animationSourceId": "0130101",
+      "status": "static-stand-only",
+      "frameCount": 1,
+      "note": "原始 WZ 的 stand/0 已接入；其他動作影格仍待擷取。"
+    },
+    {
+      "monsterId": "v113-mob-28",
+      "mobId": "9300219",
+      "name": "木妖",
+      "animationSourceId": "0130100",
+      "status": "static-stand-only",
+      "frameCount": 1,
+      "note": "原始 WZ 的 stand/0 已接入；其他動作影格仍待擷取。"
+    },
+    {
+      "monsterId": "v113-mob-247",
+      "mobId": "6130103",
+      "name": "企鵝王",
+      "animationSourceId": "6130102",
+      "status": "static-stand-only",
+      "frameCount": 1,
+      "note": "原始 WZ 的 stand/0 已接入；其他動作影格仍待擷取。"
+    }
+  ],
+  "linkedAnimationIndexRestored": [
+    {
+      "monsterId": "v113-mob-25",
+      "mobId": "9300217",
+      "name": "藍寶",
+      "animationSourceId": "0100101",
+      "status": "static-stand-only",
+      "frameCount": 1
+    },
+    {
+      "monsterId": "v113-mob-27",
+      "mobId": "9300218",
+      "name": "紅寶",
+      "animationSourceId": "0130101",
+      "status": "static-stand-only",
+      "frameCount": 1
+    },
+    {
+      "monsterId": "v113-mob-28",
+      "mobId": "9300219",
+      "name": "木妖",
+      "animationSourceId": "0130100",
+      "status": "static-stand-only",
+      "frameCount": 1
+    },
+    {
+      "monsterId": "v113-mob-247",
+      "mobId": "6130103",
+      "name": "企鵝王",
+      "animationSourceId": "6130102",
+      "status": "static-stand-only",
+      "frameCount": 1
+    },
+    {
+      "monsterId": "v113-mob-269",
+      "mobId": "6300001",
+      "name": "變形雪吉拉",
+      "animationSourceId": "6300000",
+      "status": "linked-full-actions",
+      "frameCount": 31
+    },
+    {
+      "monsterId": "v113-mob-285",
+      "mobId": "6400001",
+      "name": "變形黑吉拉",
+      "animationSourceId": "6400000",
+      "status": "linked-full-actions",
+      "frameCount": 31
     }
   ]
 }
