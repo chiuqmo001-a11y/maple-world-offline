@@ -95,8 +95,10 @@ for(const record of mapIndex){
   monsterSpawns++;
   const mob=monsterById.get(mobId);
   if(!mob||!Number.isFinite(Number(mob.level))){unknownMonsterSpawns++;continue;}
-  if(excludedTrainingMobIds.has(mobId))continue;
   const lv=Math.max(1,Number(mob.level));
+  const hp=Math.max(0,Number(mob.hp)||0),exp=Math.max(0,Number(mob.exp)||0);
+  // WZ 中部分活動／頭目資料沒有有效練功等級，會以 Lv.1、1 HP 或 0 EXP 表示；不可誤列新手怪。
+  if(excludedTrainingMobIds.has(mobId)||(lv<=1&&(hp<=1||exp<=0))){excludedTrainingMobIds.add(mobId);continue;}
   levels.push(lv);
   const old=used.get(mobId)||{id:mobId,name:mob.name||mobId,level:lv,count:0};
   old.count++;used.set(mobId,old);
