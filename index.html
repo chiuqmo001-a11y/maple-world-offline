@@ -3735,6 +3735,7 @@ window.MAPWZ_INLINE_ASSETS["Tile__woodSand.img__enH1__0.png"]='assets/inline/077
 </script>
 
 <script src="data/map-index.js"></script>
+<script src="data/map-monster-index.js"></script>
 <script src="data/raw-map-assets.js"></script>
 <script>
 (()=>{
@@ -4467,6 +4468,7 @@ async function selectMap(id){
  }
  if(sequence!==mapLoadSequence)return;
  if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
+ try{window.MapleForestMapMonsterIndex?.registerMap(current,m,chineseMapName(m));}catch(indexError){console.warn("[MapleForest] 地圖怪物索引更新失敗：",indexError);}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;fallRespawnLock=0;
  // 怪物資料初始化不得阻斷地圖場景本身；即使怪物索引或戰鬥橋接異常，也照常繪製地圖。
