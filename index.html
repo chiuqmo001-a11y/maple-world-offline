@@ -3912,7 +3912,7 @@ function updateWorldMobTargetLabel(){
   mobBar.replaceChildren();
   const alive=worldMobInstances.filter(v=>!v.dead);
   if(alive.length){for(const v of alive){const b=document.createElement('button');b.type='button';b.textContent=v.name+'｜'+Math.ceil(v.hp).toLocaleString();b.style.cssText='padding:6px 9px;border:1px solid #b9c8ae;border-radius:7px;background:'+(v.uid===selectedWorldMob?'#b66a22':'#263d2d')+';color:#fff;font-size:11px;font-weight:700;';b.addEventListener('click',()=>{selectedWorldMob=v.uid;worldMobNotice='已選取 '+v.name;updateWorldMobTargetLabel();});mobBar.append(b);}}
-  else{const empty=document.createElement('span');empty.textContent=isMonsterFreeVillage()?'此地圖沒有怪物':'目前地圖沒有可選取的怪物';mobBar.append(empty);}
+  else{const empty=document.createElement('span');empty.textContent='目前地圖沒有可選取的怪物';mobBar.append(empty);}
  }
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
@@ -3931,12 +3931,6 @@ function resetWorldMobInstances(){
   window.MapleForestZakumEncounter.start({x:0,y:-210,scale:.72});updateWorldMobTargetLabel();return;
  }
  window.MapleForestZakumEncounter.stop();
- // 菇菇村（Map.wz 000000001；舊地圖編號 00000001）完全禁止生成怪物。
- if(isMonsterFreeVillage()){
-  worldMobInstances=[];selectedWorldMob=null;worldMobNotice='菇菇村｜目前此地圖不生成怪物';
-  updateWorldMobTargetLabel();
-  return;
- }
  const mapHasMobs=Object.values(current?.life||{}).some(v=>v&&String(v.type)==='m'&&v.hide!==1);
  if(mapHasMobs&&!window.MAPLE_MOB_EXTRA_READY&&!window.MAPLE_MOB_EXTRA_FAILED){
   if(!window.MAPLE_MOB_EXTRA_LOADING){worldMobInstances=[];selectedWorldMob=null;worldMobNotice='正在載入原版怪物動畫素材...';updateWorldMobTargetLabel();window.MAPLE_MOB_EXTRA_LOADING=window.loadMapleMobExtraPack().then(()=>{window.MAPLE_MOB_EXTRA_LOADING=null;resetWorldMobInstances();}).catch(()=>{window.MAPLE_MOB_EXTRA_LOADING=null;window.MAPLE_MOB_EXTRA_FAILED=true;resetWorldMobInstances();});}
@@ -4056,15 +4050,8 @@ function updateWorldMobAI(dt,time){
  const hp=document.getElementById('worldPlayerHpLabel');
  if(hp&&bridge?.getPlayerVitals){const v=bridge.getPlayerVitals();hp.textContent=`玩家 HP ${v.hp}/${v.maxHp}`;}
 }
-function isMonsterFreeVillage(){
- const selectedId=String(selectedRecord?.id||'').replace(/^0+/, '');
- const sceneId=String(current?.id||'').replace(/^0+/, '');
- return selectedId==='1'||sceneId==='1'||selectedRecord?.info?.mapMark==='MushroomVillage'||current?.info?.mapMark==='MushroomVillage';
-}
 function drawWorldMobInstances(time){
  if(isZakumMap()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
- // 菇菇村是無怪物起始村；繪圖層再做一次硬性攔截，避免殘留實例被畫回畫布。
- if(isMonsterFreeVillage()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
  if(!worldMobInstances.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
  for(const inst of worldMobInstances){
   if(inst.dead)continue;
