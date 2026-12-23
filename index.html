@@ -4006,6 +4006,18 @@ function sceneFallBoundary(m,b){
  return b.bottom+100;
 }
 function spawnAt(m){
+ // V55.1.7: prefer the original start portal, then a nearby foothold.
+ const portals=Object.values(m.portal||{}).filter(p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y))&&p.x!=null&&p.y!=null);
+ const start=portals.find(p=>p.pn==='sp')||portals.find(p=>p.name==='sp')||portals.find(p=>Number(p.pt)===0);
+ if(start){
+  const sx=Number(start.x),sy=Number(start.y);let floor=null,score=Infinity;
+  for(const f of allFootholds(m)){
+   const dx=f.x2-f.x1;if(!Number.isFinite(dx)||Math.abs(dx)<1||sx<Math.min(f.x1,f.x2)||sx>Math.max(f.x1,f.x2))continue;
+   const fy=f.y1+(f.y2-f.y1)*(sx-f.x1)/dx;
+   const d=fy-sy;if(d>=-15&&d<=120&&d<score){floor=fy;score=d;}
+  }
+  return {x:sx,y:floor??sy};
+ }
  let best=null;
  for(const groups of Object.values(m.foothold||{})){
   for(const chain of Object.values(groups||{})){
@@ -4079,11 +4091,14 @@ function drawBacks(front){
  }
 }
 function drawScene(){
+ // Synchronize before drawing, not only during the physics step.
+ cameraX=x-canvas.width/WORLD_ZOOM/2;
+ cameraY=y-50-canvas.height/WORLD_ZOOM/2;
 
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.save();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
+ ctx.save();ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-cameraX,-cameraY);
  // 所有地圖統一使用原始 WZ 背景、地磚、物件資料繪製。
  // 不再對 105040316 套用單張重建背景，避免放大木紋覆蓋原始場景圖層。
  drawBacks(false);
@@ -4120,9 +4135,10 @@ function drawScene(){
   else if(face<0){ctx.translate(px+pw/2,0);ctx.scale(-1,1);ctx.drawImage(avatar,-pw/2,py,pw,ph);}
   else ctx.drawImage(avatar,px,py,pw,ph);ctx.restore();
  }
+ ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
  ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,8,205,26);
  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(`X ${Math.round(x)}  Y ${Math.round(y)}`,16,26);
- ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,38,190,22);ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(`地圖怪物：${worldMobInstances.length} 隻（離線素材）`,16,53);
+ ctx.fillStyle='rgba(12,25,18,.78)';ctx.fillRect(8,38,190,22);ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(`地圖怪物：${worldMobInstances.length} 隻（離線素材）`,16,53);ctx.restore();
 
 }
 function hasSceneContent(m){
