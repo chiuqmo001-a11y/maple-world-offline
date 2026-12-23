@@ -1,0 +1,15 @@
+/* MapleForest hunt loot bridge v1.0 */
+(()=>{'use strict';
+const R=window.MAPLE_REBUILD_DATA?.resources||{},mobs=Array.isArray(R.monsters)?R.monsters:[],items=Array.isArray(R.items)?R.items:[];
+const KEY='mf_hunt_ground_drops_v1', $=id=>document.getElementById(id);
+let ground=[];try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))ground=v;}catch(e){}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(ground));
+const itemById=id=>items.find(x=>String(x.id)===String(id))||items.find(x=>String(x.sourceId)===String(id));
+function mobById(id,name){return mobs.find(m=>String(m.id)===String(id)||String(m.sourceId)===String(id))||mobs.find(m=>m.name===name)||null;}
+function render(){const box=$('huntDrops');if(!box)return;box.textContent='';if(!ground.length){box.textContent='目前沒有掉落物。';return;}for(const d of ground){const row=document.createElement('div');row.className='item';const title=document.createElement('b');title.textContent=d.name+' ×'+d.amount;const sub=document.createElement('small');sub.textContent='來源：'+d.mobName;row.append(title,sub);box.appendChild(row);}const status=$('huntBagStatus');if(status)status.textContent='地面掉落 '+ground.length+' 種，按「撿取全部掉落」收入共用收納。';}
+function onDefeat(ev){const d=ev.detail||{},mob=mobById(d.mobId,d.name);if(!mob)return;const exp=Math.max(0,Number(d.exp)||0),gold=Math.max(0,Number(d.gold)||0);if(exp)window.MapleForestRewards?.addExp?.(exp,'狩獵：'+(mob.name||d.name));if(gold)window.MapleForestRewards?.addGold?.(gold,'狩獵：'+(mob.name||d.name));const table=Array.isArray(mob.dropTable)?mob.dropTable:[];for(const entry of table){const chance=Math.max(0,Math.min(1,Number(entry.chance)||0));if(Math.random()>chance)continue;const item=itemById(entry.itemId||entry.item);if(!item)continue;const min=Math.max(1,Math.floor(Number(entry.min)||1)),max=Math.max(min,Math.floor(Number(entry.max)||min)),amount=min+Math.floor(Math.random()*(max-min+1));ground.push({itemId:item.id,name:item.name||String(item.id),amount,mobName:mob.name||d.name||'怪物'});}save();render();}
+function pickAll(){if(!ground.length){const s=$('huntBagStatus');if(s)s.textContent='目前沒有可撿取的掉落物。';return;}const api=window.MapleForestInventory;if(!api?.addItem){const s=$('huntBagStatus');if(s)s.textContent='共用道具收納尚未載入，掉落物保留在地面。';return;}const remain=[],picked=[];for(const d of ground){const r=api.addItem(d.itemId,d.amount,'狩獵：'+d.mobName);if(r?.ok)picked.push(d);else remain.push(d);}ground=remain;save();render();const s=$('huntBagStatus');if(s)s.textContent=picked.length?'已撿取 '+picked.length+' 種掉落道具；'+(remain.length?'仍有 '+remain.length+' 種未成功收入。':'全部收入共用道具收納。'):'沒有道具成功收入，掉落物已保留。';}
+function init(){const b=$('huntPickAll');if(b&&!b.dataset.lootBound){b.dataset.lootBound='1';b.addEventListener('click',pickAll);}render();}
+window.addEventListener('mapleforest:monster-defeated',onDefeat);window.MapleForestHuntLoot={getGround:()=>JSON.parse(JSON.stringify(ground)),pickAll,refresh:render};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
