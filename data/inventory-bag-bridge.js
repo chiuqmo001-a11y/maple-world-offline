@@ -24,7 +24,7 @@ function render(){
  });
  if(!filtered.length){list.textContent="目前沒有符合條件的共用背包道具。任務獎勵、怪物掉落及商店購買都會顯示在這裡。";}
  for(const row of filtered){
-  const item=find(row.itemId),entry=document.createElement("div");entry.className="item";
+  const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
