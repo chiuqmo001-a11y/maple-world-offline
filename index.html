@@ -4082,8 +4082,8 @@ canvas.addEventListener('pointerdown',e=>{
   if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
   // WZ 透明留白及動畫影格位移可能令精準框漏點；在炎魔附近點擊時，自動選取第一隻尚存手臂。
   const z=window.MapleForestZakumEncounter.status();
-  const nearBoss=Math.abs(wx)<=620&&wy>=-900&&wy<=180;
-  const fallback=nearBoss&&z.parts.find(v=>v.id>=8800003&&v.id<=8800010&&!v.dead);
+  // 手機畫布縮放、鏡頭偏移及觸控座標可能與世界座標不一致；炎魔專用地圖只有炎魔可選，點畫布任意位置都協助選取尚存手臂。
+  const fallback=z.parts.find(v=>v.id>=8800003&&v.id<=8800010&&!v.dead);
   if(fallback&&window.MapleForestZakumEncounter.select(fallback.id)){selectedWorldMob=null;worldMobNotice='已協助選取炎魔手臂 '+fallback.id+'｜可按攻擊或自動練功';updateWorldMobTargetLabel();return;}
   worldMobNotice='請點擊炎魔本體或手臂附近區域。';
   updateWorldMobTargetLabel();return;
