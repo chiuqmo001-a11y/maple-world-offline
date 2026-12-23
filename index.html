@@ -4468,7 +4468,9 @@ async function selectMap(id){
  if(sequence!==mapLoadSequence)return;
  if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
- const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;fallRespawnLock=0;resetWorldMobInstances();
+ const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;fallRespawnLock=0;
+ // 怪物資料初始化不得阻斷地圖場景本身；即使怪物索引或戰鬥橋接異常，也照常繪製地圖。
+ try{resetWorldMobInstances();}catch(mobInitError){worldMobInstances=[];selectedWorldMob=null;worldMobNotice='怪物初始化失敗，地圖仍正常載入：'+(mobInitError?.message||mobInitError);console.error('[MapleForest] 怪物初始化失敗，保留地圖繪製：',mobInitError);try{updateWorldMobTargetLabel();}catch(labelError){console.warn('怪物狀態列更新失敗：',labelError);}}
  const WORLD_ZOOM=getWorldZoom();const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
  cameraX=x-viewW*0.5;cameraY=y-viewH*0.5;
  updateInfo();drawScene();
