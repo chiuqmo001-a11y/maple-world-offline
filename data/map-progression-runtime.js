@@ -56,6 +56,7 @@ function bindRewards(){
  api.addExp=function(amount,source){const result=original.call(this,amount,source);gainExp(amount,source);return result;};
  for(const name of ["addGold","addItem","removeItem","spendGold","grant","useItem","refresh"]){const fn=api[name];if(typeof fn!=="function"||fn.__mapProgressionWrapped)continue;const wrapped=function(...args){const result=fn.apply(this,args);render();return result;};wrapped.__mapProgressionWrapped=true;api[name]=wrapped;}
  api.__mapProgressionBound=true;
+ const inv=window.MapleForestInventory;if(inv&&!inv.__mapProgressionBound){for(const name of ["addItem","removeItem","useItem"]){const fn=inv[name];if(typeof fn!=="function")continue;inv[name]=function(...args){const result=fn.apply(this,args);render();return result;};}inv.__mapProgressionBound=true;}
  return true;
 }
 window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,receiveMonsterAttack,healPlayer,respawnPlayer};
