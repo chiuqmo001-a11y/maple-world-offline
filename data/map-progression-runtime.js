@@ -44,7 +44,10 @@ function hit(id,currentHp,overrideDamage){
 function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp,level:state.level};}
 function spendMp(amount){const cost=Math.max(0,Math.floor(Number(amount)||0));if(state.mp<cost)return {ok:false,message:"MP 不足",mp:state.mp,maxMp:state.maxMp};state.mp=Math.max(0,state.mp-cost);render();return {ok:true,spent:cost,mp:state.mp,maxMp:state.maxMp};}
 function restoreMp(amount){const n=Math.max(0,Math.floor(Number(amount)||0)),before=state.mp;state.mp=Math.min(state.maxMp,state.mp+n);render();return {ok:state.mp>before,restored:state.mp-before,mp:state.mp,maxMp:state.maxMp};}
-function receiveDamage(amount,source){const before=state.hp,requested=Math.max(0,Math.floor(Number(amount)||0));state.hp=Math.max(0,state.hp-requested);const damage=before-state.hp;render();return {ok:damage>0,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0,source:String(source||"傷害")};}
+let playerInvulnerable=true;
+function setInvulnerable(value){playerInvulnerable=!!value;return playerInvulnerable;}
+function isInvulnerable(){return playerInvulnerable;}
+function receiveDamage(amount,source){const before=state.hp,requested=Math.max(0,Math.floor(Number(amount)||0));if(playerInvulnerable)return {ok:false,damage:0,hp:state.hp,maxHp:state.maxHp,dead:false,invulnerable:true,source:String(source||"傷害")};state.hp=Math.max(0,state.hp-requested);const damage=before-state.hp;render();return {ok:damage>0,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0,source:String(source||"傷害")};}
 function receiveMonsterAttack(id){const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-getPlayerDefense()*.2));return receiveDamage(damage,"怪物攻擊");}
 function receiveFallDamage(amount=10){return receiveDamage(amount,"跌落");}
 function healPlayer(amount){const before=state.hp;state.hp=Math.min(state.maxHp,state.hp+Math.max(0,Number(amount)||0));render();return {ok:state.hp>before,healed:state.hp-before,hp:state.hp,maxHp:state.maxHp};}
@@ -63,7 +66,7 @@ function bindRewards(){
  const inv=window.MapleForestInventory;if(inv&&!inv.__mapProgressionBound){for(const name of ["addItem","removeItem","useItem"]){const fn=inv[name];if(typeof fn!=="function")continue;inv[name]=function(...args){const result=fn.apply(this,args);render();return result;};}inv.__mapProgressionBound=true;}
  return true;
 }
-window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,spendMp,restoreMp,receiveDamage,receiveMonsterAttack,receiveFallDamage,healPlayer,respawnPlayer};
+window.MapleForestMapCombat={getMonster,hit,getPlayerAttack,getPlayerVitals,spendMp,restoreMp,receiveDamage,receiveMonsterAttack,receiveFallDamage,healPlayer,respawnPlayer,setInvulnerable,isInvulnerable};
 window.MapleForestMapProgression={getState:()=>JSON.parse(JSON.stringify(state)),gainExp,refresh:render,requiredExp:required};
 if(!bindRewards()){
  const timer=setInterval(()=>{if(bindRewards()){clearInterval(timer);}},100);
