@@ -7,13 +7,13 @@ const $=id=>document.getElementById(id);
 const R=window.MAPLE_REBUILD_DATA?.resources||{};
 const monsters=Array.isArray(R.monsters)?R.monsters:[];
 const KEY="mf_map_progression_v1";
-function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");let legacy={};try{legacy=JSON.parse(localStorage.getItem("mf_active_skill_state_v1")||"{}");}catch(e){}const maxHp=Math.max(1,Number(s.maxHp)||100),rawHp=Number(s.hp);const maxMp=Math.max(1,Number(s.maxMp)||Number(legacy.maxMp)||100),rawMp=Number(s.mp??legacy.mp);return {level:Math.max(1,Number(s.level)||1),hp:Number.isFinite(rawHp)?Math.max(0,Math.min(maxHp,rawHp)):maxHp,maxHp,mp:Number.isFinite(rawMp)?Math.max(0,Math.min(maxMp,rawMp)):maxMp,maxMp,totalExp:Math.max(0,Number(s.totalExp)||0)};}catch(e){return {level:1,hp:100,maxHp:100,mp:100,maxMp:100,totalExp:0};}}
+function read(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}"),character=window.MapleForestCharacterState?.getState?.()||{};let legacy={};try{legacy=JSON.parse(localStorage.getItem("mf_active_skill_state_v1")||"{}");}catch(e){}const maxHp=Math.max(1,Number(s.maxHp??character.maxHp)||100),rawHp=Number(s.hp??character.hp),maxMp=Math.max(1,Number(s.maxMp??character.maxMp)||Number(legacy.maxMp)||100),rawMp=Number(s.mp??character.mp??legacy.mp),totalExp=Math.max(0,Number(s.totalExp??character.exp)||0);return {level:Math.max(1,Number(s.level??character.level)||1),hp:Number.isFinite(rawHp)?Math.max(0,Math.min(maxHp,rawHp)):maxHp,maxHp,mp:Number.isFinite(rawMp)?Math.max(0,Math.min(maxMp,rawMp)):maxMp,maxMp,totalExp};}catch(e){return {level:1,hp:100,maxHp:100,mp:100,maxMp:100,totalExp:0};}}
 const state=read();
 if(state.totalExp===0){const prior=Number(window.MapleForestRewards?.getState?.()?.exp)||0;if(prior>0)state.totalExp=prior;}
 const baseLevel=Math.max(1,Number($("level")?.textContent)||1);
 const baseAtk=Math.max(1,Number($("atk")?.textContent)||4);
 const baseHp=100;
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));try{window.MapleForestCharacterState?.syncVitals?.({hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp,level:state.level,exp:state.totalExp});}catch(e){console.warn("角色狀態同步失敗",e);}}
 function required(level){return Math.floor(100*Math.pow(Math.max(1,level),1.35));}
 function levelFromTotal(total){let lv=1,remain=Math.max(0,total);while(lv<250){const need=required(lv);if(remain<need)break;remain-=need;lv++;}return {level:lv,into:remain,need:required(lv)};}
 function render(){
