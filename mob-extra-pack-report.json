@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "mapMobIds": 852,
+    "existingIndexedMobIds": 285,
+    "newAnimatedMobIds": 461,
+    "linkedAliasMobIds": 109,
+    "frames": 5650,
+    "payloadBytes": 32778312
+  },
+  "metaBytes": 513772,
+  "packBytes": 33292096,
+  "directIdsRequested": 461,
+  "directIdsExported": 461,
+  "unresolvedMapIds": 0,
+  "missingAliasTargets": 0,
+  "missingImages": 0,
+  "noIdle": 0
+}
