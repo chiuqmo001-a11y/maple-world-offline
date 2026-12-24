@@ -41,7 +41,8 @@ const fashionSlots=[
  {id:"shield",label:"時裝盾牌"},
  {id:"ring",label:"時裝戒指"},
  {id:"effect",label:"技能／特效"},
- {id:"mount",label:"騎乘／坐騎"}
+ {id:"mount",label:"騎乘／坐騎"},
+ {id:"pet",label:"寵物裝備"}
 ];
 const empty=()=>Object.fromEntries(slots.map(s=>[s.id,null]));
 const emptyFashion=()=>Object.fromEntries(fashionSlots.map(s=>[s.id,null]));
@@ -63,7 +64,7 @@ function fashionSlotOf(item){
  if(cat==="hair")return fashionSlots.find(s=>s.id==="hair");
  if(cat==="face")return fashionSlots.find(s=>s.id==="face");
  if(cat==="cap")return fashionSlots.find(s=>s.id==="hat");
- if(cat==="coat")return fashionSlots.find(s=>s.id===(islot==="MaPn"?"overall":"top"));
+ if(cat==="coat"||cat==="longcoat")return fashionSlots.find(s=>s.id===(islot==="MaPn"||cat==="longcoat"?"overall":"top"));
  if(cat==="pants")return fashionSlots.find(s=>s.id==="pants");
  if(cat==="shoes")return fashionSlots.find(s=>s.id==="shoes");
  if(cat==="glove")return fashionSlots.find(s=>s.id==="gloves");
@@ -75,6 +76,7 @@ function fashionSlotOf(item){
   return fashionSlots.find(s=>s.id===id);
  }
  if(cat==="tamingmob")return fashionSlots.find(s=>s.id==="mount");
+ if(cat==="petequip")return fashionSlots.find(s=>s.id==="pet");
  if(cat==="ring")return fashionSlots.find(s=>s.id==="ring");
  return null;
 }
