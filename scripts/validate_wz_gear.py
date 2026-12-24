@@ -111,12 +111,14 @@ wz_appearance_asset_audit = {
     "items": 0,
     "sprite_layer_references": 0,
     "unique_sprite_images": 0,
+    "resolved_through_wzAssets_aliases": 0,
     "missing_sprite_images": 0,
     "missing_image_samples": [],
 }
 if rebuild_match:
     try:
         appearance_catalog = rebuild_data.get("wzAppearance", {}).get("catalog", [])
+        wz_asset_aliases = rebuild_data.get("wzAssets", {}) or {}
         wz_appearance_asset_audit["items"] = len(appearance_catalog)
         appearance_urls = set()
         for appearance in appearance_catalog:
@@ -127,9 +129,16 @@ if rebuild_match:
                 wz_appearance_asset_audit["sprite_layer_references"] += 1
                 appearance_urls.add(url)
         wz_appearance_asset_audit["unique_sprite_images"] = len(appearance_urls)
+        resolved_urls = {
+            url: str(wz_asset_aliases.get(url) or url)
+            for url in appearance_urls
+        }
+        wz_appearance_asset_audit["resolved_through_wzAssets_aliases"] = sum(
+            1 for url, resolved in resolved_urls.items() if resolved != url
+        )
         missing_appearance_urls = sorted(
-            url for url in appearance_urls
-            if not url.startswith(("http://", "https://", "data:")) and not (ROOT / url).is_file()
+            original for original, resolved in resolved_urls.items()
+            if not resolved.startswith(("http://", "https://", "data:")) and not (ROOT / resolved).is_file()
         )
         wz_appearance_asset_audit["missing_sprite_images"] = len(missing_appearance_urls)
         wz_appearance_asset_audit["missing_image_samples"] = missing_appearance_urls[:12]
