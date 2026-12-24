@@ -8,12 +8,13 @@ const DATA=window.MAPLE_REBUILD_DATA||{};
 const BASE=DATA.wzBasePose||{};
 const cache=new Map(),failed=new Set();
 const canvases=["avatar","creatorAvatar"];
-let started=false,rendering=false,queued=false;
+let started=false,rendering=false,queued=false,lastRender={state:"not-rendered"};
 const defaultHair="30310",defaultFace="20005";
 function image(url){
  if(!url)return Promise.reject(new Error("empty sprite URL"));
  if(cache.has(url))return cache.get(url);
- const p=new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>{failed.add(url);reject(new Error("sprite image failed: "+url));};im.src=DATA.wzAssets?.[url]||(window.MAPWZ_INLINE_ASSETS||{})[url]||url;});
+ const resolved=DATA.wzAssets?.[url]||(window.MAPWZ_INLINE_ASSETS||{})[url]||url;
+ const p=new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>{failed.add(url);cache.delete(url);reject(new Error("sprite image failed: "+resolved));};im.src=resolved;});
  cache.set(url,p);return p;
 }
 function point(x,y){return {x:Number(x)||0,y:Number(y)||0};}
@@ -80,7 +81,7 @@ function resolveAnchor(layer,anchors){
  return {x:-Number(layer.origin?.x||0),y:-Number(layer.origin?.y||0)};
 }
 async function renderOne(canvas,base,entries){
- if(!canvas?.getContext)return;
+ if(!canvas?.getContext)return {canvasId:canvas?.id||"missing",state:"canvas-missing"};
  const ctx=canvas.getContext("2d");if(!ctx)return;
  const anchors={};
  const baseLayers=base.slice();
@@ -97,9 +98,10 @@ async function renderOne(canvas,base,entries){
    all.push({...l,_url:l._atlas||l.url,_x:pos.x,_y:pos.y,_order:Number(l.order)||0,_base:false});
   }
  }
- const ready=[];
- for(const l of all){try{const im=await image(l._url);ready.push({l,im});}catch(e){}}
- if(!ready.some(x=>x.l._base&&x.l.name==="body"))return;
+ const loaded=await Promise.all(all.map(async l=>{try{return {l,im:await image(l._url)};}catch(e){return {l,error:String(e)};}}));
+ const ready=loaded.filter(x=>x.im);
+ const failedLayers=loaded.filter(x=>x.error).map(x=>({url:x.l._url,name:x.l.name||x.l.z,error:x.error}));
+ if(!ready.some(x=>x.l._base&&x.l.name==="body"))return {canvasId:canvas.id,state:"base-body-missing",layerCount:all.length,loaded:ready.length,failed:failedLayers};
  ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.save();ctx.translate(canvas.width/2,174);ctx.scale(1.45,1.45);
  ready.sort((a,b)=>a.l._order-b.l._order);
@@ -109,13 +111,15 @@ async function renderOne(canvas,base,entries){
   else ctx.drawImage(im,x,y,w,h);
  }
  ctx.restore();
+ return {canvasId:canvas.id,state:"rendered",layerCount:all.length,loaded:ready.length,failed:failedLayers};
 }
 async function render(){
  if(rendering){queued=true;return;}
  rendering=true;
  try{
   const base=makeBase(),entries=currentItems();
-  await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries)));
+  const results=await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries)));
+  lastRender={state:"complete",at:Date.now(),baseLayers:base.length,equippedItems:entries.length,canvases:results};
  }catch(e){console.warn("[PaperDoll] render failed",e);}
  finally{rendering=false;if(queued){queued=false;requestAnimationFrame(render);}}
 }
@@ -128,7 +132,7 @@ function start(){
  window.addEventListener("mapleforest:equipment-changed",schedule);
  window.addEventListener("storage",schedule);
  window.drawAvatar=function(id,force){if(force||id==="avatar"||id==="creatorAvatar")render();};
- window.MapleForestPaperDoll={render,getStatus:()=>({started,baseBody:!!BASE.body?.length,baseHead:!!BASE.head?.length,cachedImages:cache.size,failedImages:failed.size,defaultHair,defaultFace}),clearCache:()=>{cache.clear();failed.clear();render();}};
+ window.MapleForestPaperDoll={render,getStatus:()=>({started,baseBody:!!BASE.body?.length,baseHead:!!BASE.head?.length,wzAssetMapCount:Object.keys(DATA.wzAssets||{}).length,cachedImages:cache.size,failedImages:failed.size,defaultHair,defaultFace,lastRender}),clearCache:()=>{cache.clear();failed.clear();render();}};
 }
 function boot(){
  const ready=()=>setTimeout(start,0);
