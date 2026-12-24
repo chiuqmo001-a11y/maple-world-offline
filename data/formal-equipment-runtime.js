@@ -144,7 +144,7 @@ function makeCard(slot,id,isFashion){
  const item=id&&find(id),card=document.createElement("div");card.className="item";
  const title=document.createElement("b");title.textContent=slot.label+"｜"+(item?.name||"未裝備");
  const meta=document.createElement("small");
- meta.textContent=item?(isFashion?"外觀覆蓋，不增加正式裝備能力值":"攻擊 "+(Number(item.atk??item.incPAD)||0)+"｜魔攻 "+(Number(item.matk??item.incMAD)||0)+"｜防禦 "+(Number(item.def??item.incPDD)||0)):"欄位已建立，目前未穿戴";
+ meta.textContent=item?(isFashion?("外觀覆蓋，不增加正式裝備能力值"+(item.spriteJsonPath?"｜角色圖層資料可載入":"｜目前無角色圖層檔")):"攻擊 "+(Number(item.atk??item.incPAD)||0)+"｜魔攻 "+(Number(item.matk??item.incMAD)||0)+"｜防禦 "+(Number(item.def??item.incPDD)||0)):"欄位已建立，目前未穿戴";
  card.append(title,meta);
  if(item){const btn=document.createElement("button");btn.type="button";btn.textContent="卸下";btn.addEventListener("click",()=>{const r=isFashion?unequipFashion(slot.id):unequip(slot.id);notify(r.message);});card.appendChild(btn);}
  return card;
@@ -169,7 +169,7 @@ function renderFashion(){
  const count=items.filter(isCashItem).length;
  const status=$("fashionStatus");
  if(status&&count===0)status.textContent="欄位已建立；目前遊戲資料庫尚未匯入 WZ 現金時裝目錄（cash=1），因此暫無可穿戴時裝。";
- else if(status)status.textContent="可用時裝資料："+count+" 件；穿戴狀態獨立保存。";
+ else if(status){const sprite=window.MAPLE_V113_FASHION_SPRITES?.getStats?.()||{supported:0,catalogOnly:count};status.textContent="可用時裝："+count+" 件｜已找到角色圖層檔："+sprite.supported+" 件｜尚無圖層檔："+sprite.catalogOnly+" 件；穿戴狀態獨立保存。";}
 }
 function renderBag(){
  const list=$("bagList");if(!list)return;
@@ -213,7 +213,7 @@ function init(){
  render();
 }
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label}))};
-window.MapleForestFashion={equip:equipFashion,unequip:unequipFashion,getState:()=>JSON.parse(JSON.stringify(fashionState)),refresh:render,slots:fashionSlots.map(s=>({id:s.id,label:s.label})),getCatalogCount:()=>items.filter(isCashItem).length};
+window.MapleForestFashion={equip:equipFashion,unequip:unequipFashion,getState:()=>JSON.parse(JSON.stringify(fashionState)),refresh:render,slots:fashionSlots.map(s=>({id:s.id,label:s.label})),getCatalogCount:()=>items.filter(isCashItem).length,loadSprite:id=>window.MAPLE_V113_FASHION_SPRITES?.load?.(id)||Promise.resolve({ok:false,message:"時裝圖層載入器尚未就緒。"}),getSpriteStats:()=>window.MAPLE_V113_FASHION_SPRITES?.getStats?.()||{supported:0,catalogOnly:items.filter(isCashItem).length,cached:0}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 };
 Promise.resolve(window.MAPLE_V113_CATALOG_READY).then(start).catch(e=>console.error("Equipment runtime initialization failed",e));
