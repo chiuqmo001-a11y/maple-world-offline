@@ -44,7 +44,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  }
  let legacySlotsReconciled=0,legacySlotAmbiguous=0;
  for(const item of resources.items){
-  if(!/^v113-item-\\d+$/.test(String(item.id||"")))continue;
+  if(!/^v113-item-\d+$/.test(String(item.id||"")))continue;
   const matches=canonicalByName.get(String(item.name||"").trim())||[];
   if(matches.length!==1){if(matches.length>1)legacySlotAmbiguous++;continue;}
   const row=matches[0],slot=formalSlots[String(row.slot_group||"")];
