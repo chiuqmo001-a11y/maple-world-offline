@@ -73,6 +73,7 @@ The current code already has a substantial shared-state foundation; the earlier 
 - `data/map-drop-runtime.js` persists ground drops separately under `mf_map_ground_drops_v1`, but picked-up items are granted through the shared inventory wrapper. The ground-drop list is world state, not a second player bag.
 - Ordinary equipment catalog/encyclopedia rendering and backpack equip actions are implemented inside `mob-runtime.js`. The separate `data/paperdoll-renderer.js` file is not in the current script list; the active character drawing path is in `mob-runtime.js`.
 - The main character save key is `mapleForestFormalGearTestAlpha8`; the legacy equipment key is `mf_formal_equipment_runtime_v1`. The reward wallet, quest progress, and map progression have separate auxiliary keys. These must be preserved during any future migration.
+- Legacy equipment IDs that cannot currently resolve are moved into the owned inventory as raw IDs rather than dropped; the backpack now displays them as “未識別道具（資料保留）” so they remain visible for later catalog reconciliation.
 
 Remaining gaps: item lookup and reward timing still need cross-module regression tests; the shop and map-drop flows need live transaction checks; the creator backup/restore path needs browser verification; and the paper-doll animation path needs action-by-action verification. The shared controller now exposes item lookup/search, inventory grant/removal, equip/unequip, stats, save/load, and migration status. These code paths have been committed but are not yet proven by desktop/iPhone browser tests.
 
