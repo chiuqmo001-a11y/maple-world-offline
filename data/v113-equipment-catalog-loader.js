@@ -20,8 +20,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   "800":"capId","801":"capId","802":"capId","803":"capId",
   "809":"capId","810":"capId","811":"capId",
   "890":"longcoatId","891":"longcoatId","892":"longcoatId","893":"longcoatId","894":"longcoatId",
-  "150":"accessoryId",
-  "1809":"gloveId"
+  "150":"accessoryId"
  };
  for(const item of resources.items){
   const match=String(item.id||"").match(/^v113-item-(\d+)$/);
