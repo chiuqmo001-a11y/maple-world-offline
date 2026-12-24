@@ -35,10 +35,10 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const gearSourceSets=Object.fromEntries(Object.entries(gearSourceIndex.categories||{}).map(([category,ids])=>[category,new Set((ids||[]).map(String))]));
  const gearSourcePath=(category,id)=>gearSourceSets[String(category||"")]?.has(String(id||"").padStart(8,"0"))?"gear/"+String(category)+"/items/"+String(id||"").padStart(8,"0")+".json":"";
  // Existing records with canonical v113 WZ IDs must receive the same source metadata as newly inserted records.
- const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const verifiedFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id),path=gearSourcePath(src.category,src.wz_id);
-  const slot=formalSlots[String(src.slot_group||"")];
+  const slot=verifiedFormalSlots[String(src.slot_group||"")];
   for(const list of [resources.items,resources.equipment]){
    for(const item of list){
     if(String(item?.id)!==id)continue;
