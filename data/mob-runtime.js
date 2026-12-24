@@ -29,7 +29,7 @@ window.MAPLE_WZ_GEAR_DIAGNOSTICS=window.MAPLE_WZ_GEAR_DIAGNOSTICS||{};window.MAP
 function wzBackLayers(bank){const v=bank?.backDefault?.['0'];return Array.isArray(v)?v:[]}
 function wzCombineLayers(bank,layers){return [...wzBackLayers(bank),...(Array.isArray(layers)?layers:[])];}
 function loadWzGearAnimation(gearId,equippedItemRef=null){
- const rawId=String(gearId||''),id=rawId.replace(/^0+(?=\\d)/,''),paddedId=id.padStart(8,'0');
+ const rawId=String(gearId||''),id=rawId.replace(/^0+(?=\d)/,''),paddedId=id.padStart(8,'0');
  const index=window.MAPLE_WZ_GEAR_INDEX||{};
  const entry=index[rawId]||index[id]||index[paddedId]||null;
  const itemPath=String(equippedItemRef?.spriteJsonPath||'');
