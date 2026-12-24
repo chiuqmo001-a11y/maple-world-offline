@@ -60,6 +60,45 @@ The 11-slot fashion overlay only accepts the 11 supported body-equipment slots. 
 
 `data/v113-equipment-catalog-loader.js` now applies 28 verified legacy slot corrections before records are exposed to the rest of the game. `v113-item-1809` is intentionally not overridden; its WZ category is Weapon and its original `weaponId` is retained. This does not rename items, alter item IDs, modify stats, or remove inventory entries.
 
+
+## Cash-fashion slot audit (second pass, 2026-12-24)
+
+The 3,807-row cash-fashion catalog was grouped by its original `category`, `islot`, and `vslot`. The updated loader maps only the game's fixed 11 character-fashion slots:
+
+| Game slot | Source categories / rule | Rows |
+|---|---|---:|
+| hat | Cap | 499 |
+| top | Coat with `islot=Ma` | 147 |
+| overall | Longcoat, plus Coat with `islot=MaPn` | 381 |
+| pants | Pants | 177 |
+| shoes | Shoes | 163 |
+| gloves | Glove | 42 |
+| cape | Cape | 95 |
+| shield | Shield | 15 |
+| accessory | Accessory (`Af`, `Ay`, and `Ae` all share the single accessory slot) | 180 |
+| ring | Ring, plus Weapon records with `islot=Ri` | 99 |
+| weapon | Weapon records with `islot=Wp` or `WpSi` | 225 |
+| **Total assigned** | **11 fixed slots** | **2,023** |
+
+The remaining 1,784 records are intentionally not assigned to a character fashion slot:
+- Hair: 1,242 and Face: 448 remain creator-appearance data.
+- PetEquip: 62 remains pet equipment.
+- TamingMob: 32 remains mount data.
+
+This prevents the catalog loader from creating extra `hair`, `face`, `pet`, `mount`, `faceAccessory`, `eyeAccessory`, or `earring` character slots.
+
+### Source metadata exceptions handled
+
+- 90 Coat records have `islot=MaPn`; these occupy the combined body+pants visual slot and are mapped to `overall`, while the other 147 Coat records with `islot=Ma` map to `top`.
+- Eight Weapon records have `islot=Ri`; these are skill-effect items and map to `ring`, not `weapon`.
+- Weapon records with `WpSi` remain in `weapon`; this is a source visual/slot mask variant, not a separate character slot.
+- Transparent Shoes and Glove records use `islot=Cp`; they remain in their category's Shoes/Glove slot.
+- Cap records with `islot=HrCp` remain in `hat`; the longer `vslot` strings describe appearance coverage, not additional equipment slots.
+
+### Name completeness
+
+127 of the 3,807 cash-fashion records have a null name in the current catalog. Breakdown: TamingMob 32, Hair 18, Face 47, Cap 9, Coat 3, Longcoat 5, Weapon 5, Shoes 3, Shield 2, Pants 2, and Cape 1. These names are not fabricated. The corresponding item IDs must be checked against available String.wz entries or another authoritative source before filling them.
+
 ## Remaining verification
 
 - Join the extracted String.wz text against the ordinary and cash-fashion catalogs by exact WZ item ID; populate only source-backed descriptions.
