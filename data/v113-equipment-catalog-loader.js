@@ -13,6 +13,8 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Bind it to its actual v113 WZ sprite so old saves render without changing the saved item ID.
  const legacyHeadband=resources.items.find(x=>String(x.id)==="v113-item-2");
  if(legacyHeadband){legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
+ const legacySaunaSuit=resources.items.find(x=>String(x.id)==="v113-item-1");
+ if(legacySaunaSuit){legacySaunaSuit.wzCategory="Longcoat";legacySaunaSuit.sourceId="1050018";legacySaunaSuit.wzId="1050018";legacySaunaSuit.spriteJsonPath="gear/Longcoat/items/01050018.json";legacySaunaSuit.spriteStatus="available";}
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
  const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
