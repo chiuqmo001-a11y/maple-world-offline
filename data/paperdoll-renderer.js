@@ -163,8 +163,9 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  ctx.save();ctx.translate(canvas.width/2,174);ctx.scale(1.45,1.45);
  ready.sort((a,b)=>b.l._order-a.l._order);
  for(const {l,im} of ready){
-  const x=Number(l._x)||0,y=Number(l._y)||0,w=Number(l.w)||im.naturalWidth,h=Number(l.h)||im.naturalHeight;
-  if(l.srcRect){const r=l.srcRect;ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||w,Number(r.h)||h,x,y,w,h);}
+  const x=Number(l._x)||0,y=Number(l._y)||0,r=l.srcRect||null;
+  const w=Number(l.w)||Number(r?.w)||im.naturalWidth,h=Number(l.h)||Number(r?.h)||im.naturalHeight;
+  if(r){ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||w,Number(r.h)||h,x,y,w,h);}
   else ctx.drawImage(im,x,y,w,h);
  }
  ctx.restore();
