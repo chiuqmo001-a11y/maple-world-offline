@@ -93,7 +93,7 @@
     "height": 384
   },
   "timing": "Weapon WZ image has no per-frame delay nodes; use character action timing.",
-  "frameAuthenticity": "All exported frame images are original WZ Canvas data. UOL frames point to their original linked canvas."
+  "frameAuthenticity": "All exported frame images are original WZ Canvas data. UOL frames point to their original linked canvas.",
   "category": "Weapon",
   "items": {
     "1432800": {
