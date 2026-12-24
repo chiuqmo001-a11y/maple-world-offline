@@ -33,7 +33,7 @@ One saved character state owns:
 - `fashion{}`: reserved for the later fashion phase; it is not a second inventory.
 - currency and character progression.
 
-The existing six-cell backpack remains a presentation constraint, not a second storage model. Do not silently discard overflow, stack counts, unique items, or legacy IDs. If the current six-cell UI is only a viewport, paging/scrolling may expose the same underlying inventory; it must not create another inventory.
+The current backpack is a list-based UI (`#bagList`) rendered in two columns, with 60 entries per page (`PAGE_SIZE=60`). Keep this existing list-and-pagination presentation; do not redesign it as a six-cell bag. The six-slot wording in the equipment panel refers to legacy equipment data, not backpack capacity. Do not silently discard overflow, stack counts, unique items, or legacy IDs.
 
 ### Required domain operations
 
@@ -63,16 +63,17 @@ Operations must validate item existence, quantity, slot compatibility, requireme
 
 ## Current repository audit (important)
 
-This branch currently contains UI markup for the backpack, equipment panel, data encyclopedia, world map, and shop. The audit found that the integration is **not yet end-to-end**:
+The current code already has a substantial shared-state foundation; the earlier audit incorrectly treated several APIs as absent because it did not trace the complete `index.html` script order:
 
-- `data/shop-runtime.js` calls `MapleForestCharacterState` for equipment but that API is not currently defined by a loaded runtime file.
-- `data/map-drop-runtime.js` calls `MapleForestInventory`; the corresponding shared inventory controller was not found in the loaded script list.
-- `data/paperdoll-renderer.js` reads `MapleForestEquipment` and `MapleForestFashion`; the controller APIs are not yet connected, and this renderer is not included by the current `index.html` script list.
-- The HTML contains backpack/equipment/encyclopedia elements, but no working event-binding controller for those UI elements was found in the current loaded scripts.
-- The shop runtime is loaded before the asynchronous v113 catalog loader. A catalog-ready event and promise refresh hook have now been added so the shop refreshes after the 2,942-row catalog is appended. This only fixes catalog refresh timing; the missing shared character/inventory controller still prevents end-to-end buy/sell.
-- The map's existing monster drop pipeline and the encyclopedia must be redirected to the same canonical item resolver, rather than creating local item records.
+- `data/mob-runtime.js` is loaded before the shop and reward modules. It owns the character state, local save/load, 11 equipment slots, backpack rendering, equipment rendering, and encyclopedia rendering. It exposes `MapleForestCharacterState` with inventory add/remove and stat/vital operations.
+- The backpack is **not six cells**: `#bagList` is a two-column list with 60 entries per page. The phrase “six slots” in the equipment-panel text describes the old equipment data, not bag capacity.
+- `data/quest-reward-wallet.js` exposes `MapleForestInventory` as a wrapper over the same `MapleForestCharacterState` inventory. Quest rewards and map-drop pickup therefore already target the same character-owned inventory when item resolution succeeds.
+- `data/shop-runtime.js` uses `MapleForestCharacterState` for equipment and `MapleForestInventory` for other items; it uses `MapleForestRewards` for currency. Its catalog-ready refresh handles the asynchronous ordinary catalog append.
+- `data/map-drop-runtime.js` persists ground drops separately under `mf_map_ground_drops_v1`, but picked-up items are granted through the shared inventory wrapper. The ground-drop list is world state, not a second player bag.
+- Ordinary equipment catalog/encyclopedia rendering and backpack equip actions are implemented inside `mob-runtime.js`. The separate `data/paperdoll-renderer.js` file is not in the current script list; the active character drawing path is in `mob-runtime.js`.
+- The main character save key is `mapleForestFormalGearTestAlpha8`; the legacy equipment key is `mf_formal_equipment_runtime_v1`. The reward wallet, quest progress, and map progression have separate auxiliary keys. These must be preserved during any future migration.
 
-These are integration gaps, not proof that the visible UI works. Do not describe the system as implemented until each surface is connected and tested.
+Remaining gaps: the public controller API does not yet expose every domain operation in the integration contract (notably public equip/unequip, item search, and explicit migration status); creator replacement previously cleared the current inventory/equipment without a recoverable snapshot; item lookup and reward timing need cross-module regression tests; and the paper-doll animation path still needs action-by-action verification. The latest code change now asks before replacing an existing character and verifies a local backup, and it no longer deletes the legacy equipment key after migration. This is a save-protection improvement, not proof that the whole system is complete.
 
 ## Implementation sequence
 
@@ -93,12 +94,12 @@ Ordinary equipment is complete only when:
 - The backpack, shop, map drops, quest rewards, and equipment panel mutate the same owned-item state.
 - Currency and inventory updates are atomic on purchase/sale failures.
 - Save/load preserves IDs, quantities, equipped slots, and player progress.
-- The six-cell backpack presentation remains intact.
+- The existing two-column, 60-per-page backpack list remains intact.
 - Original character actions and map/combat remain functional.
 - Browser regression tests pass on desktop and iPhone Safari.
 
 ## Current status
 
-A small cross-module improvement is committed: the v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were also repaired. This is not an end-to-end shop integration.
+The v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were repaired. The latest save-protection change preserves the legacy equipment key and creates a verified backup before the creator replaces an existing character. These changes do not mean all whole-game acceptance tests have passed.
 
-This document records the required whole-game scope and the repository audit. It does **not** claim that the shared controller or the end-to-end integration has been implemented. The next code change should be the canonical registry/state foundation, after identifying the existing save format and legacy inventory source so no player progress is overwritten.
+This document records the required whole-game scope, the existing shared-state implementation, and the remaining integration/test gaps. Do not claim the system is complete until the public API, all item sources, save migration, and browser regression tests pass.
