@@ -10,9 +10,8 @@ const state={query:"",filter:"all"};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=[...(Array.isArray(data.items)?data.items:[]),...(Array.isArray(data.equipment)?data.equipment:[]),...(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[])];
 const find=id=>items.find(x=>String(x.id)===String(id))||items.find(x=>String(x.sourceId)===String(id))||null;
-const isFashion=item=>!!item&&(Number(item.cash)===1||item.isCash===true||item.type==="fashion"||item.category==="時裝"||item.category==="現金裝備");
+
 function kind(item){
- if(item?.type==="equipment"&&isFashion(item))return "fashion";
  if(item?.type==="equipment")return "equipment";
  if(item?.type==="consumable")return "consumable";
  return "item";
@@ -25,7 +24,7 @@ function render(){
  const filtered=rows.filter(row=>{
   const item=find(row.itemId),type=kind(item);
   if(state.filter==="equipment"&&type!=="equipment")return false;
-  if(state.filter==="fashion"&&type!=="fashion")return false;
+  
   if(state.filter==="item"&&(type==="equipment"||type==="fashion"))return false;
   const q=state.query.toLowerCase();
   return !q||String(row.name||"").toLowerCase().includes(q)||String(row.itemId||"").toLowerCase().includes(q);
@@ -43,13 +42,13 @@ function render(){
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message||(result.ok?"使用成功":"使用失敗");render();});
    entry.appendChild(use);
   }else if(type==="equipment"){
-   const note=document.createElement("small");note.textContent="正式裝備：穿戴後能力值計入正式裝備欄。";entry.appendChild(note);
-  }else if(type==="fashion"){
-   const note=document.createElement("small");note.textContent="時裝：獨立外觀欄位，不取代正式裝備能力值。";entry.appendChild(note);
+   const equip=document.createElement("button");equip.type="button";equip.textContent="穿戴";
+   equip.addEventListener("click",()=>{window.MapleForestCharacterEquipment?.equip?.(row.itemId);render();});
+   entry.appendChild(equip);
   }
   list.appendChild(entry);
  }
- if(status)status.textContent="共用背包道具："+rows.length+" 種｜目前顯示 "+visible.length+" 件（最多 120 件，請用搜尋縮小範圍）｜正式裝備與時裝分開分類。";
+ if(status)status.textContent="共用背包道具："+rows.length+" 種｜目前顯示 "+visible.length+" 件（最多 120 件，請用搜尋縮小範圍）｜裝備穿戴共用原角色 11 格欄位。";
  const old=$("questRewardBag");if(old)old.remove();
 }
 function init(){
