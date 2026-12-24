@@ -110,10 +110,20 @@ function readActionState(){
  const source=preview||state;
  return {action:String(source.action||"stand1"),frame:Math.max(0,Number(source.frame)||0),active:!!(state.active||state.attackActive)};
 }
-function resolveAnchor(layer,anchors){
+function resolveAnchor(layer,anchors,category=""){
  const maps=layer.maps||{};
  const keys=Object.keys(maps);
- for(const key of keys)if(anchors[key])return {x:anchors[key].x-(Number(layer.origin?.x)||0)-(Number(maps[key].x)||0),y:anchors[key].y-(Number(layer.origin?.y)||0)-(Number(maps[key].y)||0)};
+ const cat=String(category||"").toLowerCase();
+ // Choose the anatomical pivot by equipment slot. Do not let an incidental
+ // map key (for example brow on a coat layer) pull the whole item away.
+ const preferred=cat==="cap"?["brow","ear","neck"]:
+  ["coat","longcoat","pants","cape"].includes(cat)?["navel","neck"]:
+  cat==="shoes"?["ankle","foot","navel"]:
+  ["glove","weapon","shield"].includes(cat)?["hand","navel"]:
+  ["earring","face","eye","ring"].includes(cat)?["ear","brow","neck"]:
+  ["navel","brow","neck","hand","ankle","foot"];
+ const key=[...preferred,...keys].find(k=>maps[k]&&anchors[k]);
+ if(key)return {x:anchors[key].x-(Number(layer.origin?.x)||0)-(Number(maps[key].x)||0),y:anchors[key].y-(Number(layer.origin?.y)||0)-(Number(maps[key].y)||0)};
  return {x:-Number(layer.origin?.x||0),y:-Number(layer.origin?.y||0)};
 }
 async function renderOne(canvas,base,entries,action,frameIndex){
@@ -141,7 +151,7 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  for(const entry of entries){
   const layers=await itemLayers(entry,action,frameIndex);
   for(const l of layers){
-   const pos=resolveAnchor(l,anchors);
+   const pos=resolveAnchor(l,anchors,entry.item.wzCategory||entry.item.slot||entry.item.category||"");
    all.push({...l,_url:l._atlas||l.url,_x:pos.x,_y:pos.y,_order:Number(l.order)||0,_base:false});
   }
  }
