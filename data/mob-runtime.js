@@ -6,7 +6,7 @@ const SLOT=[['capId','帽子'],['coatId','上衣'],['longcoatId','套服'],['pan
 const wzAssetAliases=D.wzAssets||{};
 for(const appearance of D.wzAppearance?.catalog||[])for(const layer of appearance.spriteLayers||[]){const mapped=wzAssetAliases[String(layer.url||"")];if(mapped)layer.url=mapped;}
 const byId=new Map([...R.equipment,...(R.items||[]),...(D.ordinaryEquipment||[])].map(x=>[String(x.id),x])),wzById=new Map();
-for(const appearance of D.wzAppearance?.catalog||[])for(const raw of [appearance.id,appearance.sourceId,appearance.wzId])if(raw!==undefined&&raw!==null){const key=String(raw);wzById.set(key,appearance);wzById.set(key.replace(/^0+(?=\\d)/,""),appearance);}
+for(const appearance of D.wzAppearance?.catalog||[])for(const raw of [appearance.id,appearance.sourceId,appearance.wzId])if(raw!==undefined&&raw!==null){const key=String(raw);wzById.set(key,appearance);wzById.set(key.replace(/^0+(?=\d)/,""),appearance);}
 const state={name:'冒險者',level:1,exp:0,gold:50000,hp:100,maxHp:100,mp:100,maxMp:100,baseAtk:4,inventory:[],equipped:{},hair:C.hair[0]?.id,face:C.faces[0]?.id,gender:'male',starterKitClaimed:false};
 const storage='mapleForestFormalGearTestAlpha8',images=new Map();
 let bagPage=0,catalogPage=0;const PAGE_SIZE=60;
