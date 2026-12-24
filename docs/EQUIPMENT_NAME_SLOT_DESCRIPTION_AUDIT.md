@@ -45,11 +45,11 @@ The legacy in-game list initially appeared to contain 29 name/slot conflicts. Cr
 | v113-item-150 | 神盾耳環 | shieldId | accessoryId | Name-based correction; original WZ record still needs direct review |
 | v113-item-1809 | 加固皮手套 | weaponId | gloveId | Name-based correction; original WZ record still needs direct review |
 
-## Description audit
+## Description audit (uploaded EMS v113 String.wz parsed)
 
-The legacy `resources.items` list contains 1,825 equipment records, but 1,815 have an empty `desc` / `description` field; only 10 contain text. The canonical ordinary equipment JSON primarily contains stats and requirements, not localized descriptive prose.
+The uploaded `String.wz` parsed successfully as EMS v113. Its `Eqp.img` contains 7,061 named entries across 15 categories; 615 entries have a non-empty `desc` field. Its `Cash.img` contains 477 named entries; 473 have a non-empty `desc` field. The ordinary equipment source often contains only `name`, with no `desc`, so missing descriptions are genuinely absent from this String.wz source and must not be invented.
 
-Therefore, empty descriptions must not be filled with invented flavor text. A later description pass must retrieve the actual EMS v113 String.wz item descriptions and preserve the source wording, while keeping stats and slot data separate.
+The legacy `resources.items` list contains 1,825 equipment records, of which 1,815 currently have empty `desc` / `description` fields. A full extracted source index is available as `String-wz-equipment-text.json` and `.csv`; it preserves the original WZ IDs, categories, names, descriptions, and source image. Descriptions can only be populated where the exact WZ item ID has a non-empty source `desc`.
 
 ## Cash-fashion catalog
 
@@ -63,7 +63,7 @@ The 11-slot fashion overlay only accepts the 11 supported body-equipment slots. 
 
 ## Remaining verification
 
-- Compare the two name-based corrections (v113-item-150 and v113-item-1809) with original EMS v113 WZ strings/category data.
-- Retrieve the original String.wz descriptions; do not synthesize missing text.
+- Join the extracted String.wz text against the ordinary and cash-fashion catalogs by exact WZ item ID; populate only source-backed descriptions.
+- Continue auditing the cash-fashion slot mapping against WZ category and `islot`/`vslot` metadata.
 - Run equip/bag/shop tests after loading the corrected metadata.
 - Check every fashion row's mapped slot against its original WZ `islot`/`vslot` and sprite folder before claiming the fashion catalog is fully verified.
