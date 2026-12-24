@@ -69,7 +69,7 @@ This branch currently contains UI markup for the backpack, equipment panel, data
 - `data/map-drop-runtime.js` calls `MapleForestInventory`; the corresponding shared inventory controller was not found in the loaded script list.
 - `data/paperdoll-renderer.js` reads `MapleForestEquipment` and `MapleForestFashion`; the controller APIs are not yet connected, and this renderer is not included by the current `index.html` script list.
 - The HTML contains backpack/equipment/encyclopedia elements, but no working event-binding controller for those UI elements was found in the current loaded scripts.
-- The shop runtime is loaded before the asynchronous v113 catalog loader, so its initial item snapshot can be stale unless initialization is deferred until catalog readiness.
+- The shop runtime is loaded before the asynchronous v113 catalog loader. A catalog-ready event and promise refresh hook have now been added so the shop refreshes after the 2,942-row catalog is appended. This only fixes catalog refresh timing; the missing shared character/inventory controller still prevents end-to-end buy/sell.
 - The map's existing monster drop pipeline and the encyclopedia must be redirected to the same canonical item resolver, rather than creating local item records.
 
 These are integration gaps, not proof that the visible UI works. Do not describe the system as implemented until each surface is connected and tested.
@@ -98,5 +98,7 @@ Ordinary equipment is complete only when:
 - Browser regression tests pass on desktop and iPhone Safari.
 
 ## Current status
+
+A small cross-module improvement is committed: the v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were also repaired. This is not an end-to-end shop integration.
 
 This document records the required whole-game scope and the repository audit. It does **not** claim that the shared controller or the end-to-end integration has been implemented. The next code change should be the canonical registry/state foundation, after identifying the existing save format and legacy inventory source so no player progress is overwritten.
