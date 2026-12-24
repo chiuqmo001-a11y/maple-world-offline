@@ -160,7 +160,7 @@ function renderGear(){
 function ensureFashionPanel(){
  const gear=$("gear");if(!gear||$("fashionGrid"))return;
  const panel=document.createElement("div");panel.className="panel";panel.style.marginTop="14px";
- panel.innerHTML='<h2>時裝欄位｜外觀覆蓋</h2><div class="muted">時裝與正式裝備分開保存；穿戴時裝不會取代正式裝備，也不會重複增加能力值。時裝欄位已建立，需有 cash=1 的時裝資料才可從背包穿戴。</div><div id="fashionGrid" class="slotgrid" style="margin-top:12px"></div><div id="fashionStatus" class="status">時裝欄位已就緒。</div>';
+ panel.innerHTML='<h2>時裝欄位｜外觀覆蓋</h2><div class="muted">時裝與正式裝備分開保存；穿戴時裝不會取代正式裝備，也不會重複增加能力值。時裝欄位已建立，需有 cash=1 的時裝資料才可從背包穿戴。</div><div class="toolbar" style="margin-top:10px"><button id="addFashionDemo" type="button" class="secondary">加入四件換裝測試時裝</button></div><div id="fashionGrid" class="slotgrid" style="margin-top:12px"></div><div id="fashionStatus" class="status">時裝欄位已就緒。</div>';
  gear.querySelector(".panel")?.appendChild(panel);
 }
 function renderFashion(){
@@ -193,6 +193,14 @@ function importAll(){
  let n=0;for(const item of equipment){if(item.type!=="equipment"||isCashItem(item))continue;if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}
  notify("已匯入普通裝備 "+n+" 件；時裝資料分開處理。");window.MapleForestUnifiedBag?.refresh?.();render();
 }
+function importFashionDemo(){
+ const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}
+ const ids=["v113-cash-01002796","v113-cash-01042002","v113-cash-01062098","v113-cash-01070001"];
+ let added=0,missing=0;
+ for(const id of ids){const item=find(id);if(!item||!isCashItem(item)){missing++;continue;}if(inv.addItem(id,1,"紙娃娃四部位測試").ok)added++;}
+ notify("已加入測試時裝 "+added+" 件"+(missing?"；未找到 "+missing+" 件":"")+"。請到背包逐件穿戴。");
+ window.MapleForestUnifiedBag?.refresh?.();render();
+}
 function importAllFashion(){
  const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}
  const cash=items.filter(isCashItem);let n=0;for(const item of cash){if(inv.addItem(item.id,1,"時裝資料匯入").ok)n++;}
@@ -208,6 +216,7 @@ function init(){
  ensureFashionPanel();
  $("importAllOrdinary")?.addEventListener("click",importAll);
  $("importAllFashion")?.addEventListener("click",importAllFashion);
+ $("addFashionDemo")?.addEventListener("click",importFashionDemo);
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag&&typeof MutationObserver!=="undefined")new MutationObserver(renderBag).observe(bag,{childList:true});
  render();
