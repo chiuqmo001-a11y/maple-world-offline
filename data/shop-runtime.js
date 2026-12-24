@@ -9,7 +9,23 @@ const $=id=>document.getElementById(id);
 const state={mode:"buy",filter:"all",query:""};
 const norm=s=>String(s??"").toLowerCase();
 function price(item){return Math.max(1,Math.floor(Number(item?.value)||1));}
-function owned(item){return window.MapleForestInventory?.getItem(item.id)||null;}
+function owned(item){
+ if(item?.type==="equipment"){
+  const api=window.MapleForestCharacterState;
+  if(!api?.getInventory)return null;
+  const amount=api.getInventory().filter(x=>String(x.id)===String(item.id)).length;
+  return {amount};
+ }
+ return window.MapleForestInventory?.getItem(item.id)||null;
+}
+function addOwned(item){
+ if(item?.type==="equipment")return window.MapleForestCharacterState?.addInventoryItem?.(item.id,1,"系統商店購買")||{ok:false,message:"原背包尚未載入"};
+ return window.MapleForestInventory?.addItem?.(item.id,1,"系統商店購買")||{ok:false,message:"道具背包尚未載入"};
+}
+function removeOwned(item){
+ if(item?.type==="equipment")return window.MapleForestCharacterState?.removeInventoryItem?.(item.id,1)||{ok:false,message:"原背包尚未載入"};
+ return window.MapleForestInventory?.removeItem?.(item.id,1)||{ok:false,message:"道具背包尚未載入"};
+}
 function status(msg){const el=$("shopStatus");if(el)el.textContent=msg;}
 function render(){
  const list=$("shopList"),gold=$("shopGold"),count=$("shopCount");
@@ -40,10 +56,10 @@ function render(){
    action.textContent="購買";
    action.addEventListener("click",()=>{
     const api=window.MapleForestRewards;
-    if(!api?.spendGold||!window.MapleForestInventory?.addItem){status("系統錢包尚未載入，無法購買。");return;}
+    if(!api?.spendGold||(item.type==="equipment"?!window.MapleForestCharacterState?.addInventoryItem:!window.MapleForestInventory?.addItem)){status("背包或系統錢包尚未載入，無法購買。");return;}
     const result=api.spendGold(cost);
     if(!result.ok){status("楓幣不足：需要 "+cost+"，目前系統獎勵楓幣 "+result.total+"。");return;}
-    const added=window.MapleForestInventory.addItem(item.id,1,"系統商店購買");
+    const added=addOwned(item);
     if(!added.ok){api.addGold(cost,"商店購買失敗退款");status("購買失敗，已退還楓幣："+added.message);return;}
     status("購買成功："+item.name+" ×1，花費 "+cost+" 楓幣。");render();
    });
@@ -52,8 +68,8 @@ function render(){
    action.disabled=!stock||stock.amount<1;
    action.addEventListener("click",()=>{
     const api=window.MapleForestRewards,inv=window.MapleForestInventory;
-    if(!api?.addGold||!inv?.removeItem){status("系統錢包尚未載入，無法出售。");return;}
-    const removed=inv.removeItem(item.id,1);
+    if(!api?.addGold||(item.type==="equipment"?!window.MapleForestCharacterState?.removeInventoryItem:!inv?.removeItem)){status("背包或系統錢包尚未載入，無法出售。");return;}
+    const removed=removeOwned(item);
     if(!removed.ok){status(removed.message||"出售失敗。");return;}
     const revenue=Math.max(1,Math.floor(cost/2));
     api.addGold(revenue,"系統商店出售："+item.name);
