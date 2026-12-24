@@ -161,7 +161,7 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  if(!ready.some(x=>x.l._base&&x.l.name==="body"))return {canvasId:canvas.id,state:"base-body-missing",layerCount:all.length,loaded:ready.length,failed:failedLayers};
  ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.save();ctx.translate(canvas.width/2,174);ctx.scale(1.45,1.45);
- ready.sort((a,b)=>a.l._order-b.l._order);
+ ready.sort((a,b)=>b.l._order-a.l._order);
  for(const {l,im} of ready){
   const x=Number(l._x)||0,y=Number(l._y)||0,w=Number(l.w)||im.naturalWidth,h=Number(l.h)||im.naturalHeight;
   if(l.srcRect){const r=l.srcRect;ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||w,Number(r.h)||h,x,y,w,h);}
