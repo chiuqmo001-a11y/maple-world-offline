@@ -34,12 +34,21 @@ function getMonster(id){
 function equipmentTotals(){try{return window.MapleForestEquipment?.getTotals?.()||{atk:0,def:0,str:0,dex:0};}catch(e){return {atk:0,def:0,str:0,dex:0};}}
 function getPlayerAttack(){try{const actual=window.MapleForestCharacterState?.getAttack?.();if(Number.isFinite(Number(actual)))return Math.max(1,Number(actual));}catch(e){}const e=equipmentTotals();return Math.max(1,baseAtk+(Number(e.atk)||0)+Math.floor((Number(e.str)||0)*.25));}
 function getPlayerDefense(){try{const actual=window.MapleForestCharacterState?.getDefense?.();if(Number.isFinite(Number(actual)))return Math.max(0,Number(actual));}catch(e){}return Math.max(0,Number(equipmentTotals().def)||0);}
+function getPlayerDexterity(){const e=equipmentTotals();return Math.max(0,Number(e.dex)||0);}
+function getPlayerAccuracy(){const lv=state.level,dex=getPlayerDexterity();return Math.max(1,Math.floor(lv*3+dex*0.8+10));}
+function getPlayerAvoid(){const lv=state.level,dex=getPlayerDexterity();return Math.max(1,Math.floor(lv*1.5+dex*0.5));}
 function hit(id,currentHp,overrideDamage){
  const m=getMonster(id);if(!m)return {ok:false,message:"找不到怪物資料："+id};
- const hp=Math.max(0,Number(currentHp)||Number(m.hp)||1);
- const damage=Math.max(1,Math.floor(Number(overrideDamage)||getPlayerAttack()));
+ const hp=Math.max(0,Number(currentHp)||Number(m.hp)||1),level=Math.max(1,Number(m.level)||1);
+ const accuracy=getPlayerAccuracy(),evasion=Math.max(0,Number(m.eva)||0);
+ const hitRate=Math.max(5,Math.min(95,Math.floor(100*(accuracy+1)/(accuracy+evasion+1))-(level-state.level>0?Math.min(35,(level-state.level)*2):0)));
+ if(Math.random()*100>=hitRate)return {ok:false,missed:true,message:"攻擊未命中｜命中率 "+hitRate+"%",hitRate,id:String(m.id),name:m.name||String(id),hp,maxHp:Math.max(1,Number(m.hp)||hp)};
+ const attack=Math.max(1,Number(overrideDamage)||getPlayerAttack());
+ const defense=Math.max(0,Number(m.def)||0);
+ const variance=0.9+Math.random()*0.2;
+ const damage=Math.max(1,Math.floor(Math.max(1,attack-defense*0.5)*variance));
  const next=Math.max(0,hp-damage),killed=next<=0;
- return {ok:true,id:String(m.id),name:m.name||String(id),damage,hp:next,maxHp:Math.max(1,Number(m.hp)||hp),killed,exp:Math.max(0,Number(m.exp)||0),gold:Math.max(1,Math.floor((Number(m.level)||1)*1.5+Math.random()*Math.max(1,Number(m.level)||1)))};
+ return {ok:true,id:String(m.id),name:m.name||String(id),damage,hp:next,maxHp:Math.max(1,Number(m.hp)||hp),killed,hitRate,exp:Math.max(0,Number(m.exp)||0),gold:Math.max(1,Math.floor((Number(m.level)||1)*1.5+Math.random()*Math.max(1,Number(m.level)||1)))};
 }
 function getPlayerVitals(){return {hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp,level:state.level};}
 function spendMp(amount){const cost=Math.max(0,Math.floor(Number(amount)||0));if(state.mp<cost)return {ok:false,message:"MP 不足",mp:state.mp,maxMp:state.maxMp};state.mp=Math.max(0,state.mp-cost);render();return {ok:true,spent:cost,mp:state.mp,maxMp:state.maxMp};}
@@ -48,7 +57,15 @@ let playerInvulnerable=false;
 function setInvulnerable(value){playerInvulnerable=!!value;return playerInvulnerable;}
 function isInvulnerable(){return playerInvulnerable;}
 function receiveDamage(amount,source){const before=state.hp,requested=Math.max(0,Math.floor(Number(amount)||0));if(playerInvulnerable)return {ok:false,damage:0,hp:state.hp,maxHp:state.maxHp,dead:false,invulnerable:true,source:String(source||"傷害")};state.hp=Math.max(0,state.hp-requested);const damage=before-state.hp;render();return {ok:damage>0,damage,hp:state.hp,maxHp:state.maxHp,dead:state.hp<=0,source:String(source||"傷害")};}
-function receiveMonsterAttack(id){const m=getMonster(id),damage=Math.max(1,Math.floor((Number(m?.atk)||5)*.12-getPlayerDefense()*.2));return receiveDamage(damage,"怪物攻擊");}
+function receiveMonsterAttack(id){
+ const m=getMonster(id);if(!m)return {ok:false,message:"找不到怪物攻擊資料："+id};
+ const level=Math.max(1,Number(m.level)||1),accuracy=Math.max(1,Number(m.acc)||1),avoid=getPlayerAvoid();
+ const hitRate=Math.max(5,Math.min(95,Math.floor(100*(accuracy+1)/(accuracy+avoid+1))-(state.level-level>0?Math.min(25,(state.level-level)):0)));
+ if(Math.random()*100>=hitRate)return {ok:false,missed:true,damage:0,hp:state.hp,maxHp:state.maxHp,dead:false,hitRate,source:"怪物攻擊"};
+ const raw=Math.max(1,Number(m.atk)||5),def=getPlayerDefense();
+ const damage=Math.max(1,Math.floor(Math.max(1,raw-def*0.5)*(0.9+Math.random()*0.2)));
+ return {...receiveDamage(damage,"怪物攻擊"),hitRate};
+}
 function receiveFallDamage(amount=10){return receiveDamage(amount,"跌落");}
 function healPlayer(amount){const before=state.hp;state.hp=Math.min(state.maxHp,state.hp+Math.max(0,Number(amount)||0));render();return {ok:state.hp>before,healed:state.hp-before,hp:state.hp,maxHp:state.maxHp};}
 function respawnPlayer(){state.hp=state.maxHp;render();return {ok:true,hp:state.hp,maxHp:state.maxHp};}
