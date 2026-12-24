@@ -66,11 +66,11 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
    if(sourceAction&&bank[sourceAction])bank[alias]=bank[sourceAction];
   }
   if(!frameCount||!layerCount)throw new Error('JSON 有效圖層為 0，拒絕標記為已載入：'+requestUrl);
-  ALPHA14_WZ_FRAMES[id]=bank;
+  ALPHA14_WZ_FRAMES[id]=bank;ALPHA14_WZ_FRAMES[rawId]=bank;
   const base=bank.stand1?.['0']||bank.default?.['0']||bank.walk1?.['0']||Object.values(bank).find(x=>x?.['0'])?.['0']||[];
   const spriteLayers=wzCombineLayers(bank,base);
   if(spriteLayers.length){extractedAppearanceById.set(id,{category,spriteLayers});extractedAppearanceById.set(rawId,{category,spriteLayers});if(equippedItemRef&&typeof equippedItemRef==='object'){equippedItemRef.spriteLayers=spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}}
-  wzGearLoaded.add(id);
+  wzGearLoaded.add(id);wzGearLoaded.add(rawId);
   window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loaded',category,url:requestUrl,sourceId:rawId,actions:Object.keys(bank),frames:frameCount,layers:layerCount};
   wzGearLoadPromises.delete(id);
   status('gearStatus','裝備素材已載入：WZ '+id+'（'+frameCount+' 個動作影格／'+layerCount+' 個圖層）。');
