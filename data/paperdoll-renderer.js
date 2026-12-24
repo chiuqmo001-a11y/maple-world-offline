@@ -7,7 +7,8 @@
 const DATA=window.MAPLE_REBUILD_DATA||{};
 const BASE=DATA.wzBasePose||{};
 const cache=new Map(),failed=new Set();
-const canvases=["avatar","creatorAvatar"];
+// Keep the live map avatar on the original mob-runtime renderer. This paper-doll renderer is preview-only.
+const canvases=["creatorAvatar"];
 let started=false,rendering=false,queued=false,lastRender={state:"not-rendered"};
 const defaultHair="30310",defaultFace="20005";
 function image(url){
@@ -199,32 +200,12 @@ function schedule(){if(started)render();}
 function start(){
  if(started)return;started=true;
  if(!BASE.body?.length||!BASE.head?.length){console.warn("[PaperDoll] WZ base pose unavailable");return;}
- function playMapAttack(){
-  const state=window.MAPLE_MAP_ACTION_STATE||(window.MAPLE_MAP_ACTION_STATE={});
-  const token=(Number(state.token)||0)+1;
-  state.token=token;state.active=true;state.attackActive=true;state.action="swingO1";state.frame=0;
-  let cancelled=false;
-  const finish=()=>{if(cancelled||state.token!==token)return;state.active=false;state.attackActive=false;state.action="stand1";state.frame=0;schedule();};
-  const advance=(index)=>{
-   if(cancelled||state.token!==token)return;
-   loadActionData().then(data=>{
-    if(cancelled||state.token!==token)return;
-    const list=Object.values(data.actions?.swingO1?.frames||{});
-    if(index>=list.length){finish();return;}
-    state.action="swingO1";state.frame=index;schedule();
-    const delay=Math.max(70,Number(list[index]?.delay)||150);
-    setTimeout(()=>advance(index+1),delay);
-   }).catch(()=>{finish();});
-  };
-  advance(0);
-  return 460;
- }
- window.MAPLE_PLAY_MAP_ATTACK=playMapAttack;
+
  render();
  window.addEventListener("mapleforest:fashion-changed",schedule);
  window.addEventListener("mapleforest:equipment-changed",schedule);
  window.addEventListener("storage",schedule);
- window.drawAvatar=function(id,force){if(force||id==="avatar"||id==="creatorAvatar")render();};
+ // Do not replace window.drawAvatar: the live game renderer owns map combat and equipment composition.
  let lastMotion="";
  setInterval(()=>{if(!started)return;const m=readActionState(),sig=m.action+":"+m.frame;if(sig!==lastMotion){lastMotion=sig;schedule();}},80);
  window.MapleForestPaperDoll={render,setAction:(action,frame=0)=>{window.MAPLE_PAPERDOLL_PREVIEW_ACTION={action:String(action||"stand1"),frame:Number(frame)||0};schedule();},getStatus:()=>({started,baseBody:!!BASE.body?.length,baseHead:!!BASE.head?.length,wzAssetMapCount:Object.keys(DATA.wzAssets||{}).length,cachedImages:cache.size,failedImages:failed.size,itemJsonCached:itemDataCache.size,defaultHair,defaultFace,lastRender}),clearCache:()=>{cache.clear();failed.clear();itemDataCache.clear();render();}};
