@@ -3849,6 +3849,23 @@ function worldMobGroundAt(targetX){
  for(const s of segs){const lo=Math.min(s.x1,s.x2),hi=Math.max(s.x1,s.x2),px=Math.max(lo+10,Math.min(hi-10,targetX)),ratio=(px-s.x1)/(s.x2-s.x1),py=s.y1+(s.y2-s.y1)*ratio,score=Math.abs(px-targetX)+Math.abs(py-y)*.22;if(score<bestScore){bestScore=score;best={x:px,y:py};}}
  return best||{x:targetX,y};
 }
+function updateWorldAutoNavigation(){
+ if(!worldAutoMode||worldPlayerDead||isZakumMap())return;
+ let target=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
+ if(!target){
+  target=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
+  selectedWorldMob=target?.uid||null;
+ }
+ if(!target){keys.left=false;keys.right=false;keys.jump=false;keys.up=false;keys.down=false;return;}
+ const dx=target.x-x,dy=target.y-y;
+ const closeX=Math.abs(dx)<=82,closeY=Math.abs(dy)<=68;
+ // 自動模式先走向目標所在平台；到達攻擊距離後停止移動，交給攻擊排程。
+ keys.left=!closeX&&dx<0;
+ keys.right=!closeX&&dx>0;
+ keys.jump=!!(closeX&&dy<-68&&grounded);
+ keys.up=false;keys.down=false;
+ if(closeX&&closeY){keys.left=false;keys.right=false;keys.jump=false;}
+}
 let selectedWorldMob=null,worldMobAttackCooldown=0,worldMobInvulnerableUntil=0,worldPlayerDead=false,worldPlayerDeathStartedAt=0,worldPlayerDeadPoseApplied=false,worldMobNotice='點選地圖上的怪物，再按「攻擊」';
 function ensureWorldMobAttackPanel(){
  if(document.getElementById('worldMobAttackPanel'))return;
@@ -3917,7 +3934,7 @@ function updateWorldMobTargetLabel(){
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
  if(button)button.disabled=worldPlayerDead||!worldMobInstances.some(v=>!v.dead)||worldMobAttackCooldown>0;
- if(worldAutoMode&&worldMobInstances.some(v=>!v.dead)&&!worldPlayerDead&&worldMobAttackCooldown<=0){const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}}
+ if(worldAutoMode&&mob&&!worldPlayerDead&&worldMobAttackCooldown<=0&&Math.abs(mob.x-x)<=105&&Math.abs(mob.y-y)<=70){const now=performance.now();if(now-worldAutoLastAttack>=120){worldAutoLastAttack=now;attackSelectedWorldMob();}}
  const revive=document.getElementById('worldMobRespawnButton');
  if(revive)revive.style.display=hp<=0?'inline-block':'none';
 }
@@ -4594,8 +4611,10 @@ function step(t){
   const climbUp=keys.up||keys.ArrowUp||keys.w||keys.W;
   const climbDown=keys.down||keys.ArrowDown||keys.s||keys.S;
   if(climbExitLock>0&& !climbUp && !climbDown)climbExitLock=0;
+  updateWorldAutoNavigation();
+  const autoLeft=worldAutoMode?!!keys.left:left,autoRight=worldAutoMode?!!keys.right:right,autoJump=worldAutoMode?!!keys.jump:jump;
   const oldY=y,oldX=x;
-  vx=(right?1:0)-(left?1:0); if(vx)face=vx>0?-1:1;
+  vx=(autoRight?1:0)-(autoLeft?1:0); if(vx)face=vx>0?-1:1;
   x+=vx*235*dt;
   x=Math.max(bounds.left+24,Math.min(bounds.right-24,x));
   const ropeLanes=currentClimbLanes;
@@ -4623,7 +4642,7 @@ function step(t){
    }else y=nextY;
   }
   if(!climbing){
-   if(jump&&grounded){vy=-470;grounded=false;}
+   if(autoJump&&grounded){vy=-470;grounded=false;}
    if(!grounded)vy+=1050*dt;
    y+=vy*dt;
    if(vy>=0){
