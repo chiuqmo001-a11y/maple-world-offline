@@ -34,7 +34,7 @@ async function wzNormalizeWzLayer(layer){
  if(!image)throw new Error("WZ 圖層缺少圖集路徑："+String(layer.url||""));
  if(!image.complete||!image.naturalWidth)await new Promise((resolve,reject)=>{
   const done=()=>{image.removeEventListener("load",loaded);image.removeEventListener("error",failed);};
-  const loaded=()=>{done();resolve();},failed=()=>{done();reject(new Error("WZ 圖集圖片載入失敗："+String(layer.url||""));};
+  const loaded=()=>{done();resolve();},failed=()=>{done();reject(new Error("WZ 圖集圖片載入失敗："+String(layer.url||"")));};
   image.addEventListener("load",loaded,{once:true});image.addEventListener("error",failed,{once:true});
   if(image.complete){if(image.naturalWidth)loaded();else failed();}
  });
