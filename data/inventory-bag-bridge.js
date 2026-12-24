@@ -31,7 +31,8 @@ function render(){
   return !q||String(row.name||"").toLowerCase().includes(q)||String(row.itemId||"").toLowerCase().includes(q);
  });
  if(!filtered.length)list.textContent="目前沒有符合條件的背包道具。";
- for(const row of filtered){
+ const visible=filtered.slice(0,120);
+ for(const row of visible){
   const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const type=kind(item),typeLabel=type==="fashion"?"時裝":type==="equipment"?"正式裝備":type==="consumable"?"消耗品":"一般道具";
@@ -48,7 +49,7 @@ function render(){
   }
   list.appendChild(entry);
  }
- if(status)status.textContent="共用背包道具："+rows.length+" 種｜正式裝備與時裝分開分類。";
+ if(status)status.textContent="共用背包道具："+rows.length+" 種｜目前顯示 "+visible.length+" 件（最多 120 件，請用搜尋縮小範圍）｜正式裝備與時裝分開分類。";
  const old=$("questRewardBag");if(old)old.remove();
 }
 function init(){
