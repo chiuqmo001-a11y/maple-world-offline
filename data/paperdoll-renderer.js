@@ -89,11 +89,23 @@ function pickActionFrame(data,action,frameIndex){
  const key=keys[index];
  return {action:name,frame:key,layers:frames[key]?.layers||[]};
 }
+function resolveEquipmentAction(item,action){
+ const category=String(item?.wzCategory||item?.category||"").toLowerCase();
+ if(category!=="weapon")return action;
+ const aliases={
+  stand1:"stand2",stand2:"stand2",walk1:"walk2",walk2:"walk2",
+  swingO1:"swingT2",swingO2:"swingT2",swingO3:"swingT2",
+  swingT1:"swingT2",swingT2:"swingT2",swingT3:"swingT2",
+  stabO1:"stabT1",stabO2:"stabT2",stabT1:"stabT1",stabT2:"stabT2",
+  jump:"jump",prone:"prone",ladder:"fly",rope:"fly",dead:"prone"
+ };
+ return aliases[action]||"stand2";
+}
 async function itemLayers(entry,action,frameIndex){
  const item=entry.item;
  if(entry.kind==="formal"){
   const data=await loadItemData(item);
-  if(data){const selected=pickActionFrame(data,action,frameIndex);return selected.layers.map(l=>({...l,_item:item,_atlas:data.atlas?.url||l.url}));}
+  if(data){const itemAction=resolveEquipmentAction(item,action);const selected=pickActionFrame(data,itemAction,frameIndex);return selected.layers.map(l=>({...l,_item:item,_atlas:data.atlas?.url||l.url}));}
   return (item.spriteLayers||[]).map(l=>({...l,_item:item}));
  }
  if(entry.kind==="fashion"){
