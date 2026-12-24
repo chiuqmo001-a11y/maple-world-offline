@@ -13,7 +13,7 @@ const defaultHair="30310",defaultFace="20005";
 function image(url){
  if(!url)return Promise.reject(new Error("empty sprite URL"));
  if(cache.has(url))return cache.get(url);
- const p=new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>{failed.add(url);reject(new Error("sprite image failed: "+url));};im.src=(window.MAPWZ_INLINE_ASSETS||{})[url]||url;});
+ const p=new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>{failed.add(url);reject(new Error("sprite image failed: "+url));};im.src=DATA.wzAssets?.[url]||(window.MAPWZ_INLINE_ASSETS||{})[url]||url;});
  cache.set(url,p);return p;
 }
 function point(x,y){return {x:Number(x)||0,y:Number(y)||0};}
