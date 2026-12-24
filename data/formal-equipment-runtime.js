@@ -189,9 +189,11 @@ function renderBag(){
 }
 function render(){ensureFashionPanel();renderGear();renderFashion();renderBag();}
 function importAll(){
- const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}
- let n=0;for(const item of equipment){if(item.type!=="equipment"||isCashItem(item))continue;if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}
- notify("已匯入普通裝備 "+n+" 件；時裝資料分開處理。");window.MapleForestUnifiedBag?.refresh?.();render();
+ const inv=window.MapleForestInventory;if(!inv?.addItems){notify("共用背包批次匯入功能尚未就緒。");return;}
+ const rows=equipment.filter(item=>item.type==="equipment"&&!isCashItem(item)).map(item=>({itemId:item.id,amount:1}));
+ const result=inv.addItems(rows,"普通裝備資料匯入");
+ notify("已匯入普通裝備 "+result.added+" 件"+(result.skipped?"；略過 "+result.skipped+" 件無效資料":"")+"；時裝資料分開處理。");
+ window.MapleForestUnifiedBag?.refresh?.();render();
 }
 function importFashionDemo(){
  const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}
