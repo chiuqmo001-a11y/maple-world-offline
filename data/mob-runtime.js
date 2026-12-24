@@ -163,6 +163,8 @@ $('createCharacterBtn').onclick=()=>{
  // 裝備資料缺漏不得阻止角色建立；只略過缺少的贈品，保留人物本體與創角外觀。
  state.starterKitClaimed=missing.length===0;
  save();render();
+ // Tell the expanded equipment runtime that this is a fresh character, not a reload.
+ window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{name:state.name,gender:state.gender,equipped:{...state.equipped}}}));
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
