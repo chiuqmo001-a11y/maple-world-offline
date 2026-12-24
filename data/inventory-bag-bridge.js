@@ -8,8 +8,8 @@ const start=function(){
 const $=id=>document.getElementById(id);
 const state={query:"",filter:"all"};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
-const items=Array.isArray(data.items)?data.items:[];
-const find=id=>items.find(x=>String(x.id)===String(id))||null;
+const items=[...(Array.isArray(data.items)?data.items:[]),...(Array.isArray(data.equipment)?data.equipment:[]),...(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[])];
+const find=id=>items.find(x=>String(x.id)===String(id))||items.find(x=>String(x.sourceId)===String(id))||null;
 const isFashion=item=>!!item&&(Number(item.cash)===1||item.isCash===true||item.type==="fashion"||item.category==="時裝"||item.category==="現金裝備");
 function kind(item){
  if(item?.type==="equipment"&&isFashion(item))return "fashion";
@@ -55,7 +55,7 @@ function render(){
 function init(){
  $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;render();});
  $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;render();});
- for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:equipment-changed","mapleforest:fashion-changed"])window.addEventListener(name,render);
+ for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:equipment-changed","mapleforest:fashion-changed","mapleforest:inventory-changed"])window.addEventListener(name,render);
  const inv=window.MapleForestInventory;
  for(const method of ["addItem","removeItem"]){
   const original=inv?.[method];if(typeof original!=="function"||original.__bagBridgeWrapped)continue;
