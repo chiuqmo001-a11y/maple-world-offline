@@ -165,6 +165,28 @@ function schedule(){if(started)render();}
 function start(){
  if(started)return;started=true;
  if(!BASE.body?.length||!BASE.head?.length){console.warn("[PaperDoll] WZ base pose unavailable");return;}
+ function playMapAttack(){
+  const state=window.MAPLE_MAP_ACTION_STATE||(window.MAPLE_MAP_ACTION_STATE={});
+  const token=(Number(state.token)||0)+1;
+  state.token=token;state.active=true;state.attackActive=true;state.action="swingO1";state.frame=0;
+  let cancelled=false;
+  const finish=()=>{if(cancelled||state.token!==token)return;state.active=false;state.attackActive=false;state.action="stand1";state.frame=0;schedule();};
+  const advance=(index)=>{
+   if(cancelled||state.token!==token)return;
+   const frames=actionDataPromise?null:null;
+   loadActionData().then(data=>{
+    if(cancelled||state.token!==token)return;
+    const list=Object.values(data.actions?.swingO1?.frames||{});
+    if(index>=list.length){finish();return;}
+    state.action="swingO1";state.frame=index;schedule();
+    const delay=Math.max(70,Number(list[index]?.delay)||150);
+    setTimeout(()=>advance(index+1),delay);
+   }).catch(()=>{finish();});
+  };
+  advance(0);
+  return 460;
+ }
+ window.MAPLE_PLAY_MAP_ATTACK=playMapAttack;
  render();
  window.addEventListener("mapleforest:fashion-changed",schedule);
  window.addEventListener("mapleforest:equipment-changed",schedule);
