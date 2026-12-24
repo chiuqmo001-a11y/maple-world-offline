@@ -45,7 +45,7 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
  const relativePath=itemPath||('gear/'+category+'/items/'+fileId+'.json');
  const requestUrl=new URL(relativePath,document.baseURI).href;
  window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loading',category,url:requestUrl,sourceId:rawId};
- const task=fetch(requestUrl,{cache:'no-store'}).then(r=>{
+ const task=fetch(requestUrl,{cache:'default'}).then(r=>{
   if(!r.ok)throw new Error('HTTP '+r.status+'：'+requestUrl);
   return r.json();
  }).then(data=>{
@@ -69,7 +69,15 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
   ALPHA14_WZ_FRAMES[id]=bank;ALPHA14_WZ_FRAMES[rawId]=bank;
   const base=bank.stand1?.['0']||bank.default?.['0']||bank.walk1?.['0']||Object.values(bank).find(x=>x?.['0'])?.['0']||[];
   const spriteLayers=wzCombineLayers(bank,base);
-  if(spriteLayers.length){extractedAppearanceById.set(id,{category,spriteLayers});extractedAppearanceById.set(rawId,{category,spriteLayers});if(equippedItemRef&&typeof equippedItemRef==='object'){equippedItemRef.spriteLayers=spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}}
+  if(spriteLayers.length){
+   extractedAppearanceById.set(id,{category,spriteLayers});extractedAppearanceById.set(rawId,{category,spriteLayers});
+   const allGearItems=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
+   for(const ref of allGearItems){
+    const refId=String(ref?.sourceId||ref?.wzId||ref?.id||'').replace(/^0+(?=\d)/,'');
+    if(refId===id){ref.spriteLayers=spriteLayers;ref.spriteVerified=true;ref.spriteStatus='loaded';}
+   }
+   if(equippedItemRef&&typeof equippedItemRef==='object'){equippedItemRef.spriteLayers=spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}
+  }
   wzGearLoaded.add(id);wzGearLoaded.add(rawId);
   window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loaded',category,url:requestUrl,sourceId:rawId,actions:Object.keys(bank),frames:frameCount,layers:layerCount};
   wzGearLoadPromises.delete(id);
@@ -351,4 +359,36 @@ window.MapleForestCharacterState={
  getAttack:()=>Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0)),
  getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
 };
+function preloadOrdinaryWzGear(){
+ const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove']);
+ const all=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
+ const unique=new Map();
+ for(const item of all){
+  if(!item||item.type!=='equipment')continue;
+  const category=String(item.wzCategory||item.sourceCategory||'');
+  if(!allowed.has(category))continue;
+  const gearId=String(item.sourceId||item.wzId||'').replace(/^0+(?=\d)/,'');
+  if(!/^\d+$/.test(gearId)||unique.has(gearId))continue;
+  unique.set(gearId,item);
+ }
+ const rows=[...unique.entries()];
+ window.MAPLE_WZ_GEAR_PRELOAD={status:'loading',total:rows.length,loaded:0,failed:0};
+ let cursor=0;
+ const workers=Array.from({length:16},async()=>{
+  while(cursor<rows.length){
+   const [id,item]=rows[cursor++];
+   const result=await loadWzGearAnimation(id,item);
+   if(result)window.MAPLE_WZ_GEAR_PRELOAD.loaded++;
+   else window.MAPLE_WZ_GEAR_PRELOAD.failed++;
+  }
+ });
+ Promise.all(workers).then(()=>{
+  window.MAPLE_WZ_GEAR_PRELOAD.status='complete';
+  window.MAPLE_WZ_GEAR_PRELOAD.finishedAt=Date.now();
+  drawAvatar();drawCreatorAvatar();
+  console.info('普通裝備圖層預載完成',window.MAPLE_WZ_GEAR_PRELOAD);
+ });
+}
+window.addEventListener('mapleforest:catalog-ready',()=>preloadOrdinaryWzGear(),{once:true});
+
 })();
