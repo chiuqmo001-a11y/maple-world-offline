@@ -98,8 +98,10 @@ async function itemLayers(entry,action,frameIndex){
  return [];
 }
 function readActionState(){
+ const preview=window.MAPLE_PAPERDOLL_PREVIEW_ACTION;
  const state=window.MAPLE_MAP_ACTION_STATE||{};
- return {action:String(state.action||"stand1"),frame:Math.max(0,Number(state.frame)||0),active:!!(state.active||state.attackActive)};
+ const source=preview||state;
+ return {action:String(source.action||"stand1"),frame:Math.max(0,Number(source.frame)||0),active:!!(state.active||state.attackActive)};
 }
 function resolveAnchor(layer,anchors){
  const maps=layer.maps||{};
