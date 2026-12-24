@@ -13,7 +13,7 @@ const itemBySourceId=new Map();for(const item of [...(R.equipment||[]),...(R.ite
 // Name + slot is retained only as a guarded fallback for legacy records that have
 // no source identifiers. Never infer a sprite from an icon or a similar name.
 const ordinaryAppearanceById=new Map();
-const normalizeGearId=value=>String(value??'').replace(/^0+(?=\\d)/,'');
+const normalizeGearId=value=>String(value??'').replace(/^0+(?=\d)/,'');
 const appearanceRecords=[...(R.equipment||[]),...(R.items||[])];
 const appearanceBySourceId=new Map();
 for(const appearance of appearanceRecords){
