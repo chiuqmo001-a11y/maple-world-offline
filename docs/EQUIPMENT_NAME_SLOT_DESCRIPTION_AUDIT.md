@@ -42,8 +42,7 @@ The legacy in-game list initially appeared to contain 29 name/slot conflicts. Cr
 | v113-item-892 | 紅妖精禮服 | coatId | longcoatId | Same item family |
 | v113-item-893 | 朱紅妖精禮服 | coatId | longcoatId | Same item family |
 | v113-item-894 | 白妖精禮服 | coatId | longcoatId | Same item family |
-| v113-item-150 | 神盾耳環 | shieldId | accessoryId | Name-based correction; original WZ record still needs direct review |
-| v113-item-1809 | 加固皮手套 | weaponId | gloveId | Name-based correction; original WZ record still needs direct review |
+| v113-item-150 | 神盾耳環 | shieldId | accessoryId | WZ has「盾牌耳環」under Accessory; category confirms accessory slot |
 
 ## Description audit (uploaded EMS v113 String.wz parsed)
 
