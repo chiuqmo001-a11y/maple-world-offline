@@ -856,5 +856,15 @@
       ]
     }
   },
-  "extraction_note": "The current extracted Character.wz dataset covers Cap, Accessory, Coat, Longcoat, Pants, Shoes, Glove, plus one Weapon item. Cape, Shield and Ring are not present in the extracted source index. The remaining uncovered ordinary items are listed explicitly."
+  "extraction_note": "The current extracted Character.wz dataset covers Cap, Accessory, Coat, Longcoat, Pants, Shoes, Glove, plus one Weapon item. Cape, Shield and Ring are not present in the extracted source index. The remaining uncovered ordinary items are listed explicitly.",
+  "supplemental_wz_appearance_catalog": {
+    "items": 448,
+    "unique_sprite_layer_images": 602,
+    "images_resolved_by_wzAssets": 602,
+    "missing_images_after_alias_resolution": 0,
+    "overlap_with_official_ordinary_catalog": 0,
+    "overlap_with_cash_fashion_catalog": 25,
+    "animation_json_matches": 0,
+    "note": "This is a separate static appearance catalog, not part of the official ordinary equipment catalog. Keep it separate from ordinary gear; 25 IDs overlap the cash-fashion dataset. Runtime now resolves its 602 sprite-layer paths through wzAssets without adding these records to the ordinary catalog."
+  }
 }
