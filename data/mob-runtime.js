@@ -164,7 +164,8 @@ $('createCharacterBtn').onclick=()=>{
  state.starterKitClaimed=missing.length===0;
  save();render();
  // Tell the expanded equipment runtime that this is a fresh character, not a reload.
- window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{name:state.name,gender:state.gender,equipped:{...state.equipped}}}));
+ window.MAPLE_FOREST_PENDING_CHARACTER_RESET={name:state.name,gender:state.gender,equipped:{...state.equipped}};
+ window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:window.MAPLE_FOREST_PENDING_CHARACTER_RESET}));
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
