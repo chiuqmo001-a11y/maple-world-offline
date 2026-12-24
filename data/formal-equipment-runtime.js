@@ -60,7 +60,7 @@ const isCashItem=item=>!!item&&(Number(item.cash)===1||item.isCash===true||item.
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
 function fashionSlotOf(item){
  if(!isCashItem(item))return null;
- const cat=String(item.category||"").toLowerCase(),islot=String(item.islot||"");
+ const cat=String(item.wzCategory||item.sourceCategory||item.category||"").toLowerCase(),islot=String(item.islot||"");
  if(cat==="hair")return fashionSlots.find(s=>s.id==="hair");
  if(cat==="face")return fashionSlots.find(s=>s.id==="face");
  if(cat==="cap")return fashionSlots.find(s=>s.id==="hat");
