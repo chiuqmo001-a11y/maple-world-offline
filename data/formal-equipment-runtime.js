@@ -223,8 +223,17 @@ function addDemo(){
  let n=0;for(const slot of slots){const item=equipment.find(x=>!isCashItem(x)&&slotOf(x)?.id===slot.id);if(item&&inv.addItem(item.id,1,"多部位穿戴測試").ok)n++;}
  notify("已加入多部位測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();
 }
+function resetEquipmentForNewCharacter(event){
+ const incoming=event?.detail?.equipped&&typeof event.detail.equipped==='object'?event.detail.equipped:{};
+ state.equipped=empty();
+ for(const [legacy,formal] of Object.entries(originalToFormal)){const id=incoming[legacy];if(id!==null&&id!==undefined&&id!=='')state.equipped[formal]=String(id);}
+ fashionState.equipped=emptyFashion();
+ save();saveFashion();render();
+ emit('mapleforest:equipment-changed',{equipped:{...state.equipped},snapshot:true,newCharacter:true});
+}
 function init(){
  ensureFashionPanel();
+ window.addEventListener('mapleforest:character-created',resetEquipmentForNewCharacter);
  $("importAllOrdinary")?.addEventListener("click",importAll);
  $("importAllFashion")?.addEventListener("click",importAllFashion);
  $("addFashionDemo")?.addEventListener("click",importFashionDemo);
