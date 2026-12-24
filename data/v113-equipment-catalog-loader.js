@@ -9,6 +9,10 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  if(!Array.isArray(resources.equipment))resources.equipment=[];
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
+ // Legacy starter item v113-item-2 is the original white maple headband record.
+ // Bind it to its actual v113 WZ sprite so old saves render without changing the saved item ID.
+ const legacyHeadband=resources.items.find(x=>String(x.id)==="v113-item-2");
+ if(legacyHeadband){legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
  const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
