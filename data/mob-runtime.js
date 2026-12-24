@@ -188,5 +188,28 @@ function stepMapleAction(delta){if(!isMapleCoatEquipped()){stopMapleAction();upd
 document.getElementById('mapleActionPrev')?.addEventListener('click',()=>{stopMapleAction();stepMapleAction(-1)});document.getElementById('mapleActionNext')?.addEventListener('click',()=>{stopMapleAction();stepMapleAction(1)});document.getElementById('mapleActionPlay')?.addEventListener('click',()=>{if(mapleActionTimer){stopMapleAction();return;}if(!isMapleCoatEquipped()){updateMapleActionStatus();return;}const frames=ALPHA14_WZ_FRAMES['1040017']?.[mapleAction]||{};const count=Object.keys(frames).length;if(count<2)return;const b=document.getElementById('mapleActionPlay');if(b)b.textContent='停止播放';mapleActionTimer=setInterval(()=>stepMapleAction(1),180);});updateMapleActionStatus();render();
 status('catalogStatus','Alpha14：六件普通裝備的第一張站立 Canvas 已內嵌，可離線顯示；完整 23 張動畫畫格保存在素材 ZIP。');
 // Shared character vitals adapter: map combat, skills and the character sheet use this same saved character.
+// Keep the original avatar renderer as the single source of truth for the six matching formal equipment slots.
+const formalToOriginalSlot={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'};
+function syncFormalEquipment(detail){
+ if(!detail||typeof detail!=='object')return false;
+ const incoming=detail.equipped&&typeof detail.equipped==='object'?detail.equipped:null;
+ if(incoming){
+  for(const [formalSlot,originalSlot] of Object.entries(formalToOriginalSlot)){
+   const id=incoming[formalSlot];
+   if(id===null||id===undefined||id==='')delete state.equipped[originalSlot];
+   else state.equipped[originalSlot]=String(id);
+  }
+ }else{
+  const originalSlot=formalToOriginalSlot[String(detail.slot||'')];
+  if(!originalSlot)return false;
+  if(detail.itemId===null||detail.itemId===undefined||detail.itemId==='')delete state.equipped[originalSlot];
+  else state.equipped[originalSlot]=String(detail.itemId);
+ }
+ save();
+ drawAvatar('avatar',true);
+ drawCreatorAvatar();
+ return true;
+}
+window.addEventListener('mapleforest:equipment-changed',event=>syncFormalEquipment(event.detail));
 window.MapleForestCharacterState={getState:()=>({name:state.name,level:state.level,exp:state.exp,gold:state.gold,hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp}),syncVitals(v){if(!v||typeof v!=='object')return false;for(const key of ['hp','maxHp','mp','maxMp','level','exp'])if(Number.isFinite(Number(v[key])))state[key]=key==='level'||key==='maxHp'||key==='maxMp'?Math.max(1,Number(v[key])):Math.max(0,Number(v[key]));state.hp=Math.min(state.hp,state.maxHp);state.mp=Math.min(state.mp,state.maxMp);save();return true;},getAttack:()=>Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0)),getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))};
 })();
