@@ -22,7 +22,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   "890":"longcoatId","891":"longcoatId","892":"longcoatId","893":"longcoatId","894":"longcoatId",
   "150":"accessoryId"
  };
- for(const item of resources.items){
+ for(const item of [...resources.items,...resources.equipment]){
   const match=String(item.id||"").match(/^v113-item-(\d+)$/);
   if(!match)continue;
   const corrected=legacySlotCorrections[match[1]];
@@ -62,10 +62,11 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   canonicalByName.get(name).push(row);
  }
  let legacySlotsReconciled=0,legacySlotAmbiguous=0;
- for(const item of resources.items){
+ const legacyReconciledIds=new Set(),legacyAmbiguousIds=new Set();
+ for(const item of [...resources.items,...resources.equipment]){
   if(!/^v113-item-\d+$/.test(String(item.id||"")))continue;
   const matches=canonicalByName.get(String(item.name||"").trim())||[];
-  if(matches.length!==1){if(matches.length>1)legacySlotAmbiguous++;continue;}
+  if(matches.length!==1){if(matches.length>1&&!legacyAmbiguousIds.has(String(item.id))){legacyAmbiguousIds.add(String(item.id));legacySlotAmbiguous++;}continue;}
   const row=matches[0],slot=formalSlots[String(row.slot_group||"")];
   if(!slot)continue;
   item.slot=slot;
@@ -75,16 +76,18 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   item.wzId=String(row.wz_id||"");
   item.spriteJsonPath=gearSourcePath(row.category,row.wz_id);
   item.spriteStatus=item.spriteJsonPath?"available":"catalog-only";
-  legacySlotsReconciled++;
+  if(!legacyReconciledIds.has(String(item.id))){legacyReconciledIds.add(String(item.id));legacySlotsReconciled++;}
  }
  // Legacy starter item v113-item-2 is the original white maple headband record.
  // Bind it to its actual v113 WZ sprite so old saves render without changing the saved item ID.
- const legacyHeadband=resources.items.find(x=>String(x.id)==="v113-item-2");
- if(legacyHeadband){legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
- const legacySaunaSuit=resources.items.find(x=>String(x.id)==="v113-item-1");
- if(legacySaunaSuit){legacySaunaSuit.wzCategory="Longcoat";legacySaunaSuit.sourceId="1050018";legacySaunaSuit.wzId="1050018";legacySaunaSuit.spriteJsonPath="gear/Longcoat/items/01050018.json";legacySaunaSuit.spriteStatus="available";}
- const legacyTrainingSuit=resources.items.find(x=>String(x.id)==="v113-item-827");
- if(legacyTrainingSuit){legacyTrainingSuit.wzCategory="Coat";legacyTrainingSuit.sourceId="1040017";legacyTrainingSuit.wzId="1040017";legacyTrainingSuit.spriteJsonPath="gear/Coat/items/01040017.json";legacyTrainingSuit.spriteStatus="available";}
+ for(const list of [resources.items,resources.equipment]){
+  const legacyHeadband=list.find(x=>String(x.id)==="v113-item-2");
+  if(legacyHeadband){legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
+  const legacySaunaSuit=list.find(x=>String(x.id)==="v113-item-1");
+  if(legacySaunaSuit){legacySaunaSuit.wzCategory="Longcoat";legacySaunaSuit.sourceId="1050018";legacySaunaSuit.wzId="1050018";legacySaunaSuit.spriteJsonPath="gear/Longcoat/items/01050018.json";legacySaunaSuit.spriteStatus="available";}
+  const legacyTrainingSuit=list.find(x=>String(x.id)==="v113-item-827");
+  if(legacyTrainingSuit){legacyTrainingSuit.wzCategory="Coat";legacyTrainingSuit.sourceId="1040017";legacyTrainingSuit.spriteJsonPath="gear/Coat/items/01040017.json";legacyTrainingSuit.spriteStatus="available";}
+ }
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
  const ordinaryFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
