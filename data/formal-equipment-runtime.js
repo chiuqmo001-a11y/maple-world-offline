@@ -231,6 +231,7 @@ function init(){
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag&&typeof MutationObserver!=="undefined")new MutationObserver(renderBag).observe(bag,{childList:true});
  window.addEventListener("mapleforest:inventory-changed",renderGear);
+ window.addEventListener("mapleforest:character-rendered",renderGear);
  render();
  emit("mapleforest:equipment-changed",{equipped:{...state.equipped},snapshot:true});
 }
