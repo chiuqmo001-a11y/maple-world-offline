@@ -127,7 +127,7 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  const anchorSource=baseLayers.find(layer=>layer.name==="body")||baseLayers[0];
  if(anchorSource){
   const x=Number(anchorSource._x)||0,y=Number(anchorSource._y)||0;
-  for(const [k,v] of Object.entries(anchorSource.maps||{}))anchors[k]={x:x+(Number(v.x)||0),y:y+(Number(v.y)||0)};
+  const ox=Number(anchorSource.origin?.x)||0,oy=Number(anchorSource.origin?.y)||0;for(const [k,v] of Object.entries(anchorSource.maps||{}))anchors[k]={x:x+ox+(Number(v.x)||0),y:y+oy+(Number(v.y)||0)};
  }
  const all=baseLayers.map(l=>({...l,_url:l.url,_order:Number(l.order)||0,_base:true}));
  const pending=[];
