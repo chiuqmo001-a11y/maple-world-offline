@@ -67,7 +67,7 @@ const itemDataCache=new Map();
 async function loadItemData(item){
  const category=String(item.wzCategory||"");
  const file=String(item.sourceId||item.wzId||"").padStart(8,"0");
- const path=item.spriteJsonPath||((category&&/^\\d{8}$/.test(file))?"gear/"+category+"/items/"+file+".json":"");
+ const path=item.spriteJsonPath||((category&&/^\d{8}$/.test(file))?"gear/"+category+"/items/"+file+".json":"");
  if(!path)return null;
  if(!itemDataCache.has(path))itemDataCache.set(path,fetch(path,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ item JSON HTTP "+r.status);return r.json();}).catch(e=>{itemDataCache.delete(path);throw e;}));
  try{return await itemDataCache.get(path);}catch(e){return null;}
@@ -90,7 +90,7 @@ async function itemLayers(entry,action,frameIndex){
   return (item.spriteLayers||[]).map(l=>({...l,_item:item}));
  }
  if(entry.kind==="fashion"){
-  const loaded=await window.MapleForestFashion?.loadSprite?.(item.id);
+  const loaded=await window.MAPLE_V113_FASHION_SPRITES?.load?.(item.id);
   if(!loaded?.ok)return [];
   const selected=pickActionFrame(loaded.data,action,frameIndex);
   return selected.layers.map(l=>({...l,_item:item,_atlas:loaded.data.atlas?.url||l.url}));
