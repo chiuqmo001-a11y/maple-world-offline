@@ -121,9 +121,13 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  const ctx=canvas.getContext("2d");if(!ctx)return;
  const anchors={};
  const baseLayers=base.slice();
- for(const layer of baseLayers){
-  const x=Number(layer._x)||0,y=Number(layer._y)||0;
-  for(const [k,v] of Object.entries(layer.maps||{}))anchors[k]={x:x+(Number(v.x)||0),y:y+(Number(v.y)||0)};
+ // Equipment navel anchors must attach to the torso, never to the animated arm.
+ // Arm layers also expose a "navel" map, but that is a local arm pivot and
+ // overwriting the body anchor makes clothing jump away during attacks.
+ const anchorSource=baseLayers.find(layer=>layer.name==="body")||baseLayers[0];
+ if(anchorSource){
+  const x=Number(anchorSource._x)||0,y=Number(anchorSource._y)||0;
+  for(const [k,v] of Object.entries(anchorSource.maps||{}))anchors[k]={x:x+(Number(v.x)||0),y:y+(Number(v.y)||0)};
  }
  const all=baseLayers.map(l=>({...l,_url:l.url,_order:Number(l.order)||0,_base:true}));
  const pending=[];
@@ -173,7 +177,6 @@ function start(){
   const finish=()=>{if(cancelled||state.token!==token)return;state.active=false;state.attackActive=false;state.action="stand1";state.frame=0;schedule();};
   const advance=(index)=>{
    if(cancelled||state.token!==token)return;
-   const frames=actionDataPromise?null:null;
    loadActionData().then(data=>{
     if(cancelled||state.token!==token)return;
     const list=Object.values(data.actions?.swingO1?.frames||{});
