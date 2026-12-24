@@ -10,7 +10,8 @@ const FASHION_KEY="mf_fashion_equipment_runtime_v1";
 const $=id=>document.getElementById(id);
 const resources=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=Array.isArray(resources.items)?resources.items:[];
-const equipment=Array.isArray(resources.equipment)?resources.equipment:items.filter(x=>x.type==="equipment");
+const ordinaryEquipment=Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[];
+const equipment=[...(Array.isArray(resources.equipment)?resources.equipment:items.filter(x=>x.type==="equipment")),...ordinaryEquipment];
 const slots=[
  {id:"hat",label:"帽子",aliases:["capId","hatId"]},
  {id:"top",label:"上衣",aliases:["coatId","topId"]},
@@ -59,7 +60,7 @@ const state=readFormal(),fashionState=readFashion();
 const originalEquipped=window.MapleForestCharacterState?.getEquipped?.()||{};
 const originalToFormal={capId:'hat',coatId:'top',pantsId:'pants',shoesId:'shoes',gloveId:'gloves',weaponId:'weapon'};
 for(const [legacy,formal] of Object.entries(originalToFormal)){const id=originalEquipped[legacy];if(id!==null&&id!==undefined&&id!=='')state.equipped[formal]=String(id);}
-const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||null;
+const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||ordinaryEquipment.find(x=>String(x.id)===String(id))||null;
 const isCashItem=item=>!!item&&(Number(item.cash)===1||item.isCash===true||item.type==="fashion"||item.category==="時裝"||item.category==="現金裝備");
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
 function fashionSlotOf(item){
