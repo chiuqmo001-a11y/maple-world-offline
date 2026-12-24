@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gear/Cap/items gear/Cap/layers gear/Accessory/items gear/Accessory/layers gear/Coat/items gear/Coat/layers gear/Longcoat/items gear/Longcoat/layers gear/Pants/items gear/Pants/layers gear/Shoes/items gear/Shoes/layers gear/Glove/items gear/Glove/layers
+          git add gear/Cap/items gear/Cap/layers gear/Accessory/items gear/Accessory/layers gear/Coat/items gear/Coat/layers gear/Longcoat/items gear/Longcoat/layers gear/Pants/items gear/Pants/layers gear/Shoes/items gear/Shoes/layers gear/Glove/items gear/Glove/layers gear/Weapon/items gear/Weapon/layers
           if git diff --cached --quiet; then
             echo "No atlas-backed layers needed extraction."
           else
