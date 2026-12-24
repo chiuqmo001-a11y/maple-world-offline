@@ -29,7 +29,7 @@ function makeBase(){
  register(body,bodyTL);
  const headNeck=point(head.maps?.neck?.x,head.maps?.neck?.y);
  const bodyNeck=maps.neck||{x:0,y:-32};
- const headTL={x:bodyTL.x+bodyNeck.x-headNeck.x,y:bodyTL.y+bodyNeck.y-headNeck.y};
+ const headTL={x:bodyNeck.x-headNeck.x,y:bodyNeck.y-headNeck.y};
  register(head,headTL);
  const layers=[];
  for(const x of (BASE.head||[])){
@@ -63,16 +63,45 @@ function currentItems(){
  for(const id of Object.values(fashion)){if(!id)continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"fashion"});}
  return result;
 }
-async function itemLayers(entry){
+const itemDataCache=new Map();
+async function loadItemData(item){
+ const category=String(item.wzCategory||"");
+ const file=String(item.sourceId||item.wzId||"").padStart(8,"0");
+ const path=item.spriteJsonPath||((category&&/^\d{8}$/.test(file))?"gear/"+category+"/items/"+file+".json":"");
+ if(!path)return null;
+ if(!itemDataCache.has(path))itemDataCache.set(path,fetch(path,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ item JSON HTTP "+r.status);return r.json();}).catch(e=>{itemDataCache.delete(path);throw e;}));
+ try{return await itemDataCache.get(path);}catch(e){return null;}
+}
+function pickActionFrame(data,action,frameIndex){
+ const actions=data?.actions||{};
+ const name=actions[action]?action:(actions.stand1?"stand1":actions.stand2?"stand2":Object.keys(actions)[0]||"");
+ const frames=actions[name]?.frames||{};
+ const keys=Object.keys(frames).sort((a,b)=>Number(a)-Number(b));
+ if(!keys.length)return {action:name,frame:"",layers:[]};
+ const index=Math.max(0,Number(frameIndex)||0)%keys.length;
+ const key=keys[index];
+ return {action:name,frame:key,layers:frames[key]?.layers||[]};
+}
+async function itemLayers(entry,action,frameIndex){
  const item=entry.item;
- if(entry.kind==="formal")return (item.spriteLayers||[]).map(l=>({...l,_item:item}));
+ if(entry.kind==="formal"){
+  const data=await loadItemData(item);
+  if(data){const selected=pickActionFrame(data,action,frameIndex);return selected.layers.map(l=>({...l,_item:item,_atlas:data.atlas?.url||l.url}));}
+  return (item.spriteLayers||[]).map(l=>({...l,_item:item}));
+ }
  if(entry.kind==="fashion"){
-  const loaded=await window.MapleForestFashion?.loadSprite?.(item.id);
+  const loaded=await window.MAPLE_V113_FASHION_SPRITES?.load?.(item.id);
   if(!loaded?.ok)return [];
-  const frame=loaded.data?.actions?.[loaded.action]?.frames?.[loaded.frame];
-  return (frame?.layers||[]).map(l=>({...l,_item:item,_atlas:loaded.data.atlas?.url||l.url}));
+  const selected=pickActionFrame(loaded.data,action,frameIndex);
+  return selected.layers.map(l=>({...l,_item:item,_atlas:loaded.data.atlas?.url||l.url}));
  }
  return [];
+}
+function readActionState(){
+ const preview=window.MAPLE_PAPERDOLL_PREVIEW_ACTION;
+ const state=window.MAPLE_MAP_ACTION_STATE||{};
+ const source=preview||state;
+ return {action:String(source.action||"stand1"),frame:Math.max(0,Number(source.frame)||0),active:!!(state.active||state.attackActive)};
 }
 function resolveAnchor(layer,anchors){
  const maps=layer.maps||{};
@@ -80,7 +109,7 @@ function resolveAnchor(layer,anchors){
  for(const key of keys)if(anchors[key])return {x:anchors[key].x-(Number(maps[key].x)||0),y:anchors[key].y-(Number(maps[key].y)||0)};
  return {x:-Number(layer.origin?.x||0),y:-Number(layer.origin?.y||0)};
 }
-async function renderOne(canvas,base,entries){
+async function renderOne(canvas,base,entries,action,frameIndex){
  if(!canvas?.getContext)return {canvasId:canvas?.id||"missing",state:"canvas-missing"};
  const ctx=canvas.getContext("2d");if(!ctx)return;
  const anchors={};
@@ -92,7 +121,7 @@ async function renderOne(canvas,base,entries){
  const all=baseLayers.map(l=>({...l,_url:l.url,_order:Number(l.order)||0,_base:true}));
  const pending=[];
  for(const entry of entries){
-  const layers=await itemLayers(entry);
+  const layers=await itemLayers(entry,action,frameIndex);
   for(const l of layers){
    const pos=resolveAnchor(l,anchors);
    all.push({...l,_url:l._atlas||l.url,_x:pos.x,_y:pos.y,_order:Number(l.order)||0,_base:false});
@@ -117,9 +146,9 @@ async function render(){
  if(rendering){queued=true;return;}
  rendering=true;
  try{
-  const base=makeBase(),entries=currentItems();
-  const results=await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries)));
-  lastRender={state:"complete",at:Date.now(),baseLayers:base.length,equippedItems:entries.length,canvases:results};
+  const base=makeBase(),entries=currentItems(),motion=readActionState();
+  const results=await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries,motion.action,motion.frame)));
+  lastRender={state:"complete",at:Date.now(),action:motion.action,frame:motion.frame,baseLayers:base.length,equippedItems:entries.length,canvases:results};
  }catch(e){console.warn("[PaperDoll] render failed",e);}
  finally{rendering=false;if(queued){queued=false;requestAnimationFrame(render);}}
 }
@@ -132,7 +161,9 @@ function start(){
  window.addEventListener("mapleforest:equipment-changed",schedule);
  window.addEventListener("storage",schedule);
  window.drawAvatar=function(id,force){if(force||id==="avatar"||id==="creatorAvatar")render();};
- window.MapleForestPaperDoll={render,getStatus:()=>({started,baseBody:!!BASE.body?.length,baseHead:!!BASE.head?.length,wzAssetMapCount:Object.keys(DATA.wzAssets||{}).length,cachedImages:cache.size,failedImages:failed.size,defaultHair,defaultFace,lastRender}),clearCache:()=>{cache.clear();failed.clear();render();}};
+ let lastMotion="";
+ setInterval(()=>{if(!started)return;const m=readActionState(),sig=m.action+":"+m.frame;if(sig!==lastMotion){lastMotion=sig;schedule();}},80);
+ window.MapleForestPaperDoll={render,setAction:(action,frame=0)=>{window.MAPLE_PAPERDOLL_PREVIEW_ACTION={action:String(action||"stand1"),frame:Number(frame)||0};schedule();},getStatus:()=>({started,baseBody:!!BASE.body?.length,baseHead:!!BASE.head?.length,wzAssetMapCount:Object.keys(DATA.wzAssets||{}).length,cachedImages:cache.size,failedImages:failed.size,itemJsonCached:itemDataCache.size,defaultHair,defaultFace,lastRender}),clearCache:()=>{cache.clear();failed.clear();itemDataCache.clear();render();}};
 }
 function boot(){
  const ready=()=>setTimeout(start,0);
