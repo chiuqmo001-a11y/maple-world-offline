@@ -196,8 +196,9 @@ function syncFormalEquipment(detail){
  if(incoming){
   for(const [formalSlot,originalSlot] of Object.entries(formalToOriginalSlot)){
    const id=incoming[formalSlot];
-   if(id===null||id===undefined||id==='')delete state.equipped[originalSlot];
-   else state.equipped[originalSlot]=String(id);
+   // An empty formal-runtime startup snapshot must not erase the original character's saved gear.
+   // Explicit unequip events are handled by the single-slot branch below.
+   if(id!==null&&id!==undefined&&id!=='')state.equipped[originalSlot]=String(id);
   }
  }else{
   const originalSlot=formalToOriginalSlot[String(detail.slot||'')];
