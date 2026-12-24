@@ -9,7 +9,7 @@ Audited the equipment metadata currently loaded by the game branch:
 
 The canonical ordinary catalog has zero rows where its `category` and `slot_group` disagree across the 11 supported equipment groups.
 
-The legacy in-game list contains 29 clear name/slot conflicts. Twenty-seven have an exact or near-exact name match in the canonical ordinary catalog, whose category confirms the corrected slot. Two additional corrections are strongly indicated by their item names, but should be checked against the original WZ string/category before being treated as source-verified.
+The legacy in-game list initially appeared to contain 29 name/slot conflicts. Cross-checking the uploaded EMS v113 `String.wz` resolves this to 28 actual corrections: 27 are supported by the canonical ordinary catalog and WZ categories, and `v113-item-150` is supported by the WZ Accessory category. `v113-item-1809` was a false positive: its source WZ entry is a Weapon, so its existing `weaponId` slot must remain unchanged.
 
 ## Corrected legacy slot assignments
 
@@ -19,7 +19,7 @@ The legacy in-game list contains 29 clear name/slot conflicts. Twenty-seven have
 | v113-item-5 | 黑髮帶 | coatId | capId | Same item family |
 | v113-item-6 | 藍髮帶 | coatId | capId | Same item family |
 | v113-item-7 | 綠髮帶 | coatId | capId | Same item family |
-| v113-item-8 | 紅髮帶 | coatId | capId | Same item family |
+| v113-item-8 | 紅髮帶 | coatId | capId | WZ name variant「紅色髮帶」; category Cap |
 | v113-item-208 | 紅色西麗斯斗篷 | coatId | capeId | Canonical catalog: Cape |
 | v113-item-434 | 馬爾斯藍拳套 | coatId | gloveId | Canonical catalog: Glove |
 | v113-item-435 | 馬爾斯紅拳套 | coatId | gloveId | Same item family |
@@ -59,7 +59,7 @@ The 11-slot fashion overlay only accepts the 11 supported body-equipment slots. 
 
 ## Code change
 
-`data/v113-equipment-catalog-loader.js` now applies the 29 explicit legacy slot corrections before the records are exposed to the rest of the game. This does not rename items, alter item IDs, modify stats, or remove inventory entries.
+`data/v113-equipment-catalog-loader.js` now applies 28 verified legacy slot corrections before records are exposed to the rest of the game. `v113-item-1809` is intentionally not overridden; its WZ category is Weapon and its original `weaponId` is retained. This does not rename items, alter item IDs, modify stats, or remove inventory entries.
 
 ## Remaining verification
 
