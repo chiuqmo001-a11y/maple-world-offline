@@ -64,7 +64,7 @@ function makeBase(action="stand1",frameIndex=0,actionData=null){
 }
 function currentItems(){
  const result=[];
- const isMisalignedSheepCap=id=>["1002919","1002924"].includes(String(id||"").replace(/^0+/,""));
+ const isMisalignedSheepCap=id=>false;
  const formal=window.MapleForestEquipment?.getState?.()?.equipped||{};
  const fashion=window.MapleForestFashion?.getState?.()?.equipped||{};
  const items=DATA.resources?.items||[];
