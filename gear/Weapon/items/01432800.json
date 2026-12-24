@@ -1,1 +1,1050 @@
-{"version":113,"itemId":"1432800","fileId":"01432800.img","category":"Weapon","source":"Character.wz/Weapon/01432800.img","wzVersion":113,"region":"EMS","info":{"islot":"Wp","vslot":"Wp","walk":2,"stand":2,"attack":2,"afterImage":"spear","sfx":"spear","reqJob":1,"reqLevel":0,"reqSTR":25,"reqDEX":0,"reqINT":0,"reqLUK":0,"incPAD":41,"incSTR":0,"tuc":7,"price":1,"attackSpeed":8,"cash":0,"tradeBlock":1,"slotMax":1},"actions":{"walk2":{"frames":{"0":{"layers":[{"name":"weapon","w":92,"h":64,"origin":{"x":25,"y":7},"maps":{"hand":{"x":8,"y":36}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\walk2\\0\\weapon","url":"gear/Weapon/layers/01432800.img/walk2/0/000.png","order":21}]},"1":{"layers":[{"name":"weapon","w":84,"h":67,"origin":{"x":25,"y":7},"maps":{"hand":{"x":3,"y":39}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\walk2\\1\\weapon","url":"gear/Weapon/layers/01432800.img/walk2/1/000.png","order":21}]},"2":{"layers":[{"name":"weapon","w":92,"h":64,"origin":{"x":25,"y":7},"maps":{"hand":{"x":8,"y":36}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\walk2\\2\\weapon","url":"gear/Weapon/layers/01432800.img/walk2/2/000.png","order":21,"uol":"../0/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\walk2\\0\\weapon"}]},"3":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":25,"y":7},"maps":{"hand":{"x":8,"y":34}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\walk2\\3\\weapon","url":"gear/Weapon/layers/01432800.img/walk2/3/000.png","order":21}]}}},"stand2":{"frames":{"0":{"layers":[{"name":"weapon","w":84,"h":67,"origin":{"x":25,"y":7},"maps":{"hand":{"x":2,"y":40}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\stand2\\0\\weapon","url":"gear/Weapon/layers/01432800.img/stand2/0/000.png","order":21}]},"1":{"layers":[{"name":"weapon","w":92,"h":64,"origin":{"x":25,"y":7},"maps":{"hand":{"x":7,"y":37}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\stand2\\1\\weapon","url":"gear/Weapon/layers/01432800.img/stand2/1/000.png","order":21}]},"2":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":25,"y":7},"maps":{"hand":{"x":7,"y":33}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\stand2\\2\\weapon","url":"gear/Weapon/layers/01432800.img/stand2/2/000.png","order":21}]}}},"alert":{"frames":{"0":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":23,"y":10},"maps":{"hand":{"x":52,"y":37}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\alert\\0\\weapon","url":"gear/Weapon/layers/01432800.img/alert/0/000.png","order":21}]},"1":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":23,"y":10},"maps":{"hand":{"x":51,"y":36}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\alert\\1\\weapon","url":"gear/Weapon/layers/01432800.img/alert/1/000.png","order":21}]},"2":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":23,"y":10},"maps":{"hand":{"x":52,"y":35}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\alert\\2\\weapon","url":"gear/Weapon/layers/01432800.img/alert/2/000.png","order":21}]}}},"swingT2":{"frames":{"0":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":11,"y":5},"maps":{"navel":{"x":4,"y":56}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingT2\\0\\weapon","url":"gear/Weapon/layers/01432800.img/swingT2/0/000.png","order":85}]},"1":{"layers":[{"name":"weapon","w":38,"h":104,"origin":{"x":11,"y":5},"maps":{"navel":{"x":35,"y":88}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingT2\\1\\weapon","url":"gear/Weapon/layers/01432800.img/swingT2/1/000.png","order":85}]},"2":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":11,"y":5},"maps":{"navel":{"x":65,"y":-3}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\swingT2\\2\\weapon","url":"gear/Weapon/layers/01432800.img/swingT2/2/000.png","order":63}]}}},"swingP1":{"frames":{"0":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":2,"y":50}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\swingP1\\0\\weapon","url":"gear/Weapon/layers/01432800.img/swingP1/0/000.png","order":28}]},"1":{"layers":[{"name":"weapon","w":38,"h":104,"origin":{"x":12,"y":5},"maps":{"navel":{"x":12,"y":92}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\swingP1\\1\\weapon","url":"gear/Weapon/layers/01432800.img/swingP1/1/000.png","order":28}]},"2":{"layers":[{"name":"weapon","w":103,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":84,"y":-7}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingP1\\2\\weapon","url":"gear/Weapon/layers/01432800.img/swingP1/2/000.png","order":85}]}}},"swingP2":{"frames":{"0":{"layers":[{"name":"weapon","w":84,"h":67,"origin":{"x":12,"y":5},"maps":{"navel":{"x":19,"y":64}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingP2\\0\\weapon","url":"gear/Weapon/layers/01432800.img/swingP2/0/000.png","order":85}]},"1":{"layers":[{"name":"weapon","w":38,"h":104,"origin":{"x":12,"y":5},"maps":{"navel":{"x":11,"y":86}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingP2\\1\\weapon","url":"gear/Weapon/layers/01432800.img/swingP2/1/000.png","order":85}]},"2":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":66,"y":-3}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\swingP2\\2\\weapon","url":"gear/Weapon/layers/01432800.img/swingP2/2/000.png","order":63}]}}},"swingPF":{"frames":{"0":{"layers":[{"name":"weapon","w":109,"h":21,"origin":{"x":12,"y":5},"maps":{"navel":{"x":64,"y":10}},"z":"weapon","source":"Character.wz\\Weapon\\01432800.img\\swingPF\\0\\weapon","url":"gear/Weapon/layers/01432800.img/swingPF/0/000.png","order":54}]},"1":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":60,"y":7}},"z":"weapon","source":"Character.wz\\Weapon\\01432800.img\\swingPF\\1\\weapon","url":"gear/Weapon/layers/01432800.img/swingPF/1/000.png","order":54}]},"2":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":5,"y":52}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\swingPF\\2\\weapon","url":"gear/Weapon/layers/01432800.img/swingPF/2/000.png","order":28}]},"3":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":85,"y":-6}},"z":"weaponBelowBody","source":"Character.wz\\Weapon\\01432800.img\\swingPF\\3\\weapon","url":"gear/Weapon/layers/01432800.img/swingPF/3/000.png","order":85}]}}},"stabT1":{"frames":{"0":{"layers":[{"name":"weapon","w":105,"h":23,"origin":{"x":12,"y":5},"maps":{"navel":{"x":60,"y":1}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT1\\0\\weapon","url":"gear/Weapon/layers/01432800.img/stabT1/0/000.png","order":63}]},"1":{"layers":[{"name":"weapon","w":105,"h":23,"origin":{"x":12,"y":5},"maps":{"navel":{"x":63,"y":0}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT1\\1\\weapon","url":"gear/Weapon/layers/01432800.img/stabT1/1/000.png","order":63}]},"2":{"layers":[{"name":"weapon","w":107,"h":8,"origin":{"x":12,"y":5},"maps":{"navel":{"x":84,"y":3}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT1\\2\\weapon","url":"gear/Weapon/layers/01432800.img/stabT1/2/000.png","order":63}]}}},"stabT2":{"frames":{"0":{"layers":[{"name":"weapon","w":105,"h":23,"origin":{"x":12,"y":5},"maps":{"navel":{"x":68,"y":0}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT2\\0\\weapon","url":"gear/Weapon/layers/01432800.img/stabT2/0/000.png","order":63}]},"1":{"layers":[{"name":"weapon","w":103,"h":33,"origin":{"x":12,"y":5},"maps":{"navel":{"x":67,"y":4}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT2\\1\\weapon","url":"gear/Weapon/layers/01432800.img/stabT2/1/000.png","order":63}]},"2":{"layers":[{"name":"weapon","w":103,"h":33,"origin":{"x":12,"y":5},"maps":{"navel":{"x":72,"y":20}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabT2\\2\\weapon","url":"gear/Weapon/layers/01432800.img/stabT2/2/000.png","order":63}]}}},"stabTF":{"frames":{"0":{"layers":[{"name":"weapon","w":109,"h":21,"origin":{"x":12,"y":5},"maps":{"navel":{"x":64,"y":10}},"z":"weapon","source":"Character.wz\\Weapon\\01432800.img\\stabTF\\0\\weapon","url":"gear/Weapon/layers/01432800.img/stabTF/0/000.png","order":54,"uol":"../../swingPF/0/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\swingPF\\0\\weapon"}]},"1":{"layers":[{"name":"weapon","w":104,"h":38,"origin":{"x":12,"y":5},"maps":{"navel":{"x":60,"y":7}},"z":"weapon","source":"Character.wz\\Weapon\\01432800.img\\stabTF\\1\\weapon","url":"gear/Weapon/layers/01432800.img/stabTF/1/000.png","order":54,"uol":"../../swingPF/1/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\swingPF\\1\\weapon"}]},"2":{"layers":[{"name":"weapon","w":84,"h":67,"origin":{"x":12,"y":5},"maps":{"navel":{"x":39,"y":13}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabTF\\2\\weapon","url":"gear/Weapon/layers/01432800.img/stabTF/2/000.png","order":63}]},"3":{"layers":[{"name":"weapon","w":107,"h":8,"origin":{"x":12,"y":5},"maps":{"navel":{"x":84,"y":3}},"z":"weaponOverBody","source":"Character.wz\\Weapon\\01432800.img\\stabTF\\3\\weapon","url":"gear/Weapon/layers/01432800.img/stabTF/3/000.png","order":63,"uol":"../../stabT1/2/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\stabT1\\2\\weapon"}]}}},"proneStab":{"frames":{"0":{"layers":[{"name":"weapon","w":106,"h":8,"origin":{"x":5,"y":3},"maps":{"navel":{"x":87,"y":1}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\proneStab\\0\\weapon","url":"gear/Weapon/layers/01432800.img/proneStab/0/000.png","order":28}]},"1":{"layers":[{"name":"weapon","w":106,"h":8,"origin":{"x":5,"y":3},"maps":{"navel":{"x":102,"y":1}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\proneStab\\1\\weapon","url":"gear/Weapon/layers/01432800.img/proneStab/1/000.png","order":28}]}}},"prone":{"frames":{"0":{"layers":[{"name":"weapon","w":106,"h":8,"origin":{"x":5,"y":3},"maps":{"navel":{"x":87,"y":1}},"z":"weaponBelowArm","source":"Character.wz\\Weapon\\01432800.img\\prone\\0\\weapon","url":"gear/Weapon/layers/01432800.img/prone/0/000.png","order":28,"uol":"../../proneStab/0/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\proneStab\\0\\weapon"}]}}},"fly":{"frames":{"0":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":13,"y":5},"maps":{"navel":{"x":12,"y":46}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\fly\\0\\weapon","url":"gear/Weapon/layers/01432800.img/fly/0/000.png","order":21}]},"1":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":13,"y":5},"maps":{"navel":{"x":12,"y":46}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\fly\\1\\weapon","url":"gear/Weapon/layers/01432800.img/fly/1/000.png","order":21,"uol":"../0/weapon","linkedPath":"Character.wz\\Weapon\\01432800.img\\fly\\0\\weapon"}]}}},"jump":{"frames":{"0":{"layers":[{"name":"weapon","w":94,"h":59,"origin":{"x":13,"y":5},"maps":{"navel":{"x":12,"y":45}},"z":"weaponOverArm","source":"Character.wz\\Weapon\\01432800.img\\jump\\0\\weapon","url":"gear/Weapon/layers/01432800.img/jump/0/000.png","order":21}]}}}},"icons":{"icon":{"w":32,"h":32,"url":"gear/Weapon/atlas/01432800.png","srcRect":{"x":106,"y":314,"w":32,"h":32}},"iconRaw":{"w":32,"h":32,"url":"gear/Weapon/atlas/01432800.png","srcRect":{"x":140,"y":314,"w":32,"h":32}}},"atlas":{"url":"gear/Weapon/atlas/01432800.png","width":512,"height":384,"spriteCount":35,"layout":"per-item-atlas"},"exportNotes":{"framePolicy":"Only original WZ frames and UOL links are included; no frame was invented.","timing":"No frame delay property was present in this Weapon image; animation timing must follow the matching character action frame timing.","anchors":"Original Canvas origin, map vectors (including hand/navel), and z labels were retained.","zOrder":"Numeric order values are copied from the repository gear/zmap-order.json standard mapping."}}
+{
+  "version": 113,
+  "itemId": "1432800",
+  "fileId": "01432800.img",
+  "category": "Weapon",
+  "source": "Character.wz/Weapon/01432800.img",
+  "wzVersion": 113,
+  "region": "EMS",
+  "info": {
+    "islot": "Wp",
+    "vslot": "Wp",
+    "walk": 2,
+    "stand": 2,
+    "attack": 2,
+    "afterImage": "spear",
+    "sfx": "spear",
+    "reqJob": 1,
+    "reqLevel": 0,
+    "reqSTR": 25,
+    "reqDEX": 0,
+    "reqINT": 0,
+    "reqLUK": 0,
+    "incPAD": 41,
+    "incSTR": 0,
+    "tuc": 7,
+    "price": 1,
+    "attackSpeed": 8,
+    "cash": 0,
+    "tradeBlock": 1,
+    "slotMax": 1
+  },
+  "actions": {
+    "walk2": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 92,
+              "h": 64,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 8,
+                  "y": 36
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\walk2\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/walk2/0/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 84,
+              "h": 67,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 3,
+                  "y": 39
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\walk2\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/walk2/1/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 92,
+              "h": 64,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 8,
+                  "y": 36
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\walk2\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/walk2/2/000.png",
+              "order": 21,
+              "uol": "../0/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\walk2\\0\\weapon"
+            }
+          ]
+        },
+        "3": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 8,
+                  "y": 34
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\walk2\\3\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/walk2/3/000.png",
+              "order": 21
+            }
+          ]
+        }
+      }
+    },
+    "stand2": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 84,
+              "h": 67,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 2,
+                  "y": 40
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\stand2\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stand2/0/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 92,
+              "h": 64,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 7,
+                  "y": 37
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\stand2\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stand2/1/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 25,
+                "y": 7
+              },
+              "maps": {
+                "hand": {
+                  "x": 7,
+                  "y": 33
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\stand2\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stand2/2/000.png",
+              "order": 21
+            }
+          ]
+        }
+      }
+    },
+    "alert": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 23,
+                "y": 10
+              },
+              "maps": {
+                "hand": {
+                  "x": 52,
+                  "y": 37
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\alert\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/alert/0/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 23,
+                "y": 10
+              },
+              "maps": {
+                "hand": {
+                  "x": 51,
+                  "y": 36
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\alert\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/alert/1/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 23,
+                "y": 10
+              },
+              "maps": {
+                "hand": {
+                  "x": 52,
+                  "y": 35
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\alert\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/alert/2/000.png",
+              "order": 21
+            }
+          ]
+        }
+      }
+    },
+    "swingT2": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 11,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 4,
+                  "y": 56
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingT2\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingT2/0/000.png",
+              "order": 85
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 38,
+              "h": 104,
+              "origin": {
+                "x": 11,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 35,
+                  "y": 88
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingT2\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingT2/1/000.png",
+              "order": 85
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 11,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 65,
+                  "y": -3
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingT2\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingT2/2/000.png",
+              "order": 63
+            }
+          ]
+        }
+      }
+    },
+    "swingP1": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 2,
+                  "y": 50
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP1\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP1/0/000.png",
+              "order": 28
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 38,
+              "h": 104,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 12,
+                  "y": 92
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP1\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP1/1/000.png",
+              "order": 28
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 103,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 84,
+                  "y": -7
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP1\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP1/2/000.png",
+              "order": 85
+            }
+          ]
+        }
+      }
+    },
+    "swingP2": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 84,
+              "h": 67,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 19,
+                  "y": 64
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP2\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP2/0/000.png",
+              "order": 85
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 38,
+              "h": 104,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 11,
+                  "y": 86
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP2\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP2/1/000.png",
+              "order": 85
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 66,
+                  "y": -3
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingP2\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingP2/2/000.png",
+              "order": 63
+            }
+          ]
+        }
+      }
+    },
+    "swingPF": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 109,
+              "h": 21,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 64,
+                  "y": 10
+                }
+              },
+              "z": "weapon",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingPF\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingPF/0/000.png",
+              "order": 54
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 60,
+                  "y": 7
+                }
+              },
+              "z": "weapon",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingPF\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingPF/1/000.png",
+              "order": 54
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 5,
+                  "y": 52
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingPF\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingPF/2/000.png",
+              "order": 28
+            }
+          ]
+        },
+        "3": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 85,
+                  "y": -6
+                }
+              },
+              "z": "weaponBelowBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\swingPF\\3\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/swingPF/3/000.png",
+              "order": 85
+            }
+          ]
+        }
+      }
+    },
+    "stabT1": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 105,
+              "h": 23,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 60,
+                  "y": 1
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT1\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT1/0/000.png",
+              "order": 63
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 105,
+              "h": 23,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 63,
+                  "y": 0
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT1\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT1/1/000.png",
+              "order": 63
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 107,
+              "h": 8,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 84,
+                  "y": 3
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT1\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT1/2/000.png",
+              "order": 63
+            }
+          ]
+        }
+      }
+    },
+    "stabT2": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 105,
+              "h": 23,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 68,
+                  "y": 0
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT2\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT2/0/000.png",
+              "order": 63
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 103,
+              "h": 33,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 67,
+                  "y": 4
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT2\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT2/1/000.png",
+              "order": 63
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 103,
+              "h": 33,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 72,
+                  "y": 20
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabT2\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabT2/2/000.png",
+              "order": 63
+            }
+          ]
+        }
+      }
+    },
+    "stabTF": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 109,
+              "h": 21,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 64,
+                  "y": 10
+                }
+              },
+              "z": "weapon",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabTF\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabTF/0/000.png",
+              "order": 54,
+              "uol": "../../swingPF/0/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\swingPF\\0\\weapon"
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 104,
+              "h": 38,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 60,
+                  "y": 7
+                }
+              },
+              "z": "weapon",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabTF\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabTF/1/000.png",
+              "order": 54,
+              "uol": "../../swingPF/1/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\swingPF\\1\\weapon"
+            }
+          ]
+        },
+        "2": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 84,
+              "h": 67,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 39,
+                  "y": 13
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabTF\\2\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabTF/2/000.png",
+              "order": 63
+            }
+          ]
+        },
+        "3": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 107,
+              "h": 8,
+              "origin": {
+                "x": 12,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 84,
+                  "y": 3
+                }
+              },
+              "z": "weaponOverBody",
+              "source": "Character.wz\\Weapon\\01432800.img\\stabTF\\3\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/stabTF/3/000.png",
+              "order": 63,
+              "uol": "../../stabT1/2/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\stabT1\\2\\weapon"
+            }
+          ]
+        }
+      }
+    },
+    "proneStab": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 106,
+              "h": 8,
+              "origin": {
+                "x": 5,
+                "y": 3
+              },
+              "maps": {
+                "navel": {
+                  "x": 87,
+                  "y": 1
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\proneStab\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/proneStab/0/000.png",
+              "order": 28
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 106,
+              "h": 8,
+              "origin": {
+                "x": 5,
+                "y": 3
+              },
+              "maps": {
+                "navel": {
+                  "x": 102,
+                  "y": 1
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\proneStab\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/proneStab/1/000.png",
+              "order": 28
+            }
+          ]
+        }
+      }
+    },
+    "prone": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 106,
+              "h": 8,
+              "origin": {
+                "x": 5,
+                "y": 3
+              },
+              "maps": {
+                "navel": {
+                  "x": 87,
+                  "y": 1
+                }
+              },
+              "z": "weaponBelowArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\prone\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/prone/0/000.png",
+              "order": 28,
+              "uol": "../../proneStab/0/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\proneStab\\0\\weapon"
+            }
+          ]
+        }
+      }
+    },
+    "fly": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 13,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 12,
+                  "y": 46
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\fly\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/fly/0/000.png",
+              "order": 21
+            }
+          ]
+        },
+        "1": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 13,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 12,
+                  "y": 46
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\fly\\1\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/fly/1/000.png",
+              "order": 21,
+              "uol": "../0/weapon",
+              "linkedPath": "Character.wz\\Weapon\\01432800.img\\fly\\0\\weapon"
+            }
+          ]
+        }
+      }
+    },
+    "jump": {
+      "frames": {
+        "0": {
+          "layers": [
+            {
+              "name": "weapon",
+              "w": 94,
+              "h": 59,
+              "origin": {
+                "x": 13,
+                "y": 5
+              },
+              "maps": {
+                "navel": {
+                  "x": 12,
+                  "y": 45
+                }
+              },
+              "z": "weaponOverArm",
+              "source": "Character.wz\\Weapon\\01432800.img\\jump\\0\\weapon",
+              "url": "gear/Weapon/layers/01432800.img/jump/0/000.png",
+              "order": 21
+            }
+          ]
+        }
+      }
+    }
+  },
+  "icons": {
+    "icon": {
+      "w": 32,
+      "h": 32,
+      "url": "gear/Weapon/atlas/01432800.png",
+      "srcRect": {
+        "x": 106,
+        "y": 314,
+        "w": 32,
+        "h": 32
+      }
+    },
+    "iconRaw": {
+      "w": 32,
+      "h": 32,
+      "url": "gear/Weapon/atlas/01432800.png",
+      "srcRect": {
+        "x": 140,
+        "y": 314,
+        "w": 32,
+        "h": 32
+      }
+    }
+  },
+  "atlas": {
+    "url": "gear/Weapon/atlas/01432800.png",
+    "width": 512,
+    "height": 384,
+    "spriteCount": 35,
+    "layout": "per-item-atlas"
+  },
+  "exportNotes": {
+    "framePolicy": "Only original WZ frames and UOL links are included; no frame was invented.",
+    "timing": "No frame delay property was present in this Weapon image; animation timing must follow the matching character action frame timing.",
+    "anchors": "Original Canvas origin, map vectors (including hand/navel), and z labels were retained.",
+    "zOrder": "Numeric order values are copied from the repository gear/zmap-order.json standard mapping."
+  },
+  "actionAliases": {
+    "stand1": {
+      "sourceAction": "stand2",
+      "source": "Character.wz/Weapon/01432800.img/info/stand=2"
+    },
+    "walk1": {
+      "sourceAction": "walk2",
+      "source": "Character.wz/Weapon/01432800.img/info/walk=2"
+    },
+    "swingT1": {
+      "sourceAction": "swingT2",
+      "source": "Character.wz/Weapon/01432800.img/info/attack=2"
+    }
+  }
+}
