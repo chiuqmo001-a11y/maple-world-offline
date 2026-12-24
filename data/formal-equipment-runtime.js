@@ -4,6 +4,7 @@
  */
 (function(){
 "use strict";
+const start=function(){
 const KEY="mf_formal_equipment_runtime_v1";
 const FASHION_KEY="mf_fashion_equipment_runtime_v1";
 const $=id=>document.getElementById(id);
@@ -212,4 +213,6 @@ function init(){
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label}))};
 window.MapleForestFashion={equip:equipFashion,unequip:unequipFashion,getState:()=>JSON.parse(JSON.stringify(fashionState)),refresh:render,slots:fashionSlots.map(s=>({id:s.id,label:s.label})),getCatalogCount:()=>items.filter(isCashItem).length};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+};
+Promise.resolve(window.MAPLE_V113_CATALOG_READY).then(start).catch(e=>console.error("Equipment runtime initialization failed",e));
 })();
