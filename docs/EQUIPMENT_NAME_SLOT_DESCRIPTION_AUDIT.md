@@ -95,6 +95,13 @@ This prevents the catalog loader from creating extra `hair`, `face`, `pet`, `mou
 - Transparent Shoes and Glove records use `islot=Cp`; they remain in their category's Shoes/Glove slot.
 - Cap records with `islot=HrCp` remain in `hat`; the longer `vslot` strings describe appearance coverage, not additional equipment slots.
 
+
+### Fashion sprite-path coverage (not an asset verification)
+
+The current loader only has sprite-folder mappings for Cap, Coat, Longcoat, Pants, Shoes, Glove, and Accessory. Those categories account for 1,589 catalog records with a generated `spriteJsonPath`. The other 2,218 records have no fashion sprite path in this loader. This includes 434 records that do map to one of the 11 character-fashion slots but currently lack a matching fashion folder mapping: Cape 95, Shield 15, Ring 91, and Weapon 233. The remaining 1,784 are the excluded creator/pet/mount categories listed above.
+
+A generated path is not proof that the referenced JSON file exists or that every action/frame is present. No claim of complete fashion sprite coverage or animation readiness is made by this metadata audit.
+
 ### Name completeness
 
 127 of the 3,807 cash-fashion records have a null name in the current catalog. Breakdown: TamingMob 32, Hair 18, Face 47, Cap 9, Coat 3, Longcoat 5, Weapon 5, Shoes 3, Shield 2, Pants 2, and Cape 1. These names are not fabricated. The corresponding item IDs must be checked against available String.wz entries or another authoritative source before filling them.
