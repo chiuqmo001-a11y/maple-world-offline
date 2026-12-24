@@ -31,6 +31,31 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
 
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
+ // Reconcile legacy v113-item records against the canonical WZ catalog by
+ // exact, unique item name. This corrects old slot labels such as hats filed
+ // under tops without guessing from translated names or sprite appearance.
+ const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const canonicalByName=new Map();
+ for(const row of catalog.ordinary||[]){
+  const name=String(row.name||"").trim();
+  if(!name)continue;
+  if(!canonicalByName.has(name))canonicalByName.set(name,[]);
+  canonicalByName.get(name).push(row);
+ }
+ let legacySlotsReconciled=0,legacySlotAmbiguous=0;
+ for(const item of resources.items){
+  if(!/^v113-item-\\d+$/.test(String(item.id||"")))continue;
+  const matches=canonicalByName.get(String(item.name||"").trim())||[];
+  if(matches.length!==1){if(matches.length>1)legacySlotAmbiguous++;continue;}
+  const row=matches[0],slot=formalSlots[String(row.slot_group||"")];
+  if(!slot)continue;
+  item.slot=slot;
+  item.slotGroup=String(row.slot_group);
+  item.wzCategory=String(row.category||"");
+  item.sourceId=String(row.wz_id||"");
+  item.wzId=String(row.wz_id||"");
+  legacySlotsReconciled++;
+ }
  // Legacy starter item v113-item-2 is the original white maple headband record.
  // Bind it to its actual v113 WZ sprite so old saves render without changing the saved item ID.
  const legacyHeadband=resources.items.find(x=>String(x.id)==="v113-item-2");
@@ -116,7 +141,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
    getStats:function(){return {supported:cashSpriteReady,catalogOnly:cashSpriteCatalogOnly,cached:fashionSpriteCache.size};}
   };
  }catch(e){fashionStatus="missing";console.warn("V113 cash fashion catalog not loaded:",e.message);}
- window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,ordinaryMissingNames,ordinaryWithDescriptions,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
+ window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,ordinaryMissingNames,ordinaryWithDescriptions,legacySlotsReconciled,legacySlotAmbiguous,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
  window.dispatchEvent(new CustomEvent("mapleforest:catalog-ready",{detail:window.MAPLE_V113_CATALOG_INFO}));
  return window.MAPLE_V113_CATALOG_INFO;
 })();
