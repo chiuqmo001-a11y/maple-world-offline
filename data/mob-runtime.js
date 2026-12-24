@@ -103,12 +103,18 @@ function load(){
 const genderRequirement=item=>{if(!item)return'both';if(item.gender==='male'||item.gender==='female')return item.gender;const n=String(item.name||'');if(/^男生/.test(n))return'male';if(/^女生/.test(n)||/女貴族服/.test(n))return'female';return'both'};const genderText=item=>genderRequirement(item)==='male'?'男性限定':genderRequirement(item)==='female'?'女性限定':'未標示性別限制';const genderAllowed=item=>{const g=genderRequirement(item);return g==='both'||g===(state.gender||'male')};const reconcileGenderEquipment=()=>{for(const [slot,id] of Object.entries(state.equipped)){const item=findItem(id);if(item&&!genderAllowed(item)){state.inventory.push({id:String(id),type:'equipment'});delete state.equipped[slot];}}};const slotName=s=>SLOT.find(x=>x[0]===s)?.[1]||s;
 const slotAliases={capId:['hatId','Cap','cap'],coatId:['topId','Coat','coat'],longcoatId:['overallId','MaPn','Longcoat','longcoat'],pantsId:['bottomId','Pants','pants'],shoesId:['shoeId','Shoes','shoes'],gloveId:['glovesId','Glove','glove'],capeId:['Cape','cape'],shieldId:['Shield','shield'],accessoryId:['Accessory','accessory'],ringId:['Ring','ring'],weaponId:['Weapon','weapon']};
 function slotKey(item){
+ // Canonical MSv113 slot_group is more reliable than a legacy display slot.
+ // In particular, Coat/top and Longcoat/overall are distinct equipment slots.
+ const group=String(item?.slotGroup||item?.slot_group||'').toLowerCase();
+ const byGroup={hat:'capId',top:'coatId',overall:'longcoatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'};
+ if(byGroup[group])return byGroup[group];
+ const category=String(item?.wzCategory||item?.sourceCategory||'').toLowerCase();
+ const byCategory={cap:'capId',coat:'coatId',longcoat:'longcoatId',pants:'pantsId',shoes:'shoesId',glove:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'};
+ if(byCategory[category])return byCategory[category];
  const raw=String(item?.slot||'');
  if(SLOT.some(x=>x[0]===raw))return raw;
  for(const [key,aliases] of Object.entries(slotAliases))if(aliases.includes(raw))return key;
- const category=String(item?.wzCategory||item?.sourceCategory||'').toLowerCase();
- const byCategory={cap:'capId',coat:'coatId',longcoat:'longcoatId',pants:'pantsId',shoes:'shoesId',glove:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'};
- return byCategory[category]||null;
+ return null;
 }
 function ordinaryGearCatalog(){
  const seen=new Set(),all=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
