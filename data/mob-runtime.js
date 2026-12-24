@@ -9,13 +9,33 @@ const storage='mapleForestFormalGearTestAlpha8',images=new Map();
 let bagPage=0,catalogPage=0;const PAGE_SIZE=60;
 function addPager(host,page,total,setPage){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(pages<=1)return;const bar=document.createElement('div');bar.className='toolbar';bar.style.cssText='display:flex;justify-content:center;align-items:center;gap:10px;padding:10px';const prev=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');prev.textContent='上一頁';next.textContent='下一頁';prev.disabled=page<=0;next.disabled=page>=pages-1;label.textContent=(page+1)+' / '+pages+' 頁（共 '+total+' 件）';prev.onclick=()=>setPage(page-1);next.onclick=()=>setPage(page+1);bar.append(prev,label,next);host.append(bar);}
 const itemBySourceId=new Map();for(const item of [...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])]){if(item?.sourceId!==undefined&&item?.sourceId!==null)itemBySourceId.set(String(item.sourceId),item);if(item?.wzId!==undefined&&item?.wzId!==null)itemBySourceId.set(String(item.wzId),item);}const findItem=id=>byId.get(String(id))||itemBySourceId.get(String(id))||wzById.get(String(id))||R.equipment?.find(x=>String(x.id)===String(id)||String(x.sourceId)===String(id))||R.items?.find(x=>String(x.id)===String(id)||String(x.sourceId)===String(id))||null;
-// Alpha8 PaperDollAdapter: only bind an ordinary item when name + slot match exactly
-// and the source record is unique. Never infer a sprite from an icon or a similar name.
+// Unified PaperDollAdapter: bind extracted layers by stable WZ/source IDs first.
+// Name + slot is retained only as a guarded fallback for legacy records that have
+// no source identifiers. Never infer a sprite from an icon or a similar name.
 const ordinaryAppearanceById=new Map();
-for(const appearance of R.equipment||[]){
- if(!Array.isArray(appearance.spriteLayers)||!appearance.spriteLayers.length)continue;
- const matches=(D.ordinaryEquipment||[]).filter(item=>item.name===appearance.name&&item.slot===appearance.slot);
- if(matches.length===1)ordinaryAppearanceById.set(String(matches[0].id),appearance);
+const normalizeGearId=value=>String(value??'').replace(/^0+(?=\\d)/,'');
+const appearanceRecords=[...(R.equipment||[]),...(R.items||[])];
+const appearanceBySourceId=new Map();
+for(const appearance of appearanceRecords){
+ if(!Array.isArray(appearance?.spriteLayers)||!appearance.spriteLayers.length)continue;
+ for(const raw of [appearance.id,appearance.sourceId,appearance.wzId]){
+  const id=normalizeGearId(raw);if(id&&!appearanceBySourceId.has(id))appearanceBySourceId.set(id,appearance);
+ }
+}
+for(const item of D.ordinaryEquipment||[]){
+ const itemIds=[item.id,item.sourceId,item.wzId].map(normalizeGearId).filter(Boolean);
+ let appearance=itemIds.map(id=>appearanceBySourceId.get(id)).find(Boolean)||null;
+ if(!appearance){
+  const matches=appearanceRecords.filter(candidate=>
+   Array.isArray(candidate?.spriteLayers)&&candidate.spriteLayers.length&&
+   candidate.name===item.name&&slotKey(candidate)===slotKey(item)
+  );
+  if(matches.length===1)appearance=matches[0];
+ }
+ if(!appearance)continue;
+ for(const raw of [item.id,item.sourceId,item.wzId]){
+  const id=normalizeGearId(raw);if(id)ordinaryAppearanceById.set(id,appearance);
+ }
 }
 const extractedAppearanceById=new Map();
 // Alpha14: offline WZ Canvas sprites extracted from Character.wz v113.
