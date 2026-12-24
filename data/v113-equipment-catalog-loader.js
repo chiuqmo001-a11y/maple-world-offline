@@ -117,6 +117,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   };
  }catch(e){fashionStatus="missing";console.warn("V113 cash fashion catalog not loaded:",e.message);}
  window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,ordinaryMissingNames,ordinaryWithDescriptions,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
+ window.dispatchEvent(new CustomEvent("mapleforest:catalog-ready",{detail:window.MAPLE_V113_CATALOG_INFO}));
  return window.MAPLE_V113_CATALOG_INFO;
 })();
 })();
