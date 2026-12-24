@@ -19,12 +19,18 @@ Each item has a stable `id`, `type`, `name`, `slot` (when wearable), `source`, `
 
 - `inventory[]`: the one owned-item collection; the existing six-cell backpack presentation is retained.
 - `equipped[slot]`: gameplay equipment, exactly one item per supported slot.
-- `fashion[slot]`: optional cosmetic override for the same supported slot; it is an appearance layer in the same controller, not another equipment system.
+- `fashion[slot]`: optional cosmetic override for the same 11 supported slots; fashion has 11 corresponding wear positions and is an appearance layer in the same controller, not another equipment system.
 - `gold`, `creator`, `starterKitClaimed`, and character progression remain in the same character save object.
 
 ### Fixed 11 slots
 
 `capId`, `coatId`, `longcoatId`, `pantsId`, `shoesId`, `gloveId`, `capeId`, `shieldId`, `accessoryId`, `ringId`, `weaponId`.
+
+## Implementation order
+
+1. Character creation first: preserve the existing two genders, 8 face choices, 8 hairstyle choices, name input, and live preview. The detailed phase-one contract and acceptance tests are in `docs/CHARACTER_CREATION_V1.md`.
+2. After creator tests pass, integrate the unified 11-slot ordinary equipment and 11-slot fashion state.
+3. Then connect the existing backpack and shop to the same item registry and state.
 
 ## Required shared operations
 

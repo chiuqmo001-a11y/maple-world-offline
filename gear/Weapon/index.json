@@ -1,0 +1,97 @@
+{
+  "version": 113,
+  "region": "EMS",
+  "source": "Character.wz/Weapon/01432800.img",
+  "itemId": "1432800",
+  "itemName": "三支槍",
+  "category": "Weapon",
+  "actionCount": 14,
+  "frameCount": 39,
+  "uniqueCanvasCount": 35,
+  "iconCount": 2,
+  "actions": {
+    "walk2": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "stand2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "alert": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingT2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingP1": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingP2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingPF": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "stabT1": [
+      "0",
+      "1",
+      "2"
+    ],
+    "stabT2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "stabTF": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "proneStab": [
+      "0",
+      "1"
+    ],
+    "prone": [
+      "0"
+    ],
+    "fly": [
+      "0",
+      "1"
+    ],
+    "jump": [
+      "0"
+    ]
+  },
+  "metadataFields": [
+    "origin",
+    "maps.hand/maps.navel",
+    "z",
+    "order",
+    "source",
+    "uol",
+    "linkedPath"
+  ],
+  "atlas": {
+    "path": "gear/Weapon/atlas/01432800.png",
+    "width": 512,
+    "height": 384
+  },
+  "timing": "Weapon WZ image has no per-frame delay nodes; use character action timing.",
+  "frameAuthenticity": "All exported frame images are original WZ Canvas data. UOL frames point to their original linked canvas."
+}
