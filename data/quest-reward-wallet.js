@@ -19,7 +19,7 @@ function addItems(entries,sourceName='系統批次取得'){
   else{owned={itemId:key,sourceItemId:item.sourceId??null,name:item.name||key,amount:n,questName:String(sourceName)};state.items.push(owned);}
   added++;
  }
- if(added){save();render();}
+ if(added){save();}
  return {ok:added>0,added,skipped};
 }
 function removeItem(itemId,amount=1){const key=String(findItem(itemId)?.id||itemId),owned=state.items.find(x=>String(x.itemId)===key),n=Math.max(1,Math.floor(Number(amount)||1));if(!owned||Number(owned.amount)<n)return {ok:false,message:'道具數量不足'};owned.amount-=n;if(owned.amount<=0)state.items=state.items.filter(x=>x!==owned);save();render();return {ok:true,message:'已移除道具'};}
