@@ -4029,7 +4029,9 @@ function updateWorldMobAI(dt,time){
     // 並回傳 hp/maxHp。優先採用回傳值，避免 getter 缺失造成「已扣血卻被判定失敗」。
     let liveVitals=null;
     try{liveVitals=bridge?.getPlayerVitals?.()||null;}catch(vitalError){console.warn('HP getter unavailable',vitalError);}
-    if((hit&&hit.ok===true&&Number.isFinite(Number(hit.hp)))||liveVitals){
+    if(hit?.missed){
+     worldMobNotice=mob.name+' 攻擊未命中！';
+    }else if((hit&&hit.ok===true&&Number.isFinite(Number(hit.hp)))||liveVitals){
      const fallbackMax=Math.max(1,Number(hit?.maxHp)||Number(liveVitals?.maxHp)||100);
      let hpNow=Math.max(0,Number(hit?.hp??liveVitals?.hp)||0),maxNow=fallbackMax;
      if(liveVitals&&Number.isFinite(Number(liveVitals.hp))){hpNow=Math.max(0,Number(liveVitals.hp));maxNow=Math.max(1,Number(liveVitals.maxHp)||fallbackMax);}
