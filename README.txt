@@ -1,9 +1,9 @@
-楓葉森林 V50 怪物動畫補齊素材包
+# MapleForest Character.wz action export
 
-安裝位置：GitHub 專案 data/mob-extra-pack.bin
-來源：Mob.wz / String.wz / Map.wz（EMS 113）
-內容：依 Map.wz 全部 life[type=m] 原始怪物 ID 補齊缺少的動畫；含 109 筆 Mob.wz info/link 別名對照。
+Source: uploaded Character.wz, parsed as EMS v113, image 00002000.img.
 
-素材只保留遊戲目前怪物渲染實際選用的待機與攻擊動畫影格，保留每影格原始尺寸、origin、delay。怪物名稱與戰鬥數值仍由既有遊戲資料提供。
+Contains 19 actions and 51 frames. `character-actions-runtime.json` adapts extracted WZ layers to the existing paperdoll renderer frame schema (`actions[action].frames[index].layers`) and aliases WZ `map` anchors to `maps`. Atlas URL is `assets/character-actions/body-atlas.png`.
 
-把 mob-extra-pack.bin 放進 repo 的 data/ 資料夾即可供新增載入器讀取。
+The palette-optimized PNG has the same 1024x345 dimensions as the original atlas, so all `srcRect` coordinates remain valid.
+
+Important: this is an asset export only, not a deployed or committed game fix. The renderer still needs to consume these action frames and align body/arm/head/equipment anchors at runtime.
