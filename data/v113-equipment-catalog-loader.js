@@ -7,6 +7,29 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const resources=root.resources;
  if(!Array.isArray(resources.items))resources.items=[];
  if(!Array.isArray(resources.equipment))resources.equipment=[];
+ // Repair verified legacy slot-label mistakes before the catalog is exposed to
+ // the bag, equip controls, character renderer, or shop. These are old
+ // v113-item-* records; the canonical v113 WZ catalog was used to cross-check
+ // matching names and their actual equipment categories.
+ const legacySlotCorrections={
+  "4":"capId","5":"capId","6":"capId","7":"capId","8":"capId",
+  "208":"capeId",
+  "434":"gloveId","435":"gloveId","436":"gloveId","437":"gloveId",
+  "573":"coatId","574":"coatId",
+  "644":"longcoatId","645":"longcoatId","646":"longcoatId",
+  "800":"capId","801":"capId","802":"capId","803":"capId",
+  "809":"capId","810":"capId","811":"capId",
+  "890":"longcoatId","891":"longcoatId","892":"longcoatId","893":"longcoatId","894":"longcoatId",
+  "150":"accessoryId",
+  "1809":"gloveId"
+ };
+ for(const item of resources.items){
+  const match=String(item.id||"").match(/^v113-item-(\\d+)$/);
+  if(!match)continue;
+  const corrected=legacySlotCorrections[match[1]];
+  if(corrected)item.slot=corrected;
+ }
+
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
  // Legacy starter item v113-item-2 is the original white maple headband record.
