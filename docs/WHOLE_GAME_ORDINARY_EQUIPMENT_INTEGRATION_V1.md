@@ -100,6 +100,21 @@ Ordinary equipment is complete only when:
 - Original character actions and map/combat remain functional.
 - Browser regression tests pass on desktop and iPhone Safari.
 
+## Character equipment appearance coverage audit (2026-12-24)
+
+The report and live branch files were checked against the 2,942-row EMS v113 ordinary catalog:
+
+- The current `MAPLE_WZ_GEAR_INDEX` has 6,878 aliases for 3,439 unique item JSON files, but only seven appearance categories are present: Cap, Accessory, Coat, Longcoat, Pants, Shoes, and Glove.
+- Exact WZ-ID matching covers 1,713 / 2,942 ordinary items across those seven categories. Coverage by catalog category: Cap 391/391, Accessory 259/259, Coat 219/219, Longcoat 210/210, Pants 208/208, Shoes 240/240, Glove 186/186.
+- Four ordinary categories have no appearance files/index entries in the current branch: Cape 0/95, Weapon 0/1,067, Shield 0/48, Ring 0/19 (1,229 items total).
+- The existing extraction report lists 3,439 item JSONs and 296,638 frames for the seven extracted categories. It also reports 221 items with no character frames in the source; these must remain catalog-only and must not receive fabricated appearance.
+- This proves the 11-slot appearance asset set is incomplete. It does **not by itself** explain why the 1,713 indexed items fail to appear in the user's current browser. Their runtime JSON/atlas fetches and redraw path still need an actual browser/network check. Do not claim that all supported categories render until verified.
+
+Next appearance work:
+1. Diagnose why indexed items outside the three starter items are not appearing at runtime (request URL, HTTP status, JSON parse, atlas image load, item source ID).
+2. Extract the missing Cape, Weapon, Shield, and Ring source categories from the original Character.wz / supported WZ source, preserving exact action/frame/layer/origin/map/z data.
+3. Re-run exact WZ-ID coverage and verify idle/walk/jump/attack on each supported slot before calling the appearance system complete.
+
 ## Current status
 
 The v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were repaired. The latest save-protection change preserves the legacy equipment key and creates a verified backup before the creator replaces an existing character. These changes do not mean all whole-game acceptance tests have passed.
