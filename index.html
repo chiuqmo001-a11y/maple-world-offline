@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
  #worldZakumSelectBar button{padding:6px 8px!important;font-size:10px!important;max-width:100%;}
  #worldMobAttackButton,#worldMobRespawnButton{padding:7px 12px!important;font-size:12px!important;}
 }
-#worldVitalsHud{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:8px;width:100%;margin:8px 0 2px;padding:8px 6px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;flex:1;}#worldVitalsHud .world-vital b{color:#e8d19c;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;}
+#worldVitalsHud{display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:9px;width:100%;margin:8px 0 2px;padding:8px 7px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0;}#worldVitalsHud .world-vital-head{display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap;}#worldVitalsHud .world-vital b{font-weight:900;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;font-size:11px;}#worldVitalsHud .world-vital-track{height:9px;width:100%;overflow:hidden;border-radius:8px;background:#29332e;box-shadow:inset 0 1px 2px #0009;}#worldVitalsHud .world-vital-track i{display:block;height:100%;width:0;border-radius:8px;transition:width .18s linear;}#worldVitalsHud .hp b{color:#ff7777}#worldVitalsHud .hp .world-vital-track i{background:linear-gradient(90deg,#a91520,#ff4545)}#worldVitalsHud .mp b{color:#78baff}#worldVitalsHud .mp .world-vital-track i{background:linear-gradient(90deg,#1455b8,#36a2ff)}#worldVitalsHud .exp b{color:#ffe06b}#worldVitalsHud .exp .world-vital-track i{background:linear-gradient(90deg,#b88608,#ffe34d)}
 /* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
@@ -46,9 +46,9 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <header class="top"><div><div class="brand">🍁 楓葉森林</div><div class="sub">正式裝備換裝測試版｜不含時裝工坊</div></div><div class="charline"><label class="muted">角色名稱</label><input id="charName" value="冒險者" maxlength="12"><button id="saveBtn">保存</button></div></header>
 <nav class="nav" id="nav"><button data-tab="creator">創建角色</button><button data-tab="home" class="active">角色</button><button data-tab="bag">背包</button><button data-tab="gear">正式裝備</button><button data-tab="catalog">資料圖鑑</button><button data-tab="world">地圖測試</button></nav>
 <section class="section" id="creator"><div class="panel"><h2>創建角色</h2><div class="muted">選擇角色名稱、臉型與創角髮型。建立後會保存到本機角色資料，之後仍可在此修改外觀。</div><div class="creator-layout" style="margin-top:12px"><div class="panel creator-preview"><h3>角色預覽</h3><div class="avatar"><canvas id="creatorAvatar" width="180" height="220"></canvas></div><div class="notice">角色基礎外觀預覽：臉型與創角髮型。普通裝備會疊在創角髮型上方；時裝層級保留在普通裝備上方。</div></div><div class="panel"><div class="creator-section-title">選擇性別</div><div class="creator-gender" id="creatorGender"><button type="button" data-gender="male">男</button><button type="button" data-gender="female">女</button></div><label for="creatorName" class="creator-section-title">角色名稱</label><input id="creatorName" class="creator-name" maxlength="12" placeholder="輸入角色名稱"><div class="creator-section-title">選擇臉型</div><div id="creatorFaceList" class="creator-grid"></div><div class="creator-section-title">選擇創角髮型</div><div id="creatorHairList" class="creator-grid"></div><div class="creator-actions"><button id="createCharacterBtn" class="primary" type="button">建立角色並進入森林</button><button id="randomAppearanceBtn" type="button">隨機外觀</button></div><div id="creatorStatus" class="status">請選擇臉型與髮型。</div></div></div></div></section>
-<section class="section active" id="home"><div class="layout"><div class="panel"><h2>角色外觀</h2><div class="avatar"><canvas id="avatar" width="180" height="220"></canvas></div><div class="toolbar" style="justify-content:center;flex-wrap:wrap;margin-top:10px"><span class="muted">裝備站姿畫格</span><button type="button" id="armorFrame0" class="secondary">畫格 1</button><button type="button" id="armorFrame1" class="secondary">畫格 2</button><button type="button" id="armorFrame2" class="secondary">畫格 3</button><span class="muted">武器動作</span><button type="button" id="weaponFrame0" class="secondary">動作 1</button><button type="button" id="weaponFrame1" class="secondary">動作 2</button><button type="button" id="weaponFrame2" class="secondary">動作 3</button></div><div class="toolbar" style="justify-content:center;flex-wrap:wrap;margin-top:8px"><label for="mapleActionSelect" class="muted">灰修煉服動作（先穿戴）</label><select id="mapleActionSelect" style="max-width:170px"></select><button type="button" id="mapleActionPrev" class="secondary">上一格</button><button type="button" id="mapleActionNext" class="secondary">下一格</button><button type="button" id="mapleActionPlay" class="secondary">播放動作</button></div><div class="muted" id="mapleActionStatus" style="margin-top:5px">先穿戴灰修煉服，再選擇動作播放</div><div class="muted" id="frameStatus" style="margin-top:6px">畫格測試：裝備站姿 1／武器動作 1。此為素材畫格切換測試；下方可選擇 1040017 的完整 WZ 動作。</div><div class="stats"><div class="stat">等級　<b id="level">1</b></div><div class="stat">EXP　<b id="exp">0</b></div><div class="stat">楓幣　<b id="gold">50000</b></div><div class="stat">HP　<b id="hp">100 / 100</b></div><div class="stat">攻擊　<b id="atk">4</b></div></div><div class="notice">人物預覽只套用正式裝備圖層。穿戴或卸下六個部位時，人物預覽同步更新。</div></div><div class="panel"><h2>系統分離規則</h2><div class="notice"><b>本版測試範圍</b><br>只測試正式裝備：背包穿戴、六格顯示、人物圖層更新、卸下退回背包。本版不載入時裝系統。<br><br><b>素材</b><br>保留原檔人物、髮型、臉型及全部遊戲資料。六件 MSv113 測試裝備使用獨立原創透明像素圖層，接入原人物錨點合成器。</div><div id="homeStatus" class="status">全新資料控制器已啟動。</div></div></div></section>
-<section class="section" id="bag"><div class="panel"><h2>背包</h2><div class="muted">已接入全部普通裝備資料，可一次匯入背包並穿戴；人物外觀只顯示已嵌入原版 Canvas 的裝備圖層。</div><div class="toolbar"><input id="bagSearch" placeholder="搜尋背包道具"><select id="bagFilter"><option value="all">全部</option><option value="equipment">正式裝備</option><option value="item">一般道具</option></select><button id="addDemo">加入測試裝備</button><button id="importAllOrdinary">匯入全部普通裝備</button></div><div id="bagList" class="list"></div><div id="bagStatus" class="status"></div></div></section>
-<section class="section" id="gear"><div class="panel"><h2>正式裝備｜六格</h2><div class="muted">此區只顯示背包穿戴的正式裝備，卸下會退回背包。</div><div id="gearGrid" class="slotgrid" style="margin-top:12px"></div><div class="stats"><div class="stat">裝備攻擊加成　<b id="gearAtk">0</b></div><div class="stat">裝備防禦加成　<b id="gearDef">0</b></div><div class="stat">力量加成　<b id="gearStr">0</b></div><div class="stat">敏捷加成　<b id="gearDex">0</b></div></div><div id="gearStatus" class="status"></div></div></section>
+<section class="section active" id="home"><div class="layout"><div class="panel"><h2>角色外觀</h2><div class="avatar"><canvas id="avatar" width="180" height="220"></canvas></div><div class="toolbar" style="justify-content:center;flex-wrap:wrap;margin-top:10px"><span class="muted">裝備站姿畫格</span><button type="button" id="armorFrame0" class="secondary">畫格 1</button><button type="button" id="armorFrame1" class="secondary">畫格 2</button><button type="button" id="armorFrame2" class="secondary">畫格 3</button><span class="muted">武器動作</span><button type="button" id="weaponFrame0" class="secondary">動作 1</button><button type="button" id="weaponFrame1" class="secondary">動作 2</button><button type="button" id="weaponFrame2" class="secondary">動作 3</button></div><div class="toolbar" style="justify-content:center;flex-wrap:wrap;margin-top:8px"><label for="mapleActionSelect" class="muted">灰修煉服動作（先穿戴）</label><select id="mapleActionSelect" style="max-width:170px"></select><button type="button" id="mapleActionPrev" class="secondary">上一格</button><button type="button" id="mapleActionNext" class="secondary">下一格</button><button type="button" id="mapleActionPlay" class="secondary">播放動作</button></div><div class="muted" id="mapleActionStatus" style="margin-top:5px">先穿戴灰修煉服，再選擇動作播放</div><div class="muted" id="frameStatus" style="margin-top:6px">畫格測試：裝備站姿 1／武器動作 1。此為素材畫格切換測試；下方可選擇 1040017 的完整 WZ 動作。</div><div class="stats"><div class="stat">等級　<b id="level">1</b></div><div class="stat">EXP　<b id="exp">0</b></div><div class="stat">楓幣　<b id="gold">50000</b></div><div class="stat">HP　<b id="hp">100 / 100</b></div><div class="stat">攻擊　<b id="atk">4</b></div></div><div class="notice">人物預覽與裝備資料分離；正式裝備欄位已擴充，時裝另設外觀欄位，不會覆蓋正式裝備能力值。</div></div><div class="panel"><h2>系統分離規則</h2><div class="notice"><b>本版測試範圍</b><br>測試正式裝備多部位穿戴、卸下退回背包，以及獨立時裝欄位與保存。時裝外觀素材需完成 cash=1 資料匯入後才能實際顯示。<br><br><b>素材</b><br>保留原檔人物、髮型、臉型及全部遊戲資料。六件 MSv113 測試裝備使用獨立原創透明像素圖層，接入原人物錨點合成器。</div><div id="homeStatus" class="status">全新資料控制器已啟動。</div></div></div></section>
+<section class="section" id="bag"><div class="panel"><h2>背包</h2><div class="muted">已接入全部普通裝備資料，可一次匯入背包並穿戴；人物外觀只顯示已嵌入原版 Canvas 的裝備圖層。</div><div class="toolbar"><input id="bagSearch" placeholder="搜尋背包道具"><select id="bagFilter"><option value="all">全部</option><option value="equipment">正式裝備</option><option value="fashion">時裝</option><option value="item">一般道具</option></select><button id="addDemo">加入測試裝備</button><button id="importAllOrdinary">匯入全部普通裝備</button><button id="importAllFashion">匯入全部時裝</button></div><div id="bagList" class="list"></div><div id="bagStatus" class="status"></div></div></section>
+<section class="section" id="gear"><div class="panel"><h2>正式裝備｜多部位</h2><div class="muted">正式裝備欄位已擴充至帽子、上衣、套服、褲子、鞋子、手套、披風、盾牌、飾品、戒指及武器。卸下會退回背包。</div><div id="gearGrid" class="slotgrid" style="margin-top:12px"></div><div class="stats"><div class="stat">裝備攻擊加成　<b id="gearAtk">0</b></div><div class="stat">裝備防禦加成　<b id="gearDef">0</b></div><div class="stat">力量加成　<b id="gearStr">0</b></div><div class="stat">敏捷加成　<b id="gearDex">0</b></div></div><div id="gearMoreStats" class="muted"></div><div id="gearStatus" class="status"></div></div></section>
 
 <section class="section" id="catalog"><div class="panel"><h2>原始資料圖鑑</h2><div class="toolbar"><a href="monster-preview.html" style="display:inline-block;padding:9px 14px;border-radius:8px;background:#d6b46a;color:#17251f;font-weight:700;text-decoration:none">開啟怪物動畫／掉落獨立預覽</a></div><div id="catalogCounts" class="stats"></div><div class="notice">本版搬入原檔中的資料目錄。來源資料內裝備屬性包含自訂平衡值；不是原廠遊戲原始屬性。普通裝備資料已接入遊戲背包／穿戴流程；未取得原版 Canvas 圖層的裝備不會假裝顯示貼圖。</div><div class="notice">六件指定普通裝備已直接從你上傳的 Character.wz v113 解析，透明 Canvas 圖片與 origin／map／z 定位已內嵌本版；不再依賴外部預覽 API，離線也可使用。</div><div class="toolbar"><input id="catalogSearch" placeholder="搜尋道具／裝備"><select id="catalogType"><option value="equipment">裝備</option><option value="items">道具</option><option value="monsters">怪物</option><option value="skills">技能</option><option value="quests">任務</option><option value="jobs">職業</option></select><button id="extractSix">一鍵套用已析出的六部位原版裝備</button></div><div id="catalogList" class="list"></div><div id="catalogStatus" class="status"></div></div></section>
 <section class="section" id="world"><div class="panel">
@@ -61,7 +61,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
-<div id="worldVitalsHud" aria-live="polite"><div class="world-vital"><b>1.HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital"><b>2.MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital"><b>3.EXP</b><span id="worldHudExpText">0/100</span></div></div>
+<div id="worldVitalsHud" aria-live="polite"><div class="world-vital hp"><div class="world-vital-head"><b>HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital-track"><i id="worldHudHpBar"></i></div></div><div class="world-vital mp"><div class="world-vital-head"><b>MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital-track"><i id="worldHudMpBar"></i></div></div><div class="world-vital exp"><div class="world-vital-head"><b>EXP</b><span id="worldHudExpText">0/100</span></div><div class="world-vital-track"><i id="worldHudExpBar"></i></div></div></div>
 <div class="muted" style="margin:8px 0">地圖素材與操作說明：共 4,113 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
 <div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div id="worldMapExtraInfo" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
@@ -4004,14 +4004,14 @@ function updateWorldMobAI(dt,time){
   if(mob.dead)continue;
   mob.attackCooldown=Math.max(0,(Number(mob.attackCooldown)||0)-dt*1000);
   const dx=playerX-mob.x,dy=playerY-mob.y,dist=Math.abs(dx),vertical=Math.abs(dy);
-  if(dist>300||vertical>165){mob.aiState='idle';continue;}
-  if(dist>76){
+  if(dist>300||vertical>90){mob.aiState='idle';continue;}
+  if(dist>76||vertical>65){
    mob.aiState='chase';
    const speed=58;
    const nextX=mob.x+Math.sign(dx)*Math.min(dist-68,speed*dt);
    const ground=worldMobGroundAt(nextX);
    if(Math.abs(ground.y-mob.y)<125){mob.x=ground.x;mob.y=ground.y;}
-  }else if(vertical<=165){
+  }else if(vertical<=65){
    mob.aiState='attack';
    if(mob.attackCooldown<=0&&!protectedNow){
     mob.attackCooldown=1250;
@@ -4029,7 +4029,9 @@ function updateWorldMobAI(dt,time){
     // 並回傳 hp/maxHp。優先採用回傳值，避免 getter 缺失造成「已扣血卻被判定失敗」。
     let liveVitals=null;
     try{liveVitals=bridge?.getPlayerVitals?.()||null;}catch(vitalError){console.warn('HP getter unavailable',vitalError);}
-    if((hit&&hit.ok===true&&Number.isFinite(Number(hit.hp)))||liveVitals){
+    if(hit?.missed){
+     worldMobNotice=mob.name+' 攻擊未命中！';
+    }else if((hit&&hit.ok===true&&Number.isFinite(Number(hit.hp)))||liveVitals){
      const fallbackMax=Math.max(1,Number(hit?.maxHp)||Number(liveVitals?.maxHp)||100);
      let hpNow=Math.max(0,Number(hit?.hp??liveVitals?.hp)||0),maxNow=fallbackMax;
      if(liveVitals&&Number.isFinite(Number(liveVitals.hp))){hpNow=Math.max(0,Number(liveVitals.hp));maxNow=Math.max(1,Number(liveVitals.maxHp)||fallbackMax);}
@@ -4102,9 +4104,12 @@ function attackSelectedWorldMob(){
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(!mob){mob=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(mob)selectedWorldMob=mob.uid;}
  if(!mob){worldMobNotice='附近沒有可攻擊的怪物';updateWorldMobTargetLabel();return;}
+ const attackDx=Math.abs(Number(mob.x)-Number(x)),attackDy=Math.abs(Number(mob.y)-Number(y));
+ if(attackDx>105||attackDy>70){worldMobNotice='距離太遠，請靠近怪物並站在相近的平台再攻擊。';updateWorldMobTargetLabel();return;}
  let attackAnimDuration=420;try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}catch(animError){console.warn('角色攻擊動畫播放失敗，仍繼續執行攻擊結算：',animError);const avatar=document.getElementById('avatar');if(avatar){avatar.classList.remove('map-attack-fallback');void avatar.offsetWidth;avatar.classList.add('map-attack-fallback');}}worldMobAttackCooldown=Math.max(420,attackAnimDuration);
- let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗，改用本地傷害',err);}
- const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
+ let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗',err);}
+ if(!result?.ok){worldMobNotice=result?.message||'戰鬥資料尚未就緒，這次攻擊沒有造成傷害。';updateWorldMobTargetLabel();return;}
+ const damage=Math.max(1,Number(result.damage)||1);
  showZakumDamageFloat(damage,mob.x,mob.y-70);
  if(result?.ok){mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);mob.name=result.name||mob.name;worldMobNotice=result.killed?`擊敗 ${mob.name}！EXP +${result.exp||0}｜楓幣 +${result.gold||0}`:`${mob.name} 受到 ${damage} 傷害`;
   if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
@@ -4116,6 +4121,8 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(!mob){mob=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(mob)selectedWorldMob=mob.uid;}
  if(!mob){d.result={ok:false,message:'目前地圖沒有可攻擊的怪物。'};return;}
+ const skillDx=Math.abs(Number(mob.x)-Number(x)),skillDy=Math.abs(Number(mob.y)-Number(y));
+ if(skillDx>150||skillDy>95){d.result={ok:false,message:'技能距離不足，請靠近怪物並站在相近的平台。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();return;}
  const base=Math.max(1,Number(window.MapleForestMapCombat?.getPlayerAttack?.())||Number(document.getElementById('atk')?.textContent)||4);
  const scale=Math.max(.1,Number(d.statScale)||1),per=Math.max(0,Number(d.damagePerLevel)||0),rank=Math.max(1,Number(d.level)||1);
  const damage=Math.max(1,Math.floor(base*scale*(1+per*(rank-1))));
@@ -4131,10 +4138,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
   worldMobNotice=result.killed?d.name+'！擊敗 '+mob.name+'！EXP +'+(result.exp||0)+'｜楓幣 +'+(result.gold||0):d.name+' 對 '+mob.name+' 造成 '+(Number(result.damage)||damage)+' 傷害';
   d.result={ok:true,damage:Number(result.damage)||damage,hp:mob.hp,killed:!!result.killed};
  }else{
-  mob.hp=Math.max(0,mob.hp-damage);const killed=mob.hp<=0;
-  if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
-  worldMobNotice=killed?d.name+' 擊敗 '+mob.name+'！':d.name+' 對 '+mob.name+' 造成 '+damage+' 傷害';
-  d.result={ok:true,damage,hp:mob.hp,killed};
+  d.result={ok:false,message:result?.message||'技能戰鬥結算失敗，未造成傷害。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();return;
  }
  updateWorldMobTargetLabel();
 });
@@ -4674,6 +4678,6 @@ last=0;raf=requestAnimationFrame(step);
 
 <section class="section" id="shop"><div class="panel"><h2>系統商店</h2><div class="notice">商店交易會同步顯示於主背包。購買扣除楓幣並加入共用背包；出售從共用背包扣除道具。正式裝備穿脫仍由六格裝備控制器處理。</div><div class="stats"><div class="stat">商品總數　<b id="shopCount">0</b></div><div class="stat">角色楓幣顯示　<b id="shopGold">0</b></div></div><div class="toolbar"><button id="shopBuyMode" class="active" type="button">購買</button><button id="shopSellMode" type="button">出售</button><input id="shopSearch" placeholder="搜尋商品名稱或 ID"><select id="shopFilter"><option value="all">全部商品</option><option value="consumable">消耗品</option><option value="equipment">裝備</option><option value="other">其他道具</option></select></div><div id="shopLimit" class="muted"></div><div id="shopList" class="list"></div><div id="shopStatus" class="status">商店已就緒。</div></div></section>
 <script src="data/shop-runtime.js"></script>
-<script src="data/inventory-bag-bridge.js"></script><script src="data/formal-equipment-runtime.js"></script>
+<script src="data/v113-equipment-catalog-loader.js"></script><script src="data/inventory-bag-bridge.js"></script><script src="data/formal-equipment-runtime.js"></script>
 </body></html>
 
