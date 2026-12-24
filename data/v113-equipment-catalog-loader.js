@@ -87,7 +87,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  if(legacyTrainingSuit){legacyTrainingSuit.wzCategory="Coat";legacyTrainingSuit.sourceId="1040017";legacyTrainingSuit.wzId="1040017";legacyTrainingSuit.spriteJsonPath="gear/Coat/items/01040017.json";legacyTrainingSuit.spriteStatus="available";}
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
- const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const ordinaryFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  const existing=new Set(resources.items.map(x=>String(x.id)));
  let ordinaryAdded=0,ordinarySprites=0,ordinaryMissingNames=0,ordinaryWithDescriptions=0,cashAdded=0,cashCount=0,cashSpriteReady=0,cashSpriteCatalogOnly=0;
  const fashionSpriteFolders={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Accessory:"Accessory"};
