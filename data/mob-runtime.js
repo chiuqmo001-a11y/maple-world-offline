@@ -160,19 +160,16 @@ $('createCharacterBtn').onclick=()=>{
    if(!item||item.slot!==slot){missing.push(id);continue;}
    state.equipped[slot]=id;
  }
- if(missing.length){
-   state.equipped={};
-   state.starterKitClaimed=false;
-   save();render();
-   status('creatorStatus','創角失敗：找不到正確的新手裝備資料 ID '+missing.join('、')+'，未建立不完整角色。');
-   return;
- }
- state.starterKitClaimed=true;
+ // 裝備資料缺漏不得阻止角色建立；只略過缺少的贈品，保留人物本體與創角外觀。
+ state.starterKitClaimed=missing.length===0;
  save();render();
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
- status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
+ drawAvatar('avatar',true);
+ status('homeStatus',missing.length
+   ?'新角色「'+state.name+'」已建立；缺少的新手裝備資料已略過：'+missing.join('、')+'。人物外觀與角色資料已保留。'
+   :'新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
 };
 $('randomAppearanceBtn').onclick=()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();status('creatorStatus','已隨機選擇臉型與髮型。');};$('creatorName').oninput=()=>{const v=$('creatorName').value;if(v.length<=12)state.name=v||'冒險者';};
 $('saveBtn').onclick=()=>{state.name=$('charName').value.trim()||'冒險者';save();render()};$('charName').onchange=()=>{state.name=$('charName').value.trim()||'冒險者';save()};$('importAllOrdinary').onclick=importAllOrdinary;$('bagSearch').oninput=()=>{bagPage=0;renderBag()};$('bagFilter').onchange=()=>{bagPage=0;renderBag()};$('catalogSearch').oninput=()=>{catalogPage=0;renderCatalog()};$('catalogType').onchange=()=>{catalogPage=0;renderCatalog()};
