@@ -18,37 +18,44 @@ function image(url){
  cache.set(url,p);return p;
 }
 function point(x,y){return {x:Number(x)||0,y:Number(y)||0};}
-function makeBase(){
- const body=(BASE.body||[]).find(x=>x.name==="body")||(BASE.body||[])[0];
- const arm=(BASE.body||[]).find(x=>x.name==="arm");
+let actionDataPromise=null;
+function loadActionData(){
+ if(!actionDataPromise)actionDataPromise=fetch("assets/character-actions/character-actions.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Character action JSON HTTP "+r.status);return r.json();}).catch(e=>{actionDataPromise=null;throw e;});
+ return actionDataPromise;
+}
+function pickBaseFrame(data,action,frameIndex){
+ const actions=data?.actions||{},name=actions[action]?action:actions.stand1?"stand1":Object.keys(actions)[0]||"";
+ const frames=actions[name]?.frames||{},keys=Object.keys(frames).sort((a,b)=>Number(a)-Number(b));
+ if(!keys.length)return {layers:[]};
+ const key=keys[Math.max(0,Number(frameIndex)||0)%keys.length];
+ return {layers:frames[key]?.layers||[]};
+}
+function makeBase(action="stand1",frameIndex=0,actionData=null){
+ const frame=pickBaseFrame(actionData,action,frameIndex);
+ const body=frame.layers.find(x=>x.name==="body")||(BASE.body||[]).find(x=>x.name==="body")||(BASE.body||[])[0];
+ const arms=frame.layers.filter(x=>x.name==="arm"||x.name==="armOverHair");
  const head=(BASE.head||[]).find(x=>x.name==="head");
  if(!body||!head)return [];
- const bodyTL={x:-Number(body.origin?.x||0),y:-Number(body.origin?.y||0)};
- const maps={};
+ const bodyTL={x:-Number(body.origin?.x||0),y:-Number(body.origin?.y||0)},maps={};
  function register(layer,tl){for(const [k,v] of Object.entries(layer.maps||{}))maps[k]={x:tl.x+(Number(v.x)||0),y:tl.y+(Number(v.y)||0)};}
  register(body,bodyTL);
- const headNeck=point(head.maps?.neck?.x,head.maps?.neck?.y);
- const bodyNeck=maps.neck||{x:0,y:-32};
+ const headNeck=point(head.maps?.neck?.x,head.maps?.neck?.y),bodyNeck=maps.neck||{x:0,y:-32};
  const headTL={x:bodyNeck.x-headNeck.x,y:bodyNeck.y-headNeck.y};
  register(head,headTL);
  const layers=[];
  for(const x of (BASE.head||[])){
-  let tl=headTL;
-  const anchorNames=Object.keys(x.maps||{});
-  const match=anchorNames.find(k=>maps[k]);
+  let tl=headTL;const match=Object.keys(x.maps||{}).find(k=>maps[k]);
   if(match)tl={x:maps[match].x-(Number(x.maps[match].x)||0),y:maps[match].y-(Number(x.maps[match].y)||0)};
   layers.push({...x,_x:tl.x,_y:tl.y});
  }
- layers.push({...body,_x:bodyTL.x,_y:bodyTL.y});
- if(arm){
-  const n=maps.navel||{x:0,y:0},a=point(arm.maps?.navel?.x,arm.maps?.navel?.y);
-  const tl={x:n.x-a.x,y:n.y-a.y};register(arm,tl);layers.push({...arm,_x:tl.x,_y:tl.y});
+ layers.push({...body,_x:bodyTL.x,_y:bodyTL.y,_url:body.url});
+ for(const arm of arms){
+  const n=maps.navel||{x:0,y:0},a=point(arm.maps?.navel?.x,arm.maps?.navel?.y),tl={x:n.x-a.x,y:n.y-a.y};
+  register(arm,tl);layers.push({...arm,_x:tl.x,_y:tl.y,_url:arm.url});
  }
- const face=(DATA.wzFace||{})[defaultFace]||[];
- const hair=(DATA.wzHair||{})[defaultHair]||[];
+ const face=(DATA.wzFace||{})[defaultFace]||[],hair=(DATA.wzHair||{})[defaultHair]||[];
  for(const x of face.concat(hair)){
-  const anchor=Object.keys(x.maps||{}).find(k=>maps[k]);
-  if(!anchor)continue;
+  const anchor=Object.keys(x.maps||{}).find(k=>maps[k]);if(!anchor)continue;
   const tl={x:maps[anchor].x-(Number(x.maps[anchor].x)||0),y:maps[anchor].y-(Number(x.maps[anchor].y)||0)};
   layers.push({...x,_x:tl.x,_y:tl.y});
  }
@@ -146,7 +153,9 @@ async function render(){
  if(rendering){queued=true;return;}
  rendering=true;
  try{
-  const base=makeBase(),entries=currentItems(),motion=readActionState();
+  const motion=readActionState();
+  let actionData=null;try{actionData=await loadActionData();}catch(e){console.warn("[PaperDoll] action data unavailable; static pose fallback",e);}
+  const base=makeBase(motion.action,motion.frame,actionData),entries=currentItems();
   const results=await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries,motion.action,motion.frame)));
   lastRender={state:"complete",at:Date.now(),action:motion.action,frame:motion.frame,baseLayers:base.length,equippedItems:entries.length,canvases:results};
  }catch(e){console.warn("[PaperDoll] render failed",e);}
