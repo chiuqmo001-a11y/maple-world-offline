@@ -1,0 +1,30 @@
+{
+  "version": 113,
+  "region": "EMS",
+  "category": "Weapon",
+  "items": {
+    "1432800": {
+      "fileId": "01432800",
+      "json": "gear/Weapon/items/01432800.json",
+      "atlas": "gear/Weapon/atlas/01432800.png",
+      "sourceFrames": 39
+    },
+    "1432801": {
+      "fileId": "01432801",
+      "json": "gear/Weapon/items/01432801.json",
+      "atlas": "gear/Weapon/atlas/01432801.png",
+      "sourceFrames": 39
+    },
+    "1432802": {
+      "fileId": "01432802",
+      "json": "gear/Weapon/items/01432802.json",
+      "atlas": "gear/Weapon/atlas/01432802.png",
+      "sourceFrames": 39
+    }
+  },
+  "aliases": {
+    "01432800": "1432800",
+    "01432801": "1432801",
+    "01432802": "1432802"
+  }
+}
