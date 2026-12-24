@@ -15,8 +15,11 @@
   "totals": {
     "ordinary_catalog_items": 2942,
     "direct_spriteLayer_records": 2281,
-    "extracted_wz_index_ids": 3440,
-    "missing_both": 188
+    "missing_both": 188,
+    "extracted_wz_index_entries": 3440,
+    "unique_extracted_wz_json_items": 3439,
+    "extracted_items_with_character_frames": 3218,
+    "extracted_items_without_character_frames": 221
   },
   "by_category": {
     "Cape": {
