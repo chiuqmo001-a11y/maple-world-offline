@@ -4136,11 +4136,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
   worldMobNotice=result.killed?d.name+'！擊敗 '+mob.name+'！EXP +'+(result.exp||0)+'｜楓幣 +'+(result.gold||0):d.name+' 對 '+mob.name+' 造成 '+(Number(result.damage)||damage)+' 傷害';
   d.result={ok:true,damage:Number(result.damage)||damage,hp:mob.hp,killed:!!result.killed};
  }else{
-  d.result={ok:false,message:result?.message||'技能戰鬥結算失敗，未造成傷害。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();
-  mob.hp=Math.max(0,mob.hp-damage);const killed=mob.hp<=0;
-  if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
-  worldMobNotice=killed?d.name+' 擊敗 '+mob.name+'！':d.name+' 對 '+mob.name+' 造成 '+damage+' 傷害';
-  d.result={ok:true,damage,hp:mob.hp,killed};
+  d.result={ok:false,message:result?.message||'技能戰鬥結算失敗，未造成傷害。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();return;
  }
  updateWorldMobTargetLabel();
 });
