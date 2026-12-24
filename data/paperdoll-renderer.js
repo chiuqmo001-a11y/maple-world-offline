@@ -29,7 +29,7 @@ function makeBase(){
  register(body,bodyTL);
  const headNeck=point(head.maps?.neck?.x,head.maps?.neck?.y);
  const bodyNeck=maps.neck||{x:0,y:-32};
- const headTL={x:bodyTL.x+bodyNeck.x-headNeck.x,y:bodyTL.y+bodyNeck.y-headNeck.y};
+ const headTL={x:bodyNeck.x-headNeck.x,y:bodyNeck.y-headNeck.y};
  register(head,headTL);
  const layers=[];
  for(const x of (BASE.head||[])){
