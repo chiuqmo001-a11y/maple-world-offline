@@ -55,6 +55,10 @@ function readFashion(){
  catch(e){return {equipped:emptyFashion()};}
 }
 const state=readFormal(),fashionState=readFashion();
+// The original character's six equipment fields are authoritative; the expanded panel only adds slots around them.
+const originalEquipped=window.MapleForestCharacterState?.getEquipped?.()||{};
+const originalToFormal={capId:'hat',coatId:'top',pantsId:'pants',shoesId:'shoes',gloveId:'gloves',weaponId:'weapon'};
+for(const [legacy,formal] of Object.entries(originalToFormal)){const id=originalEquipped[legacy];if(id!==null&&id!==undefined&&id!=='')state.equipped[formal]=String(id);}
 const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||null;
 const isCashItem=item=>!!item&&(Number(item.cash)===1||item.isCash===true||item.type==="fashion"||item.category==="時裝"||item.category==="現金裝備");
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
