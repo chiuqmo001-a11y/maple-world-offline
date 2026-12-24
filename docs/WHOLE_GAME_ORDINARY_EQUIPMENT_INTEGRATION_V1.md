@@ -120,3 +120,14 @@ Next appearance work:
 The v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were repaired. The latest save-protection change preserves the legacy equipment key and creates a verified backup before the creator replaces an existing character. These changes do not mean all whole-game acceptance tests have passed.
 
 This document records the required whole-game scope, the existing shared-state implementation, and the remaining integration/test gaps. Do not claim the system is complete until all item sources, save migration, and browser regression tests pass.
+
+
+## WZ appearance runtime loader hardening (2026-12-24)
+
+Commits:
+- `d2cf415b29d6ffa9f394fda8990faf00dd28a88e`: resolve lazy JSON requests against `document.baseURI`, validate the parsed action/frame/layer data, and do not mark an empty JSON response as loaded.
+- `37fb2c9c88d1834ca24235aa54d0d2e141e2ed4a`: track which exact WZ item IDs reference each atlas image and report image-load failures against those IDs.
+
+The visible equipment status line now reports successful JSON/frame/layer counts or the failed WZ ID and request/image path. Diagnostics are also exposed as `window.MAPLE_WZ_GEAR_DIAGNOSTICS` and `window.MAPLE_WZ_GEAR_IMAGE_OWNERS` for inspection.
+
+Static source verification on this branch confirmed that the sample ordinary item WZ 1040002 (白棉T恤) has a matching catalog record, a matching `MAPLE_WZ_GEAR_INDEX` alias, a valid item JSON file, and an existing atlas PNG. This establishes that at least one non-starter item's source files are present. It does **not** establish that the deployed browser successfully fetches or paints them. No desktop/iPhone browser regression has been run in this turn; verify the on-screen `gearStatus` result after equipping a non-starter item before claiming the visibility bug is fixed.
