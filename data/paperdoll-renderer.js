@@ -64,11 +64,12 @@ function makeBase(action="stand1",frameIndex=0,actionData=null){
 }
 function currentItems(){
  const result=[];
+ const isMisalignedSheepCap=id=>["1002919","1002924"].includes(String(id||"").replace(/^0+/,""));
  const formal=window.MapleForestEquipment?.getState?.()?.equipped||{};
  const fashion=window.MapleForestFashion?.getState?.()?.equipped||{};
  const items=DATA.resources?.items||[];
- for(const id of Object.values(formal)){if(!id||String(id)==="1002924")continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"formal"});}
- for(const id of Object.values(fashion)){if(!id)continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"fashion"});}
+ for(const id of Object.values(formal)){if(!id||isMisalignedSheepCap(id))continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"formal"});}
+ for(const id of Object.values(fashion)){if(!id||isMisalignedSheepCap(id))continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"fashion"});}
  return result;
 }
 const itemDataCache=new Map();
