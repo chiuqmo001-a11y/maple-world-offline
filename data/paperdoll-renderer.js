@@ -65,10 +65,11 @@ function makeBase(action="stand1",frameIndex=0,actionData=null){
 function currentItems(){
  const result=[];
  const isMisalignedSheepCap=id=>false;
- const formal=window.MapleForestEquipment?.getState?.()?.equipped||{};
+ const character=window.MapleForestCharacterState;
+ const formal=character?.getEquipped?.()||window.MapleForestEquipment?.getState?.()?.equipped||{};
  const fashion=window.MapleForestFashion?.getState?.()?.equipped||{};
  const items=DATA.resources?.items||[];
- for(const id of Object.values(formal)){if(!id||isMisalignedSheepCap(id))continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"formal"});}
+ for(const id of Object.values(formal)){if(!id||isMisalignedSheepCap(id))continue;const item=character?.getItem?.(id)||items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"formal"});}
  for(const id of Object.values(fashion)){if(!id||isMisalignedSheepCap(id))continue;const item=items.find(x=>String(x.id)===String(id));if(item)result.push({item,kind:"fashion"});}
  return result;
 }
@@ -205,6 +206,8 @@ function start(){
  render();
  window.addEventListener("mapleforest:fashion-changed",schedule);
  window.addEventListener("mapleforest:equipment-changed",schedule);
+ window.addEventListener("mapleforest:inventory-changed",schedule);
+ window.addEventListener("mapleforest:catalog-ready",schedule);
  window.addEventListener("storage",schedule);
  // Do not replace window.drawAvatar: the live game renderer owns map combat and equipment composition.
  let lastMotion="";
