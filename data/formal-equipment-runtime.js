@@ -154,8 +154,12 @@ function makeCard(slot,id,isFashion){
  return card;
 }
 function renderGear(){
- const grid=$("gearGrid");if(!grid)return;grid.textContent="";
- for(const slot of slots)grid.appendChild(makeCard(slot,state.equipped[slot.id],false));
+ const grid=$("gearGrid");if(!grid)return;
+ // Reuse the six original character equipment cells; append only the five missing positions.
+ const originalOrder=["hat","top","pants","shoes","gloves","weapon"],existing=[...grid.children];
+ const drawCell=(cell,slot)=>{cell.dataset.formalSlot=slot.id;cell.classList.add("slot");const item=state.equipped[slot.id]&&find(state.equipped[slot.id]);cell.classList.toggle("empty",!item);let name=cell.querySelector(".slotname"),value=cell.querySelector(".itemname");if(!name){name=document.createElement("div");name.className="slotname";cell.prepend(name);}if(!value){value=document.createElement("div");value.className="itemname";cell.append(value);}name.textContent=slot.label;value.textContent=item?item.name+"（ID "+(item.sourceId||item.id)+"）":"空";let button=cell.querySelector("button");if(item){if(!button){button=document.createElement("button");cell.append(button);}button.type="button";button.textContent="卸下";button.onclick=()=>{const result=unequip(slot.id);notify(result.message);};}else if(button)button.remove();};
+ for(let i=0;i<originalOrder.length;i++){const slot=slots.find(s=>s.id===originalOrder[i]);if(!slot)continue;const cell=existing[i]||document.createElement("div");if(!cell.parentNode)grid.appendChild(cell);drawCell(cell,slot);}
+ for(const slot of slots.filter(s=>!originalOrder.includes(s.id))){let cell=grid.querySelector('[data-formal-slot="'+slot.id+'"]');if(!cell){cell=document.createElement("div");cell.className="slot empty";grid.appendChild(cell);}drawCell(cell,slot);}
  const t=totals();
  for(const [id,v] of [["gearAtk",t.atk],["gearDef",t.def],["gearStr",t.str],["gearDex",t.dex]])if($(id))$(id).textContent=String(Math.round(v*100)/100);
  const more=$("gearMoreStats");
@@ -225,6 +229,7 @@ function init(){
  $("addFashionDemo")?.addEventListener("click",importFashionDemo);
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag&&typeof MutationObserver!=="undefined")new MutationObserver(renderBag).observe(bag,{childList:true});
+ window.addEventListener("mapleforest:inventory-changed",renderGear);
  render();
  emit("mapleforest:equipment-changed",{equipped:{...state.equipped},snapshot:true});
 }
