@@ -76,6 +76,39 @@ else:
     # "dead" is a body state, not a required equipment animation for every item.
     body_actions = [name for name in (json.loads(body_match.group(1)).get('actions') or {}).keys() if name != 'dead']
     for category, file_ids in index.get('categories', {}).items():
+        # Face accessories use facial-expression actions (blink/smile/cry, etc.),
+        # not body locomotion/combat actions. Audit their own action coverage.
+        if category == 'Accessory':
+            expression_items = 0
+            expression_action_types = Counter()
+            expression_frame_refs = 0
+            for file_id in file_ids:
+                item_path = ROOT / 'gear' / category / 'items' / (str(file_id) + '.json')
+                if not item_path.is_file():
+                    continue
+                try:
+                    item_data = json.loads(item_path.read_text(encoding='utf-8'))
+                except Exception:
+                    continue
+                item_actions = item_data.get('actions') or {}
+                if item_actions:
+                    expression_items += 1
+                for action_name, action_data in item_actions.items():
+                    frames = action_data.get('frames') or {}
+                    if frames:
+                        expression_action_types[action_name] += 1
+                        expression_frame_refs += len(frames)
+            action_coverage[category] = {
+                'indexed_items': len(file_ids),
+                'items_with_facial_expression_actions': expression_items,
+                'facial_action_types': len(expression_action_types),
+                'facial_frame_references': expression_frame_refs,
+                'most_common_facial_actions': [
+                    {'action': name, 'items_with_action': count}
+                    for name, count in expression_action_types.most_common(10)
+                ],
+            }
+            continue
         missing = Counter()
         present_pairs = 0
         total_pairs = 0
