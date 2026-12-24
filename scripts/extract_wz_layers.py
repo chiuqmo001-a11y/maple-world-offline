@@ -57,3 +57,5 @@ for category in CATEGORIES:
         stats["items"] += 1
 
 print("WZ gear extraction complete:", json.dumps(stats, ensure_ascii=False))
+
+# Batch extraction is intentionally scoped to the seven requested gear categories.
