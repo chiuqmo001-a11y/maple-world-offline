@@ -379,13 +379,13 @@ window.MapleForestCharacterState={
  getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
 };
 function preloadOrdinaryWzGear(){
- const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove']);
+ const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove','Weapon']);
  const all=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
  const unique=new Map();
  for(const item of all){
   if(!item||item.type!=='equipment')continue;
   const category=String(item.wzCategory||item.sourceCategory||'');
-  if(!allowed.has(category))continue;
+  if(!allowed.has(category)||!item.spriteJsonPath)continue;
   const gearId=String(item.sourceId||item.wzId||'').replace(/^0+(?=\d)/,'');
   if(!/^\d+$/.test(gearId)||unique.has(gearId))continue;
   unique.set(gearId,item);
