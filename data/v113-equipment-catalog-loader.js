@@ -24,7 +24,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   "1809":"gloveId"
  };
  for(const item of resources.items){
-  const match=String(item.id||"").match(/^v113-item-(\\d+)$/);
+  const match=String(item.id||"").match(/^v113-item-(\d+)$/);
   if(!match)continue;
   const corrected=legacySlotCorrections[match[1]];
   if(corrected)item.slot=corrected;
