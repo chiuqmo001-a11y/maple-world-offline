@@ -46,7 +46,8 @@ function load(){
   let migrated=false;
   for(const [from,to] of Object.entries(map)){const id=legacy?.equipped?.[from];if(id!==null&&id!==undefined&&id!==''&&(state.equipped[to]===undefined||state.equipped[to]===null||state.equipped[to]==='')){state.equipped[to]=String(id);migrated=true;}}
   if(migrated)save();
-  if(legacy)localStorage.removeItem('mf_formal_equipment_runtime_v1');
+  // Keep the legacy equipment save key as a recoverable source. Do not delete it automatically.
+  if(legacy)console.info('[MapleForest] 舊裝備資料已讀取；原始備份鍵 mf_formal_equipment_runtime_v1 保留未刪除。');
  }catch(e){console.warn('舊裝備資料轉入原角色欄位時略過：',e);}
  sanitizeEquipped();
 }
@@ -196,6 +197,21 @@ $('createCharacterBtn').onclick=()=>{
  state.name=$('creatorName').value.trim()||'冒險者';
  state.hair=String(state.hair||C.hair[0]?.id);
  state.face=String(state.face||C.faces[0]?.id);
+ // Replace an existing character only after explicit confirmation and a verified local snapshot.
+ try{
+  const previous=localStorage.getItem(storage);
+  if(previous!==null){
+   if(!window.confirm('目前已有角色存檔。建立新角色會重設目前角色背包與裝備欄。是否先建立可還原的備份並繼續？'))return;
+   const backupKey=storage+'_backup_'+Date.now();
+   localStorage.setItem(backupKey,previous);
+   if(localStorage.getItem(backupKey)!==previous)throw new Error('備份驗證失敗');
+   status('creatorStatus','已建立舊角色備份：'+backupKey);
+  }
+ }catch(error){
+  status('creatorStatus','無法安全備份目前角色，已取消建立新角色；原存檔未變更。');
+  console.warn('角色替換前備份失敗：',error);
+  return;
+ }
  // 新角色必須使用全新的背包、裝備欄與新手贈品狀態。
  state.inventory=[];
  state.equipped={};
