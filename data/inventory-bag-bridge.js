@@ -1,7 +1,4 @@
-/* MapleForest unified bag view v2
- * Separates formal equipment, cash fashion, and ordinary items in the shared bag.
- * Formal and fashion equip actions are attached by formal-equipment-runtime.js.
- */
+/* Shared bag view: inventory and equipment use the original character state. */
 (function(){
 "use strict";
 const start=function(){
@@ -25,7 +22,7 @@ function render(){
   const item=find(row.itemId),type=kind(item);
   if(state.filter==="equipment"&&type!=="equipment")return false;
   
-  if(state.filter==="item"&&(type==="equipment"||type==="fashion"))return false;
+  if(state.filter==="item"&&type==="equipment")return false;
   const q=state.query.toLowerCase();
   return !q||String(row.name||"").toLowerCase().includes(q)||String(row.itemId||"").toLowerCase().includes(q);
  });
@@ -34,7 +31,7 @@ function render(){
  for(const row of visible){
   const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
-  const type=kind(item),typeLabel=type==="fashion"?"時裝":type==="equipment"?"正式裝備":type==="consumable"?"消耗品":"一般道具";
+  const type=kind(item),typeLabel=type==="equipment"?"裝備":type==="consumable"?"消耗品":"一般道具";
   const meta=document.createElement("small");meta.textContent=typeLabel+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
   if(type==="consumable"){
@@ -54,7 +51,7 @@ function render(){
 function init(){
  $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;render();});
  $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;render();});
- for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:equipment-changed","mapleforest:fashion-changed","mapleforest:inventory-changed"])window.addEventListener(name,render);
+ for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:inventory-changed"])window.addEventListener(name,render);
  const inv=window.MapleForestInventory;
  for(const method of ["addItem","removeItem"]){
   const original=inv?.[method];if(typeof original!=="function"||original.__bagBridgeWrapped)continue;
