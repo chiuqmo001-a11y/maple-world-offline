@@ -100,6 +100,8 @@ function init(){
  $("shopSellMode")?.addEventListener("click",()=>setMode("sell"));
  $("shopSearch")?.addEventListener("input",e=>{state.query=e.target.value;render();});
  $("shopFilter")?.addEventListener("change",e=>{state.filter=e.target.value;render();});
+ window.addEventListener("mapleforest:catalog-ready",render,{once:true});
+ window.MAPLE_V113_CATALOG_READY?.then(render).catch(()=>status("裝備目錄載入失敗，請檢查資料檔。"));
  window.addEventListener("mapleforest:quest-reward-granted",render);
  window.addEventListener("mapleforest:monster-defeated",render);
  render();
