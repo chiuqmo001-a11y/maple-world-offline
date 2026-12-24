@@ -220,6 +220,7 @@ function init(){
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag&&typeof MutationObserver!=="undefined")new MutationObserver(renderBag).observe(bag,{childList:true});
  render();
+ emit("mapleforest:equipment-changed",{equipped:{...state.equipped},snapshot:true});
 }
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label}))};
 window.MapleForestFashion={equip:equipFashion,unequip:unequipFashion,getState:()=>JSON.parse(JSON.stringify(fashionState)),refresh:render,slots:fashionSlots.map(s=>({id:s.id,label:s.label})),getCatalogCount:()=>items.filter(isCashItem).length,loadSprite:id=>window.MAPLE_V113_FASHION_SPRITES?.load?.(id)||Promise.resolve({ok:false,message:"時裝圖層載入器尚未就緒。"}),getSpriteStats:()=>window.MAPLE_V113_FASHION_SPRITES?.getStats?.()||{supported:0,catalogOnly:items.filter(isCashItem).length,cached:0}};
