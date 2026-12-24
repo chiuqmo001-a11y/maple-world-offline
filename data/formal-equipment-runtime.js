@@ -225,6 +225,7 @@ function addDemo(){
 }
 function resetEquipmentForNewCharacter(event){
  const incoming=event?.detail?.equipped&&typeof event.detail.equipped==='object'?event.detail.equipped:{};
+ if(window.MAPLE_FOREST_PENDING_CHARACTER_RESET===event?.detail)delete window.MAPLE_FOREST_PENDING_CHARACTER_RESET;
  state.equipped=empty();
  for(const [legacy,formal] of Object.entries(originalToFormal)){const id=incoming[legacy];if(id!==null&&id!==undefined&&id!=='')state.equipped[formal]=String(id);}
  fashionState.equipped=emptyFashion();
@@ -234,6 +235,7 @@ function resetEquipmentForNewCharacter(event){
 function init(){
  ensureFashionPanel();
  window.addEventListener('mapleforest:character-created',resetEquipmentForNewCharacter);
+ if(window.MAPLE_FOREST_PENDING_CHARACTER_RESET)resetEquipmentForNewCharacter({detail:window.MAPLE_FOREST_PENDING_CHARACTER_RESET});
  $("importAllOrdinary")?.addEventListener("click",importAll);
  $("importAllFashion")?.addEventListener("click",importAllFashion);
  $("addFashionDemo")?.addEventListener("click",importFashionDemo);
