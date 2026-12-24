@@ -4,6 +4,7 @@
  */
 (function(){
 "use strict";
+const start=function(){
 const $=id=>document.getElementById(id);
 const state={query:"",filter:"all"};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
@@ -64,4 +65,6 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.MapleForestUnifiedBag={refresh:render};
+};
+Promise.resolve(window.MAPLE_V113_CATALOG_READY).then(start).catch(e=>console.error("Inventory bridge initialization failed",e));
 })();
