@@ -9,7 +9,7 @@ The ordinary-equipment system is not a standalone bag or character-screen featur
 
 1. Character creation and starter equipment.
 2. Character equipment panel and paper-doll rendering.
-3. The existing backpack UI (preserve its six-cell presentation; do not add a second bag).
+3. The existing list-based backpack UI (preserve its two-column, 60-items-per-page presentation; do not add a second bag).
 4. Shop purchase and sale.
 5. Item/equipment encyclopedia and search.
 6. Map monster drop tables, ground drops, and pickup.
@@ -54,7 +54,7 @@ Operations must validate item existence, quantity, slot compatibility, requireme
 | Character creator | Pending creator form; starter equipment granted through the shared grant operation only after confirmed character creation. |
 | Equipment panel | Reads/writes the canonical `equipped` map; no independent equipment state. |
 | Paper-doll renderer | Reads the canonical ordinary `equipped` map and uses original WZ action/frame layers. Missing frames are reported; base character actions remain intact. |
-| Backpack | Displays the canonical `inventory[]`; equip, unequip, use, discard, and search all call the shared controller. Keep the six-cell UI. |
+| Backpack | Displays the canonical `inventory[]`; equip, unequip, use, discard, and search all call the shared controller. Keep the existing list-and-pagination UI. |
 | Shop | Lists the canonical item registry; buy grants to canonical inventory; sell removes from canonical inventory; uses the existing wallet and refunds atomically on grant failure. |
 | Encyclopedia | Reads the same item registry, including all 2,942 ordinary catalog entries; shows source-backed names, descriptions, stats, slot, requirements, WZ ID, and whether an appearance asset is available. It does not grant ownership merely by viewing an entry. |
 | Map drops | Drop tables store canonical item IDs (or a resolvable legacy alias); ground pickup grants through the shared controller. A successful pickup removes the ground drop; a failed grant leaves it on the map. |
@@ -73,17 +73,17 @@ The current code already has a substantial shared-state foundation; the earlier 
 - Ordinary equipment catalog/encyclopedia rendering and backpack equip actions are implemented inside `mob-runtime.js`. The separate `data/paperdoll-renderer.js` file is not in the current script list; the active character drawing path is in `mob-runtime.js`.
 - The main character save key is `mapleForestFormalGearTestAlpha8`; the legacy equipment key is `mf_formal_equipment_runtime_v1`. The reward wallet, quest progress, and map progression have separate auxiliary keys. These must be preserved during any future migration.
 
-Remaining gaps: the public controller API does not yet expose every domain operation in the integration contract (notably public equip/unequip, item search, and explicit migration status); creator replacement previously cleared the current inventory/equipment without a recoverable snapshot; item lookup and reward timing need cross-module regression tests; and the paper-doll animation path still needs action-by-action verification. The latest code change now asks before replacing an existing character and verifies a local backup, and it no longer deletes the legacy equipment key after migration. This is a save-protection improvement, not proof that the whole system is complete.
+Remaining gaps: item lookup and reward timing still need cross-module regression tests; the shop and map-drop flows need live transaction checks; the creator backup/restore path needs browser verification; and the paper-doll animation path needs action-by-action verification. The shared controller now exposes item lookup/search, inventory grant/removal, equip/unequip, stats, save/load, and migration status. These code paths have been committed but are not yet proven by desktop/iPhone browser tests.
 
 ## Implementation sequence
 
 1. **Foundation:** implement one registry/state controller and explicit legacy-ID resolver; define safe save snapshot/migration behavior.
-2. **Backpack + equipment:** bind the existing six-cell UI and 11-slot panel to the controller; verify equip/unequip and stat calculation.
+2. **Backpack + equipment:** verify the existing list-based backpack and 11-slot panel against the shared controller, including equip/unequip and stat calculation.
 3. **Shop:** defer initialization until catalog readiness; use controller transactions and the existing currency wallet.
 4. **Encyclopedia:** expose all ordinary catalog rows, source description status, requirements/stats, and sprite availability from the same registry.
 5. **Map drops + quest rewards:** use canonical item IDs and shared grant/pickup transactions.
 6. **Paper doll:** load renderer after the catalog and controller; connect ordinary equipment only; verify idle/walk/jump/attack without replacing body actions.
-7. **Regression:** creator, saves, six-cell UI, shop buy/sell, encyclopedia search, map drop/pickup, quest rewards, and map/combat behavior.
+7. **Regression:** creator, saves, list-based backpack, shop buy/sell, encyclopedia search, map drop/pickup, quest rewards, and map/combat behavior.
 
 ## Acceptance gate
 
@@ -102,4 +102,4 @@ Ordinary equipment is complete only when:
 
 The v113 catalog loader dispatches `mapleforest:catalog-ready`, and the shop refreshes after catalog loading completes. The loader's malformed escaped line breaks were repaired. The latest save-protection change preserves the legacy equipment key and creates a verified backup before the creator replaces an existing character. These changes do not mean all whole-game acceptance tests have passed.
 
-This document records the required whole-game scope, the existing shared-state implementation, and the remaining integration/test gaps. Do not claim the system is complete until the public API, all item sources, save migration, and browser regression tests pass.
+This document records the required whole-game scope, the existing shared-state implementation, and the remaining integration/test gaps. Do not claim the system is complete until all item sources, save migration, and browser regression tests pass.
