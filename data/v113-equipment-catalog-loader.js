@@ -31,6 +31,25 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
 
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
+ const gearSourceIndex=await getJson("data/v113-character-gear-source-index.json");
+ const gearSourceSets=Object.fromEntries(Object.entries(gearSourceIndex.categories||{}).map(([category,ids])=>[category,new Set((ids||[]).map(String))]));
+ const gearSourcePath=(category,id)=>gearSourceSets[String(category||"")]?.has(String(id||"").padStart(8,"0"))?"gear/"+String(category)+"/items/"+String(id||"").padStart(8,"0")+".json":"";
+ // Existing records with canonical v113 WZ IDs must receive the same source metadata as newly inserted records.
+ const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ for(const src of catalog.ordinary||[]){
+  const id="v113-wz-"+String(src.wz_id),path=gearSourcePath(src.category,src.wz_id);
+  const slot=formalSlots[String(src.slot_group||"")];
+  for(const list of [resources.items,resources.equipment]){
+   for(const item of list){
+    if(String(item?.id)!==id)continue;
+    item.sourceId=String(src.wz_id).padStart(8,"0");item.wzId=String(src.wz_id);
+    item.wzCategory=String(src.category||"");item.slotGroup=String(src.slot_group||"");
+    if(slot)item.slot=slot;
+    item.spriteJsonPath=path;
+    item.spriteStatus=path?"available":"catalog-only";
+   }
+  }
+ }
  // Reconcile legacy v113-item records against the canonical WZ catalog by
  // exact, unique item name. This corrects old slot labels such as hats filed
  // under tops without guessing from translated names or sprite appearance.
@@ -75,13 +94,14 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const fashionSpriteCache=new Map();
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id);
+  const sourcePath=gearSourcePath(src.category,src.wz_id);
   if(existing.has(id))continue;
   const sprite=spriteById.get(String(src.wz_id).replace(/^0+/,""));
   const hasSourceName=!!(src.name&&String(src.name).trim());
   const sourceDescription=String(src.description||src.desc||"");
   if(!hasSourceName)ordinaryMissingNames++;
   if(sourceDescription.trim())ordinaryWithDescriptions++;
-  const item={id,sourceId:String(src.wz_id).padStart(8,"0"),sourceVersion:"MSv113 EMS",name:hasSourceName?String(src.name).trim():"未收錄名稱（WZ ID "+src.wz_id+"）",nameStatus:hasSourceName?"source-name-present":"source-name-missing",description:sourceDescription,descriptionSource:sourceDescription.trim()?"ordinary-catalog":"not-provided",type:"equipment",category:"原版普通裝備",wzCategory:src.category,slot:formalSlots[src.slot_group]||"",slotGroup:src.slot_group,cash:0,isCash:false,tradable:true,job:src.reqJob==null?"all":String(src.reqJob),level:Number(src.reqLevel)||0,reqLevel:Number(src.reqLevel)||0,atk:Number(src.incPAD)||0,matk:Number(src.incMAD)||0,def:Number(src.incPDD)||0,STR:Number(src.incSTR)||0,DEX:Number(src.incDEX)||0,INT:Number(src.incINT)||0,LUK:Number(src.incLUK)||0,maxHp:Number(src.incMHP)||0,maxMp:Number(src.incMMP)||0,acc:Number(src.incACC)||0,eva:Number(src.incEVA)||0,speed:Number(src.incSpeed)||0,jump:Number(src.incJump)||0,incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0,incMHP:Number(src.incMHP)||0,incMMP:Number(src.incMMP)||0,incACC:Number(src.incACC)||0,incEVA:Number(src.incEVA)||0,incSpeed:Number(src.incSpeed)||0,incJump:Number(src.incJump)||0,tuc:Number(src.tuc)||0,value:Number(src.price)||0,islot:src.islot||"",vslot:src.vslot||"",wzId:String(src.wz_id),spriteJsonPath:"gear/"+String(src.category||"")+"/items/"+String(src.wz_id||"").padStart(8,"0")+".json",spriteStatus:"available"};
+  const item={id,sourceId:String(src.wz_id).padStart(8,"0"),sourceVersion:"MSv113 EMS",name:hasSourceName?String(src.name).trim():"未收錄名稱（WZ ID "+src.wz_id+"）",nameStatus:hasSourceName?"source-name-present":"source-name-missing",description:sourceDescription,descriptionSource:sourceDescription.trim()?"ordinary-catalog":"not-provided",type:"equipment",category:"原版普通裝備",wzCategory:src.category,slot:formalSlots[src.slot_group]||"",slotGroup:src.slot_group,cash:0,isCash:false,tradable:true,job:src.reqJob==null?"all":String(src.reqJob),level:Number(src.reqLevel)||0,reqLevel:Number(src.reqLevel)||0,atk:Number(src.incPAD)||0,matk:Number(src.incMAD)||0,def:Number(src.incPDD)||0,STR:Number(src.incSTR)||0,DEX:Number(src.incDEX)||0,INT:Number(src.incINT)||0,LUK:Number(src.incLUK)||0,maxHp:Number(src.incMHP)||0,maxMp:Number(src.incMMP)||0,acc:Number(src.incACC)||0,eva:Number(src.incEVA)||0,speed:Number(src.incSpeed)||0,jump:Number(src.incJump)||0,incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0,incMHP:Number(src.incMHP)||0,incMMP:Number(src.incMMP)||0,incACC:Number(src.incACC)||0,incEVA:Number(src.incEVA)||0,incSpeed:Number(src.incSpeed)||0,incJump:Number(src.incJump)||0,tuc:Number(src.tuc)||0,value:Number(src.price)||0,islot:src.islot||"",vslot:src.vslot||"",wzId:String(src.wz_id),spriteJsonPath:sourcePath,spriteStatus:sourcePath?"available":"catalog-only"};
   if(sprite&&Array.isArray(sprite.spriteLayers)){if(String(src.wz_id)!=="1002924"){item.spriteLayers=sprite.spriteLayers;item.spriteVerified=!!sprite.spriteVerified;item.wzExtracted=sprite.wzExtracted||null;ordinarySprites++;}else{item.spriteLayers=[];item.spriteVerified=false;item.wzLayerDisabled="cap-layer-alignment-fix";}}
   resources.items.push(item);resources.equipment.push(item);existing.add(id);ordinaryAdded++;
  }
