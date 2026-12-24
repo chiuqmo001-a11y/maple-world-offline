@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-CATEGORIES = ("Cap", "Accessory", "Coat", "Longcoat", "Pants", "Shoes", "Glove")
+CATEGORIES = ("Cap", "Accessory", "Coat", "Longcoat", "Pants", "Shoes", "Glove", "Weapon")
 stats = {"items": 0, "layers": 0, "cropped": 0, "missing": 0}
 image_cache = {}
 
