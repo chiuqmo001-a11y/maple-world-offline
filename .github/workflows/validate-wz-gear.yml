@@ -1,0 +1,37 @@
+name: Validate Character WZ gear assets
+
+on:
+  push:
+    branches:
+      - equipment-system-fixed-v1
+    paths:
+      - "gear/**"
+      - "data/v113-character-gear-source-index.json"
+      - "data/v113-equipment-catalog-loader.js"
+      - "data/v113-ordinary-equipment.json"
+      - "data/mob-runtime.js"
+      - "scripts/validate_wz_gear.py"
+      - ".github/workflows/validate-wz-gear.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: equipment-system-fixed-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check data/v113-equipment-catalog-loader.js
+          node --check data/mob-runtime.js
+      - name: Validate every indexed WZ item and layer image
+        run: python scripts/validate_wz_gear.py
