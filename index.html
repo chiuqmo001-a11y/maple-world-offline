@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
  #worldZakumSelectBar button{padding:6px 8px!important;font-size:10px!important;max-width:100%;}
  #worldMobAttackButton,#worldMobRespawnButton{padding:7px 12px!important;font-size:12px!important;}
 }
-#worldVitalsHud{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:8px;width:100%;margin:8px 0 2px;padding:8px 6px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;flex:1;}#worldVitalsHud .world-vital b{color:#e8d19c;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;}
+#worldVitalsHud{display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:9px;width:100%;margin:8px 0 2px;padding:8px 7px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0;}#worldVitalsHud .world-vital-head{display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap;}#worldVitalsHud .world-vital b{font-weight:900;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;font-size:11px;}#worldVitalsHud .world-vital-track{height:9px;width:100%;overflow:hidden;border-radius:8px;background:#29332e;box-shadow:inset 0 1px 2px #0009;}#worldVitalsHud .world-vital-track i{display:block;height:100%;width:0;border-radius:8px;transition:width .18s linear;}#worldVitalsHud .hp b{color:#ff7777}#worldVitalsHud .hp .world-vital-track i{background:linear-gradient(90deg,#a91520,#ff4545)}#worldVitalsHud .mp b{color:#78baff}#worldVitalsHud .mp .world-vital-track i{background:linear-gradient(90deg,#1455b8,#36a2ff)}#worldVitalsHud .exp b{color:#ffe06b}#worldVitalsHud .exp .world-vital-track i{background:linear-gradient(90deg,#b88608,#ffe34d)}
 /* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
@@ -61,7 +61,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
-<div id="worldVitalsHud" aria-live="polite"><div class="world-vital"><b>1.HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital"><b>2.MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital"><b>3.EXP</b><span id="worldHudExpText">0/100</span></div></div>
+<div id="worldVitalsHud" aria-live="polite"><div class="world-vital hp"><div class="world-vital-head"><b>HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital-track"><i id="worldHudHpBar"></i></div></div><div class="world-vital mp"><div class="world-vital-head"><b>MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital-track"><i id="worldHudMpBar"></i></div></div><div class="world-vital exp"><div class="world-vital-head"><b>EXP</b><span id="worldHudExpText">0/100</span></div><div class="world-vital-track"><i id="worldHudExpBar"></i></div></div></div>
 <div class="muted" style="margin:8px 0">地圖素材與操作說明：共 4,113 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
 <div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div id="worldMapExtraInfo" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
@@ -4004,14 +4004,14 @@ function updateWorldMobAI(dt,time){
   if(mob.dead)continue;
   mob.attackCooldown=Math.max(0,(Number(mob.attackCooldown)||0)-dt*1000);
   const dx=playerX-mob.x,dy=playerY-mob.y,dist=Math.abs(dx),vertical=Math.abs(dy);
-  if(dist>300||vertical>165){mob.aiState='idle';continue;}
-  if(dist>76){
+  if(dist>300||vertical>90){mob.aiState='idle';continue;}
+  if(dist>76||vertical>65){
    mob.aiState='chase';
    const speed=58;
    const nextX=mob.x+Math.sign(dx)*Math.min(dist-68,speed*dt);
    const ground=worldMobGroundAt(nextX);
    if(Math.abs(ground.y-mob.y)<125){mob.x=ground.x;mob.y=ground.y;}
-  }else if(vertical<=165){
+  }else if(vertical<=65){
    mob.aiState='attack';
    if(mob.attackCooldown<=0&&!protectedNow){
     mob.attackCooldown=1250;
@@ -4102,9 +4102,12 @@ function attackSelectedWorldMob(){
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(!mob){mob=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(mob)selectedWorldMob=mob.uid;}
  if(!mob){worldMobNotice='附近沒有可攻擊的怪物';updateWorldMobTargetLabel();return;}
+ const attackDx=Math.abs(Number(mob.x)-Number(x)),attackDy=Math.abs(Number(mob.y)-Number(y));
+ if(attackDx>105||attackDy>70){worldMobNotice='距離太遠，請靠近怪物並站在相近的平台再攻擊。';updateWorldMobTargetLabel();return;}
  let attackAnimDuration=420;try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}catch(animError){console.warn('角色攻擊動畫播放失敗，仍繼續執行攻擊結算：',animError);const avatar=document.getElementById('avatar');if(avatar){avatar.classList.remove('map-attack-fallback');void avatar.offsetWidth;avatar.classList.add('map-attack-fallback');}}worldMobAttackCooldown=Math.max(420,attackAnimDuration);
- let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗，改用本地傷害',err);}
- const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
+ let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗',err);}
+ if(!result?.ok){worldMobNotice=result?.message||'戰鬥資料尚未就緒，這次攻擊沒有造成傷害。';updateWorldMobTargetLabel();return;}
+ const damage=Math.max(1,Number(result.damage)||1);
  showZakumDamageFloat(damage,mob.x,mob.y-70);
  if(result?.ok){mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);mob.name=result.name||mob.name;worldMobNotice=result.killed?`擊敗 ${mob.name}！EXP +${result.exp||0}｜楓幣 +${result.gold||0}`:`${mob.name} 受到 ${damage} 傷害`;
   if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
@@ -4116,6 +4119,8 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(!mob){mob=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(mob)selectedWorldMob=mob.uid;}
  if(!mob){d.result={ok:false,message:'目前地圖沒有可攻擊的怪物。'};return;}
+ const skillDx=Math.abs(Number(mob.x)-Number(x)),skillDy=Math.abs(Number(mob.y)-Number(y));
+ if(skillDx>150||skillDy>95){d.result={ok:false,message:'技能距離不足，請靠近怪物並站在相近的平台。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();return;}
  const base=Math.max(1,Number(window.MapleForestMapCombat?.getPlayerAttack?.())||Number(document.getElementById('atk')?.textContent)||4);
  const scale=Math.max(.1,Number(d.statScale)||1),per=Math.max(0,Number(d.damagePerLevel)||0),rank=Math.max(1,Number(d.level)||1);
  const damage=Math.max(1,Math.floor(base*scale*(1+per*(rank-1))));
@@ -4131,6 +4136,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
   worldMobNotice=result.killed?d.name+'！擊敗 '+mob.name+'！EXP +'+(result.exp||0)+'｜楓幣 +'+(result.gold||0):d.name+' 對 '+mob.name+' 造成 '+(Number(result.damage)||damage)+' 傷害';
   d.result={ok:true,damage:Number(result.damage)||damage,hp:mob.hp,killed:!!result.killed};
  }else{
+  d.result={ok:false,message:result?.message||'技能戰鬥結算失敗，未造成傷害。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();
   mob.hp=Math.max(0,mob.hp-damage);const killed=mob.hp<=0;
   if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
   worldMobNotice=killed?d.name+' 擊敗 '+mob.name+'！':d.name+' 對 '+mob.name+' 造成 '+damage+' 傷害';
