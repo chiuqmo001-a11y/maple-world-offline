@@ -37,26 +37,26 @@ function makeBase(action="stand1",frameIndex=0,actionData=null){
  const head=(BASE.head||[]).find(x=>x.name==="head");
  if(!body||!head)return [];
  const bodyTL={x:-Number(body.origin?.x||0),y:-Number(body.origin?.y||0)},maps={};
- function register(layer,tl){for(const [k,v] of Object.entries(layer.maps||{}))maps[k]={x:tl.x+(Number(v.x)||0),y:tl.y+(Number(v.y)||0)};}
+ function register(layer,tl){const ox=Number(layer.origin?.x)||0,oy=Number(layer.origin?.y)||0;for(const [k,v] of Object.entries(layer.maps||{}))maps[k]={x:tl.x+ox+(Number(v.x)||0),y:tl.y+oy+(Number(v.y)||0)};}
  register(body,bodyTL);
  const headNeck=point(head.maps?.neck?.x,head.maps?.neck?.y),bodyNeck=maps.neck||{x:0,y:-32};
- const headTL={x:bodyNeck.x-headNeck.x,y:bodyNeck.y-headNeck.y};
+ const headTL={x:bodyNeck.x-(Number(head.origin?.x)||0)-headNeck.x,y:bodyNeck.y-(Number(head.origin?.y)||0)-headNeck.y};
  register(head,headTL);
  const layers=[];
  for(const x of (BASE.head||[])){
   let tl=headTL;const match=Object.keys(x.maps||{}).find(k=>maps[k]);
-  if(match)tl={x:maps[match].x-(Number(x.maps[match].x)||0),y:maps[match].y-(Number(x.maps[match].y)||0)};
+  if(match)tl={x:maps[match].x-(Number(x.origin?.x)||0)-(Number(x.maps[match].x)||0),y:maps[match].y-(Number(x.origin?.y)||0)-(Number(x.maps[match].y)||0)};
   layers.push({...x,_x:tl.x,_y:tl.y});
  }
  layers.push({...body,_x:bodyTL.x,_y:bodyTL.y,_url:body.url});
  for(const arm of arms){
-  const n=maps.navel||{x:0,y:0},a=point(arm.maps?.navel?.x,arm.maps?.navel?.y),tl={x:n.x-a.x,y:n.y-a.y};
+  const n=maps.navel||{x:0,y:0},a=point((Number(arm.origin?.x)||0)+(Number(arm.maps?.navel?.x)||0),(Number(arm.origin?.y)||0)+(Number(arm.maps?.navel?.y)||0)),tl={x:n.x-a.x,y:n.y-a.y};
   register(arm,tl);layers.push({...arm,_x:tl.x,_y:tl.y,_url:arm.url});
  }
  const face=(DATA.wzFace||{})[defaultFace]||[],hair=(DATA.wzHair||{})[defaultHair]||[];
  for(const x of face.concat(hair)){
   const anchor=Object.keys(x.maps||{}).find(k=>maps[k]);if(!anchor)continue;
-  const tl={x:maps[anchor].x-(Number(x.maps[anchor].x)||0),y:maps[anchor].y-(Number(x.maps[anchor].y)||0)};
+  const tl={x:maps[anchor].x-(Number(x.origin?.x)||0)-(Number(x.maps[anchor].x)||0),y:maps[anchor].y-(Number(x.origin?.y)||0)-(Number(x.maps[anchor].y)||0)};
   layers.push({...x,_x:tl.x,_y:tl.y});
  }
  return layers;
@@ -113,7 +113,7 @@ function readActionState(){
 function resolveAnchor(layer,anchors){
  const maps=layer.maps||{};
  const keys=Object.keys(maps);
- for(const key of keys)if(anchors[key])return {x:anchors[key].x-(Number(maps[key].x)||0),y:anchors[key].y-(Number(maps[key].y)||0)};
+ for(const key of keys)if(anchors[key])return {x:anchors[key].x-(Number(layer.origin?.x)||0)-(Number(maps[key].x)||0),y:anchors[key].y-(Number(layer.origin?.y)||0)-(Number(maps[key].y)||0)};
  return {x:-Number(layer.origin?.x||0),y:-Number(layer.origin?.y||0)};
 }
 async function renderOne(canvas,base,entries,action,frameIndex){
