@@ -7,6 +7,28 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const resources=root.resources;
  if(!Array.isArray(resources.items))resources.items=[];
  if(!Array.isArray(resources.equipment))resources.equipment=[];
+ // Repair verified legacy slot-label mistakes before the catalog is exposed to
+ // the bag, equip controls, character renderer, or shop. These are old
+ // v113-item-* records; the canonical v113 WZ catalog was used to cross-check
+ // matching names and their actual equipment categories.
+ const legacySlotCorrections={
+  "4":"capId","5":"capId","6":"capId","7":"capId","8":"capId",
+  "208":"capeId",
+  "434":"gloveId","435":"gloveId","436":"gloveId","437":"gloveId",
+  "573":"coatId","574":"coatId",
+  "644":"longcoatId","645":"longcoatId","646":"longcoatId",
+  "800":"capId","801":"capId","802":"capId","803":"capId",
+  "809":"capId","810":"capId","811":"capId",
+  "890":"longcoatId","891":"longcoatId","892":"longcoatId","893":"longcoatId","894":"longcoatId",
+  "150":"accessoryId"
+ };
+ for(const item of resources.items){
+  const match=String(item.id||"").match(/^v113-item-(\d+)$/);
+  if(!match)continue;
+  const corrected=legacySlotCorrections[match[1]];
+  if(corrected)item.slot=corrected;
+ }
+
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
  // Legacy starter item v113-item-2 is the original white maple headband record.
@@ -21,14 +43,18 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
  const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  const existing=new Set(resources.items.map(x=>String(x.id)));
- let ordinaryAdded=0,ordinarySprites=0,cashAdded=0,cashCount=0,cashSpriteReady=0,cashSpriteCatalogOnly=0;
+ let ordinaryAdded=0,ordinarySprites=0,ordinaryMissingNames=0,ordinaryWithDescriptions=0,cashAdded=0,cashCount=0,cashSpriteReady=0,cashSpriteCatalogOnly=0;
  const fashionSpriteFolders={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Accessory:"Accessory"};
  const fashionSpriteCache=new Map();
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id);
   if(existing.has(id))continue;
   const sprite=spriteById.get(String(src.wz_id).replace(/^0+/,""));
-  const item={id,sourceId:String(src.wz_id).padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("裝備 "+src.wz_id),type:"equipment",category:"原版普通裝備",wzCategory:src.category,slot:formalSlots[src.slot_group]||"",slotGroup:src.slot_group,cash:0,isCash:false,tradable:true,job:src.reqJob==null?"all":String(src.reqJob),level:Number(src.reqLevel)||0,reqLevel:Number(src.reqLevel)||0,atk:Number(src.incPAD)||0,matk:Number(src.incMAD)||0,def:Number(src.incPDD)||0,STR:Number(src.incSTR)||0,DEX:Number(src.incDEX)||0,INT:Number(src.incINT)||0,LUK:Number(src.incLUK)||0,maxHp:Number(src.incMHP)||0,maxMp:Number(src.incMMP)||0,acc:Number(src.incACC)||0,eva:Number(src.incEVA)||0,speed:Number(src.incSpeed)||0,jump:Number(src.incJump)||0,incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0,incMHP:Number(src.incMHP)||0,incMMP:Number(src.incMMP)||0,incACC:Number(src.incACC)||0,incEVA:Number(src.incEVA)||0,incSpeed:Number(src.incSpeed)||0,incJump:Number(src.incJump)||0,tuc:Number(src.tuc)||0,value:Number(src.price)||0,islot:src.islot||"",vslot:src.vslot||"",wzId:String(src.wz_id)};
+  const hasSourceName=!!(src.name&&String(src.name).trim());
+  const sourceDescription=String(src.description||src.desc||"");
+  if(!hasSourceName)ordinaryMissingNames++;
+  if(sourceDescription.trim())ordinaryWithDescriptions++;
+  const item={id,sourceId:String(src.wz_id).padStart(8,"0"),sourceVersion:"MSv113 EMS",name:hasSourceName?String(src.name).trim():"未收錄名稱（WZ ID "+src.wz_id+"）",nameStatus:hasSourceName?"source-name-present":"source-name-missing",description:sourceDescription,descriptionSource:sourceDescription.trim()?"ordinary-catalog":"not-provided",type:"equipment",category:"原版普通裝備",wzCategory:src.category,slot:formalSlots[src.slot_group]||"",slotGroup:src.slot_group,cash:0,isCash:false,tradable:true,job:src.reqJob==null?"all":String(src.reqJob),level:Number(src.reqLevel)||0,reqLevel:Number(src.reqLevel)||0,atk:Number(src.incPAD)||0,matk:Number(src.incMAD)||0,def:Number(src.incPDD)||0,STR:Number(src.incSTR)||0,DEX:Number(src.incDEX)||0,INT:Number(src.incINT)||0,LUK:Number(src.incLUK)||0,maxHp:Number(src.incMHP)||0,maxMp:Number(src.incMMP)||0,acc:Number(src.incACC)||0,eva:Number(src.incEVA)||0,speed:Number(src.incSpeed)||0,jump:Number(src.incJump)||0,incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0,incMHP:Number(src.incMHP)||0,incMMP:Number(src.incMMP)||0,incACC:Number(src.incACC)||0,incEVA:Number(src.incEVA)||0,incSpeed:Number(src.incSpeed)||0,incJump:Number(src.incJump)||0,tuc:Number(src.tuc)||0,value:Number(src.price)||0,islot:src.islot||"",vslot:src.vslot||"",wzId:String(src.wz_id)};
   if(sprite&&Array.isArray(sprite.spriteLayers)){item.spriteLayers=sprite.spriteLayers;item.spriteVerified=!!sprite.spriteVerified;item.wzExtracted=sprite.wzExtracted||null;ordinarySprites++;}
   resources.items.push(item);resources.equipment.push(item);existing.add(id);ordinaryAdded++;
  }
@@ -36,15 +62,32 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  try{
   const fashion=await getJson("data/v113-cash-fashion.json");
   const rows=Array.isArray(fashion.items)?fashion.items:[];
+  // Map cash-fashion records into the game's fixed 11 character-fashion slots.
+  // islot MaPn means the item occupies the combined body+pants appearance slot;
+  // the eight Weapon/Ri records are ring-slot skill-effect items, not hand weapons.
+  // Face/Hair remain character-creator choices; PetEquip/TamingMob belong to
+  // separate pet/mount systems and must not create extra character equipment slots.
   const slotFor=(x)=>{
    const c=String(x.category||"").toLowerCase(),s=String(x.islot||"");
-   if(c==="hair")return "hair";if(c==="face")return "face";if(c==="cap")return "hat";
-   if(c==="coat"||c==="longcoat")return (s==="MaPn"||c==="longcoat")?"overall":"top";
-   if(c==="pants")return "pants";if(c==="shoes")return "shoes";if(c==="glove")return "gloves";
-   if(c==="cape")return "cape";if(c==="weapon")return "weapon";if(c==="shield")return "shield";
-   if(c==="ring")return "ring";if(c==="tamingmob")return "mount";if(c==="petequip")return "pet";
-   if(c==="accessory")return s==="Af"?"faceAccessory":s==="Ay"?"eyeAccessory":s==="Ae"?"earring":"faceAccessory";
+   if(c==="cap")return "hat";
+   if(c==="coat")return s==="MaPn"?"overall":"top";
+   if(c==="longcoat")return "overall";
+   if(c==="pants")return "pants";
+   if(c==="shoes")return "shoes";
+   if(c==="glove")return "gloves";
+   if(c==="cape")return "cape";
+   if(c==="shield")return "shield";
+   if(c==="accessory")return "accessory";
+   if(c==="ring"||(c==="weapon"&&s==="Ri"))return "ring";
+   if(c==="weapon")return "weapon";
    return "";
+  };
+  const fashionRoleFor=(x)=>{
+   const c=String(x.category||"").toLowerCase();
+   if(c==="hair"||c==="face")return "creator-appearance";
+   if(c==="petequip")return "pet-equipment";
+   if(c==="tamingmob")return "mount";
+   return slotFor(x)?"character-fashion":"unmapped";
   };
   for(const src of rows){
    const wz=String(src.item_id||src.wz_id||"");if(!wz)continue;
@@ -52,7 +95,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
    const folder=fashionSpriteFolders[String(src.category||"")];
    const spriteJsonPath=folder?"gear/"+folder+"/items/"+wz.padStart(8,"0")+".json":"";
    if(spriteJsonPath)cashSpriteReady++;else cashSpriteCatalogOnly++;
-   const item={id,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("時裝 "+wz),type:"equipment",category:"時裝",wzCategory:src.category,slot:slotFor(src),slotGroup:src.category,cash:1,isCash:true,tradable:true,reqLevel:Number(src.reqLevel)||0,reqJob:src.reqJob??0,islot:src.islot||"",vslot:src.vslot||"",wzId:wz,spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0};
+   const item={id,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("時裝 "+wz),type:"equipment",category:"時裝",wzCategory:src.category,slot:slotFor(src),slotGroup:src.category,fashionRole:fashionRoleFor(src),cash:1,isCash:true,tradable:true,reqLevel:Number(src.reqLevel)||0,reqJob:src.reqJob??0,islot:src.islot||"",vslot:src.vslot||"",wzId:wz,spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0};
    resources.items.push(item);resources.equipment.push(item);existing.add(id);cashAdded++;
   }
   cashCount=rows.length;fashionStatus="loaded";
@@ -73,7 +116,8 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
    getStats:function(){return {supported:cashSpriteReady,catalogOnly:cashSpriteCatalogOnly,cached:fashionSpriteCache.size};}
   };
  }catch(e){fashionStatus="missing";console.warn("V113 cash fashion catalog not loaded:",e.message);}
- window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
+ window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,ordinaryMissingNames,ordinaryWithDescriptions,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
+ window.dispatchEvent(new CustomEvent("mapleforest:catalog-ready",{detail:window.MAPLE_V113_CATALOG_INFO}));
  return window.MAPLE_V113_CATALOG_INFO;
 })();
 })();
