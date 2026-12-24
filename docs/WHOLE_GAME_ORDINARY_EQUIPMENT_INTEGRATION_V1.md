@@ -131,3 +131,23 @@ Commits:
 The visible equipment status line now reports successful JSON/frame/layer counts or the failed WZ ID and request/image path. Diagnostics are also exposed as `window.MAPLE_WZ_GEAR_DIAGNOSTICS` and `window.MAPLE_WZ_GEAR_IMAGE_OWNERS` for inspection.
 
 Static source verification on this branch confirmed that the sample ordinary item WZ 1040002 (白棉T恤) has a matching catalog record, a matching `MAPLE_WZ_GEAR_INDEX` alias, a valid item JSON file, and an existing atlas PNG. This establishes that at least one non-starter item's source files are present. It does **not** establish that the deployed browser successfully fetches or paints them. No desktop/iPhone browser regression has been run in this turn; verify the on-screen `gearStatus` result after equipping a non-starter item before claiming the visibility bug is fixed.
+
+
+## User-selected equipment validation set (2026-12-24)
+
+The six items reported by the user were checked against the active branch's ordinary catalog and extracted files:
+
+| WZ ID | Name | Catalog/index | Item JSON | Atlas PNG |
+|---|---|---|---|---|
+| `01002924` | 勇敢的小羊帽子 | Cap index present | present | present |
+| `01042167` | 樸素的武士上衣 | Coat index present | present | present |
+| `01062115` | 樸素的武士褲 | Pants index present | present | present |
+| `01072383` | 樸素的武士鞋 | Shoes index present | present | present |
+| `01082192` | 褐色寶石手套 | Glove index present | present | present |
+| `01432800` | 三支槍 | Weapon catalog row exists; appearance index absent | missing | missing |
+
+All five available item JSONs contain stand/walk and multiple attack action frames. Their referenced atlas PNG files were also confirmed present in the repository. This is static repository verification only; it does not replace a browser/iPhone rendering test.
+
+The weapon item `01432800` is correctly present in the ordinary catalog, but this branch has no `gear/Weapon` extraction folder or matching `MAPLE_WZ_GEAR_INDEX` entry. The draw path now records `status: no-index` in `window.MAPLE_WZ_GEAR_DIAGNOSTICS` and shows a visible gear-status message instead of silently omitting the weapon. Do not fabricate a weapon sprite or animation. The original EMS v113 `Character.wz` source (or a verified Weapon extraction source) is required to add the correct weapon layers and action frames.
+
+Commit: `c0eb174b4462cb9745ebb7826bfeed7b8eec99fa`.
