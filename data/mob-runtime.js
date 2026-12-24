@@ -399,7 +399,7 @@ window.MapleForestCharacterState={
  getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
 };
 function preloadOrdinaryWzGear(){
- const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove','Weapon']);
+ const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove','Weapon','Cape','Shield','Ring']);
  const all=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
  const unique=new Map();
  for(const item of all){
