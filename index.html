@@ -4678,7 +4678,7 @@ function step(t){
 }
 select.addEventListener('change',()=>selectMap(select.value));
 search.addEventListener('input',()=>fillOptions(search.value));
-const tabBtn=document.querySelector('[data-tab="world"]');if(tabBtn)tabBtn.addEventListener('click',()=>{const village=maps.find(m=>String(m.id)==='000000001'||String(m.id)==='00000001'||String(parseInt(m.id,10))==='1');if(village){select.value=village.id;selectMap(village.id);}if(!raf){last=0;raf=requestAnimationFrame(step);}});
+const tabBtn=document.querySelector('[data-tab="world"]');if(tabBtn)tabBtn.addEventListener('click',()=>{if(!raf){last=0;raf=requestAnimationFrame(step);}});
 window.addEventListener('blur',()=>{keys={};});
 fillOptions('');const villageMap=maps.find(m=>String(m.id)==='000000001'||String(m.id)==='00000001'||String(parseInt(m.id,10))==='1');select.value=villageMap?.id||(maps[0]?.id||'');selectMap(select.value);
 last=0;raf=requestAnimationFrame(step);
