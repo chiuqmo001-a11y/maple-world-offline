@@ -8,6 +8,10 @@ on:
       - "scripts/extract_wz_layers.py"
       - ".github/workflows/extract-wz-layers.yml"
 
+concurrency:
+  group: extract-wz-layers-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
