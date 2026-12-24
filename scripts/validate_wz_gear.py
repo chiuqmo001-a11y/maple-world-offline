@@ -88,6 +88,10 @@ else:
             for action_name in body_actions:
                 total_pairs += 1
                 frames = (item_actions.get(action_name) or {}).get('frames') or {}
+                if not frames:
+                    alias_meta = (item_data.get('actionAliases') or {}).get(action_name) or {}
+                    source_action = str(alias_meta.get('sourceAction') or '')
+                    frames = (item_actions.get(source_action) or {}).get('frames') or {}
                 if frames:
                     present_pairs += 1
                 else:
