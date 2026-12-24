@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Validate Character.wz ordinary gear source index and extracted image references."""
 import json
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,11 +63,55 @@ if "gearSourceIndex" not in loader or "gearSourcePath" not in loader:
 if "'Weapon'" not in runtime or "!item.spriteJsonPath" not in runtime:
     errors.append("ordinary gear preload is not restricted to verified source paths or does not include Weapon")
 
+# Audit native action coverage instead of assuming every gear item has every body action.
+body_match = re.search(r'const MAPLE_MAP_BODY_ACTIONS=(\{.*?\});\s*window\.MAPLE_MAP_ACTION_STATE', runtime, re.S)
+action_coverage = {}
+if not body_match:
+    errors.append('cannot parse MAPLE_MAP_BODY_ACTIONS for native action coverage audit')
+else:
+    body_actions = list((json.loads(body_match.group(1)).get('actions') or {}).keys())
+    for category, file_ids in index.get('categories', {}).items():
+        missing = Counter()
+        present_pairs = 0
+        total_pairs = 0
+        items_with_missing = 0
+        for file_id in file_ids:
+            item_path = ROOT / 'gear' / category / 'items' / (str(file_id) + '.json')
+            if not item_path.is_file():
+                continue
+            try:
+                item_data = json.loads(item_path.read_text(encoding='utf-8'))
+            except Exception:
+                continue
+            item_actions = item_data.get('actions') or {}
+            item_missing = 0
+            for action_name in body_actions:
+                total_pairs += 1
+                frames = (item_actions.get(action_name) or {}).get('frames') or {}
+                if frames:
+                    present_pairs += 1
+                else:
+                    missing[action_name] += 1
+                    item_missing += 1
+            if item_missing:
+                items_with_missing += 1
+        action_coverage[category] = {
+            'indexed_items': len(file_ids),
+            'body_action_types': len(body_actions),
+            'action_pairs_present': present_pairs,
+            'action_pairs_missing': total_pairs - present_pairs,
+            'items_missing_one_or_more_body_actions': items_with_missing,
+            'most_missing_actions': [
+                {'action': name, 'items_missing': count}
+                for name, count in missing.most_common(8)
+            ],
+        }
 print(json.dumps({
     "indexed_items": item_count,
     "unique_layer_images": len(seen_images),
     "layer_references": layer_count,
     "catalog_categories": catalog_counts,
+    "native_action_coverage": action_coverage,
     "errors": errors[:100],
     "error_count": len(errors)
 }, ensure_ascii=False, indent=2))
