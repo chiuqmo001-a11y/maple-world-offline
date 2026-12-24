@@ -29,12 +29,22 @@ window.MAPLE_WZ_GEAR_DIAGNOSTICS=window.MAPLE_WZ_GEAR_DIAGNOSTICS||{};window.MAP
 function wzBackLayers(bank){const v=bank?.backDefault?.['0'];return Array.isArray(v)?v:[]}
 function wzCombineLayers(bank,layers){return [...wzBackLayers(bank),...(Array.isArray(layers)?layers:[])];}
 function loadWzGearAnimation(gearId,equippedItemRef=null){
- const id=String(gearId||''),entry=window.MAPLE_WZ_GEAR_INDEX?.[id];
- if(!entry||wzGearLoaded.has(id))return Promise.resolve(null);
+ const rawId=String(gearId||''),id=rawId.replace(/^0+(?=\\d)/,''),paddedId=id.padStart(8,'0');
+ const index=window.MAPLE_WZ_GEAR_INDEX||{};
+ const entry=index[rawId]||index[id]||index[paddedId]||null;
+ const itemPath=String(equippedItemRef?.spriteJsonPath||'');
+ const category=entry?.category||String(equippedItemRef?.wzCategory||'');
+ const fileId=entry?.fileId||paddedId;
+ if(wzGearLoaded.has(id)){
+  const cached=extractedAppearanceById.get(id)||extractedAppearanceById.get(rawId);
+  if(cached?.spriteLayers?.length&&equippedItemRef&&typeof equippedItemRef==='object'&&!equippedItemRef.spriteLayers?.length){equippedItemRef.spriteLayers=cached.spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}
+  return Promise.resolve(ALPHA14_WZ_FRAMES[id]||null);
+ }
+ if(!category||(!entry&&!itemPath))return Promise.resolve(null);
  if(wzGearLoadPromises.has(id))return wzGearLoadPromises.get(id);
- const relativePath='gear/'+entry.category+'/items/'+entry.fileId+'.json';
+ const relativePath=itemPath||('gear/'+category+'/items/'+fileId+'.json');
  const requestUrl=new URL(relativePath,document.baseURI).href;
- window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loading',category:entry.category,url:requestUrl};
+ window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loading',category,url:requestUrl,sourceId:rawId};
  const task=fetch(requestUrl,{cache:'no-store'}).then(r=>{
   if(!r.ok)throw new Error('HTTP '+r.status+'：'+requestUrl);
   return r.json();
@@ -44,7 +54,7 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
   for(const [actionName,actionData] of Object.entries(data.actions)){
    const frames={};
    for(const [frameKey,frameData] of Object.entries(actionData?.frames||{})){
-    const layers=(frameData?.layers||[]).map(l=>({...l,url:l.url||('gear/'+entry.category+'/'+l.png)})).filter(l=>l.url);for(const layer of layers){const owners=window.MAPLE_WZ_GEAR_IMAGE_OWNERS[layer.url]||(window.MAPLE_WZ_GEAR_IMAGE_OWNERS[layer.url]=[]);if(!owners.includes(id))owners.push(id);}
+    const layers=(frameData?.layers||[]).map(l=>({...l,url:l.url||('gear/'+category+'/'+l.png)})).filter(l=>l.url);for(const layer of layers){const owners=window.MAPLE_WZ_GEAR_IMAGE_OWNERS[layer.url]||(window.MAPLE_WZ_GEAR_IMAGE_OWNERS[layer.url]=[]);if(!owners.includes(id))owners.push(id);}
     if(layers.length){frames[String(frameKey)]=layers;layerCount+=layers.length;frameCount++;}
    }
    if(Object.keys(frames).length)bank[actionName]=frames;
@@ -59,15 +69,15 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
   ALPHA14_WZ_FRAMES[id]=bank;
   const base=bank.stand1?.['0']||bank.default?.['0']||bank.walk1?.['0']||Object.values(bank).find(x=>x?.['0'])?.['0']||[];
   const spriteLayers=wzCombineLayers(bank,base);
-  if(spriteLayers.length){extractedAppearanceById.set(id,{category:entry.category,spriteLayers});if(equippedItemRef&&typeof equippedItemRef==='object'){equippedItemRef.spriteLayers=spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}}
+  if(spriteLayers.length){extractedAppearanceById.set(id,{category,spriteLayers});extractedAppearanceById.set(rawId,{category,spriteLayers});if(equippedItemRef&&typeof equippedItemRef==='object'){equippedItemRef.spriteLayers=spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}}
   wzGearLoaded.add(id);
-  window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loaded',category:entry.category,url:requestUrl,actions:Object.keys(bank),frames:frameCount,layers:layerCount};
+  window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'loaded',category,url:requestUrl,sourceId:rawId,actions:Object.keys(bank),frames:frameCount,layers:layerCount};
   wzGearLoadPromises.delete(id);
   status('gearStatus','裝備素材已載入：WZ '+id+'（'+frameCount+' 個動作影格／'+layerCount+' 個圖層）。');
   drawAvatar();drawCreatorAvatar();return bank;
  }).catch(err=>{
   wzGearLoadPromises.delete(id);
-  window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'error',category:entry.category,url:requestUrl,error:String(err?.message||err)};
+  window.MAPLE_WZ_GEAR_DIAGNOSTICS[id]={status:'error',category,url:requestUrl,sourceId:rawId,error:String(err?.message||err)};
   console.warn('WZ gear animation load failed',id,err);
   status('gearStatus','裝備素材載入失敗：WZ '+id+'；'+String(err?.message||err));
   return null;
