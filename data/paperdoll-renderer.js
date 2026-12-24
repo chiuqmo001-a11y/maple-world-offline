@@ -33,7 +33,7 @@ function pickBaseFrame(data,action,frameIndex){
 function makeBase(action="stand1",frameIndex=0,actionData=null){
  const frame=pickBaseFrame(actionData,action,frameIndex);
  const body=frame.layers.find(x=>x.name==="body")||(BASE.body||[]).find(x=>x.name==="body")||(BASE.body||[])[0];
- const arms=frame.layers.filter(x=>x.name==="arm"||x.name==="armOverHair");
+ const arms=frame.layers.filter(x=>x.name==="arm"||x.name==="armOverHair"||x.name==="armOverHairBelowWeapon"||String(x.name||"").startsWith("armOverHair"));
  const head=(BASE.head||[]).find(x=>x.name==="head");
  if(!body||!head)return [];
  const bodyTL={x:-Number(body.origin?.x||0),y:-Number(body.origin?.y||0)},maps={};
@@ -121,13 +121,20 @@ async function renderOne(canvas,base,entries,action,frameIndex){
  const ctx=canvas.getContext("2d");if(!ctx)return;
  const anchors={};
  const baseLayers=base.slice();
- // Equipment navel anchors must attach to the torso, never to the animated arm.
- // Arm layers also expose a "navel" map, but that is a local arm pivot and
- // overwriting the body anchor makes clothing jump away during attacks.
- const anchorSource=baseLayers.find(layer=>layer.name==="body")||baseLayers[0];
- if(anchorSource){
-  const x=Number(anchorSource._x)||0,y=Number(anchorSource._y)||0;
-  const ox=Number(anchorSource.origin?.x)||0,oy=Number(anchorSource.origin?.y)||0;for(const [k,v] of Object.entries(anchorSource.maps||{}))anchors[k]={x:x+ox+(Number(v.x)||0),y:y+oy+(Number(v.y)||0)};
+ // Build a complete anchor table: torso anchors first, then head/face/hair
+ // anchors (brow, eye, ear, etc.). Never let arm pivots overwrite the torso.
+ const orderedAnchors=[
+  ...baseLayers.filter(layer=>layer.name==="body"),
+  ...baseLayers.filter(layer=>layer.name!=="body"&&!String(layer.name||"").toLowerCase().includes("arm")),
+  ...baseLayers.filter(layer=>String(layer.name||"").toLowerCase().includes("arm"))
+ ];
+ for(const layer of orderedAnchors){
+  const x=Number(layer._x)||0,y=Number(layer._y)||0;
+  const ox=Number(layer.origin?.x)||0,oy=Number(layer.origin?.y)||0;
+  for(const [k,v] of Object.entries(layer.maps||{})){
+   if(anchors[k])continue;
+   anchors[k]={x:x+ox+(Number(v.x)||0),y:y+oy+(Number(v.y)||0)};
+  }
  }
  const all=baseLayers.map(l=>({...l,_url:l.url,_order:Number(l.order)||0,_base:true}));
  const pending=[];
