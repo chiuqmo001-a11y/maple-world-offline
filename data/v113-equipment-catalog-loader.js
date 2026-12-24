@@ -39,7 +39,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id),path=gearSourcePath(src.category,src.wz_id);
   const slot=verifiedFormalSlots[String(src.slot_group||"")];
-  for(const list of [resources.items,resources.equipment]){
+  for(const list of [resources.items,resources.equipment,root.ordinaryEquipment||[]]){
    for(const item of list){
     if(String(item?.id)!==id)continue;
     item.sourceId=String(src.wz_id).padStart(8,"0");item.wzId=String(src.wz_id);
@@ -73,8 +73,8 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   item.wzCategory=String(row.category||"");
   item.sourceId=String(row.wz_id||"");
   item.wzId=String(row.wz_id||"");
-  item.spriteJsonPath="gear/"+String(row.category||"")+"/items/"+String(row.wz_id||"").padStart(8,"0")+".json";
-  item.spriteStatus="available";
+  item.spriteJsonPath=gearSourcePath(row.category,row.wz_id);
+  item.spriteStatus=item.spriteJsonPath?"available":"catalog-only";
   legacySlotsReconciled++;
  }
  // Legacy starter item v113-item-2 is the original white maple headband record.
