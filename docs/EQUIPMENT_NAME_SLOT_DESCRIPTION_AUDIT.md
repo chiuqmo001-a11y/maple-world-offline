@@ -1,0 +1,69 @@
+# Equipment Name, Slot, and Description Audit — 2026-12-24
+
+## Scope and source counts
+
+Audited the equipment metadata currently loaded by the game branch:
+- Legacy in-game equipment records: 1,825.
+- Canonical v113 EMS ordinary equipment catalog: 2,942.
+- v113 EMS cash-fashion catalog: 3,807.
+
+The canonical ordinary catalog has zero rows where its `category` and `slot_group` disagree across the 11 supported equipment groups.
+
+The legacy in-game list contains 29 clear name/slot conflicts. Twenty-seven have an exact or near-exact name match in the canonical ordinary catalog, whose category confirms the corrected slot. Two additional corrections are strongly indicated by their item names, but should be checked against the original WZ string/category before being treated as source-verified.
+
+## Corrected legacy slot assignments
+
+| Legacy item ID | Display name | Old slot | Correct slot | Verification |
+|---|---|---|---|---|
+| v113-item-4 | 黃髮帶 | coatId | capId | Canonical catalog: Cap |
+| v113-item-5 | 黑髮帶 | coatId | capId | Same item family |
+| v113-item-6 | 藍髮帶 | coatId | capId | Same item family |
+| v113-item-7 | 綠髮帶 | coatId | capId | Same item family |
+| v113-item-8 | 紅髮帶 | coatId | capId | Same item family |
+| v113-item-208 | 紅色西麗斯斗篷 | coatId | capeId | Canonical catalog: Cape |
+| v113-item-434 | 馬爾斯藍拳套 | coatId | gloveId | Canonical catalog: Glove |
+| v113-item-435 | 馬爾斯紅拳套 | coatId | gloveId | Same item family |
+| v113-item-436 | 馬爾斯黑拳套 | coatId | gloveId | Same item family |
+| v113-item-437 | 馬爾斯綠拳套 | coatId | gloveId | Same item family |
+| v113-item-573 | 銀連帽弓箭手服 | capId | coatId | Canonical catalog: Coat |
+| v113-item-574 | 綠連帽弓箭手服 | capId | coatId | Canonical catalog: Coat |
+| v113-item-644 | 藍貴族禮服 | coatId | longcoatId | Canonical catalog: Longcoat |
+| v113-item-645 | 紅貴族禮服 | coatId | longcoatId | Same item family |
+| v113-item-646 | 綠貴族禮服 | coatId | longcoatId | Same item family |
+| v113-item-800 | 黑黃金法冠 | coatId | capId | Canonical catalog: Cap |
+| v113-item-801 | 火黃金法冠 | coatId | capId | Same item family |
+| v113-item-802 | 水黃金法冠 | coatId | capId | Same item family |
+| v113-item-803 | 土黃金法冠 | coatId | capId | Same item family |
+| v113-item-809 | 紅神聖之冠 | coatId | capId | Canonical catalog: Cap |
+| v113-item-810 | 藍神聖之冠 | coatId | capId | Same item family |
+| v113-item-811 | 黑神聖之冠 | coatId | capId | Same item family |
+| v113-item-890 | 黑妖精禮服 | coatId | longcoatId | Canonical catalog: Longcoat |
+| v113-item-891 | 藍妖精禮服 | coatId | longcoatId | Same item family |
+| v113-item-892 | 紅妖精禮服 | coatId | longcoatId | Same item family |
+| v113-item-893 | 朱紅妖精禮服 | coatId | longcoatId | Same item family |
+| v113-item-894 | 白妖精禮服 | coatId | longcoatId | Same item family |
+| v113-item-150 | 神盾耳環 | shieldId | accessoryId | Name-based correction; original WZ record still needs direct review |
+| v113-item-1809 | 加固皮手套 | weaponId | gloveId | Name-based correction; original WZ record still needs direct review |
+
+## Description audit
+
+The legacy `resources.items` list contains 1,825 equipment records, but 1,815 have an empty `desc` / `description` field; only 10 contain text. The canonical ordinary equipment JSON primarily contains stats and requirements, not localized descriptive prose.
+
+Therefore, empty descriptions must not be filled with invented flavor text. A later description pass must retrieve the actual EMS v113 String.wz item descriptions and preserve the source wording, while keeping stats and slot data separate.
+
+## Cash-fashion catalog
+
+The cash-fashion catalog contains 3,807 records across Cap, Accessory, Cape, Coat, Longcoat, Pants, Shoes, Glove, Ring, Shield, Weapon, Face, Hair, PetEquip, and TamingMob. Its slot mapping must use the source category and WZ slot metadata together. In particular, face/hair, pet equipment, mounts, and accessory subtypes are not interchangeable with the 11 character fashion overlay slots.
+
+The 11-slot fashion overlay only accepts the 11 supported body-equipment slots. Face and hair remain creator appearance choices unless a separately designed feature explicitly supports cosmetic replacement for them.
+
+## Code change
+
+`data/v113-equipment-catalog-loader.js` now applies the 29 explicit legacy slot corrections before the records are exposed to the rest of the game. This does not rename items, alter item IDs, modify stats, or remove inventory entries.
+
+## Remaining verification
+
+- Compare the two name-based corrections (v113-item-150 and v113-item-1809) with original EMS v113 WZ strings/category data.
+- Retrieve the original String.wz descriptions; do not synthesize missing text.
+- Run equip/bag/shop tests after loading the corrected metadata.
+- Check every fashion row's mapped slot against its original WZ `islot`/`vslot` and sprite folder before claiming the fashion catalog is fully verified.
