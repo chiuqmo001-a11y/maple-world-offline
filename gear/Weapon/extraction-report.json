@@ -1,0 +1,17 @@
+{
+  "title": "楓葉森林 Weapon 01432800 系列原始動作匯出",
+  "source": "Character.wz EMS v113",
+  "items": ["01432800", "01432801", "01432802"],
+  "sourceFramesPerItem": 39,
+  "sourceFramesTotal": 117,
+  "uolReferencesPerItem": 6,
+  "missingCanvasFrames": 0,
+  "sourceActions": ["walk2", "stand2", "alert", "swingT2", "swingP1", "swingP2", "swingPF", "stabT1", "stabT2", "stabTF", "proneStab", "prone", "fly", "jump"],
+  "sourceMetadata": ["origin", "map.hand", "map.navel", "z", "source WZ path", "UOL reference path", "PNG width", "PNG height"],
+  "actionAliases": {
+    "stand1": "stand2 (Character.wz info.stand=2)",
+    "walk1": "walk2 (Character.wz info.walk=2)",
+    "swingT1": "swingT2 (Character.wz info.attack=2)"
+  },
+  "note": "Aliases point to original WZ frames; no synthetic frames were generated. Three lossless PNG atlases and per-frame source PNGs are included in the companion export package."
+}
