@@ -114,7 +114,7 @@ for(const fashionId of Object.values(fashionState.equipped||{})){
  const wanted=String(actionState.active?actionState.action||'stand1':'stand1');
  const actions=fashionData.actions||{};
  const actionName=actions[wanted]?wanted:(actions.stand1?'stand1':(actions.default?'default':(actions.walk1?'walk1':Object.keys(actions)[0]||'')));
- const frames=actions[actionName]?.frames||{},frameKeys=Object.keys(frames).filter(k=>/^\\d+$/.test(k)).sort((a,b)=>Number(a)-Number(b));
+ const frames=actions[actionName]?.frames||{},frameKeys=Object.keys(frames).filter(k=>/^\d+$/.test(k)).sort((a,b)=>Number(a)-Number(b));
  if(!frameKeys.length)continue;
  const bodyFrameCount=(MAPLE_MAP_BODY_ACTIONS.actions?.[wanted]||[]).length||1;
  const bodyFrame=actionState.active?Math.max(0,Number(actionState.frame)||0):0;
