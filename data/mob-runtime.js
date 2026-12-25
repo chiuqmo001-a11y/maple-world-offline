@@ -9,11 +9,12 @@ const storage='mapleForestFormalGearTestAlpha8',images=new Map();
 let bagPage=0,catalogPage=0;const PAGE_SIZE=60;
 function addPager(host,page,total,setPage){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(pages<=1)return;const bar=document.createElement('div');bar.className='toolbar';bar.style.cssText='display:flex;justify-content:center;align-items:center;gap:10px;padding:10px';const prev=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');prev.textContent='上一頁';next.textContent='下一頁';prev.disabled=page<=0;next.disabled=page>=pages-1;label.textContent=(page+1)+' / '+pages+' 頁（共 '+total+' 件）';prev.onclick=()=>setPage(page-1);next.onclick=()=>setPage(page+1);bar.append(prev,label,next);host.append(bar);}
 const findItem=id=>{
- const key=String(id),normalized=key.replace(/^0+(?=\d)/,'');
- const lists=[R.equipment||[],R.items||[],D.ordinaryEquipment||[],D.wzAppearance?.catalog||[]];
- return byId.get(key)||wzById.get(key)||lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||'').replace(/^0+(?=\d)/,'')===normalized)).find(Boolean)||null;
-};
-// Alpha8 PaperDollAdapter: only bind an ordinary item when name + slot match exactly
+  const key=String(id),rawKey=key.replace(/^v113-wz-/,'');
+  const normalized=rawKey.replace(/^0+(?=\d)/,'');
+  const lists=[R.equipment||[],R.items||[],D.ordinaryEquipment||[],window.MAPLE_V113_CANONICAL_EQUIPMENT||[],D.wzAppearance?.catalog||[]];
+  return byId.get(key)||byId.get(rawKey)||wzById.get(key)||lists.map(list=>list.find(x=>String(x.id)===rawKey)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||'').replace(/^0+(?=\d)/,'')===normalized)).find(Boolean)||null;
+ };
+ // Alpha8 PaperDollAdapter: only bind an ordinary item when name + slot match exactly
 // and the source record is unique. Never infer a sprite from an icon or a similar name.
 const ordinaryAppearanceById=new Map();
 for(const appearance of R.equipment||[]){
@@ -77,7 +78,7 @@ function previewLayers(item,slot){const id=String(item?.id||'');const bank=ALPHA
 function loadExtractedLayers(){for(const item of D.ordinaryEquipment||[]){if(Array.isArray(item.spriteLayers)&&item.spriteLayers.length){extractedAppearanceById.set(String(item.id),{category:item.wzCategory||item.slot,spriteLayers:item.spriteLayers});continue}try{const raw=localStorage.getItem('mapleAlpha8Extracted_'+item.id);if(!raw)continue;const saved=JSON.parse(raw);if(Array.isArray(saved?.layers)&&saved.layers.length)extractedAppearanceById.set(String(item.id),{category:item.wzCategory||item.slot,spriteLayers:saved.layers});else if(saved?.dataUrl&&saved?.maps)extractedAppearanceById.set(String(item.id),{category:item.wzCategory||item.slot,spriteLayers:[{url:saved.dataUrl,maps:saved.maps,origin:{x:0,y:0},w:saved.w,h:saved.h,z:saved.z,order:saved.order}]})}catch(e){}}}
 function status(id,msg){const el=$(id);if(el)el.textContent=msg||''}
 function save(){try{localStorage.setItem(storage,JSON.stringify(state));status('homeStatus','已保存到本機。')}catch(e){status('homeStatus','瀏覽器未允許本機儲存；目前畫面仍已即時更新。')}}
-function load(){try{const x=JSON.parse(localStorage.getItem(storage)||'null');if(x&&typeof x==='object'){state.name=x.name||state.name;state.level=Number(x.level)||1;state.exp=Number(x.exp)||0;state.gold=Number(x.gold)||50000;state.maxHp=Math.max(1,Number(x.maxHp)||100);state.hp=Number.isFinite(Number(x.hp))?Math.max(0,Math.min(state.maxHp,Number(x.hp))):state.maxHp;state.maxMp=Math.max(1,Number(x.maxMp)||100);state.mp=Number.isFinite(Number(x.mp))?Math.max(0,Math.min(state.maxMp,Number(x.mp))):state.maxMp;state.baseAtk=Number(x.baseAtk)||4;state.inventory=Array.isArray(x.inventory)?x.inventory:[];state.equipped=x.equipped&&typeof x.equipped==='object'?x.equipped:{};state.hair=x.hair||state.hair;state.face=x.face||state.face;state.gender=x.gender==='female'?'female':'male';state.starterKitClaimed=x.starterKitClaimed===true;}const cleanKey=storage+'_ordinaryGearCleaned_v1';if(localStorage.getItem(cleanKey)!=='1'){state.inventory=[];state.equipped={};localStorage.setItem(cleanKey,'1');save();status('bagStatus','舊背包與舊穿戴裝備已清空，準備接入原版普通裝備。');}}catch(e){state.inventory=[];state.equipped={};}}
+function load(){try{const x=JSON.parse(localStorage.getItem(storage)||'null');if(x&&typeof x==='object'){state.name=x.name||state.name;state.level=Number(x.level)||1;state.exp=Number(x.exp)||0;state.gold=Number(x.gold)||50000;state.maxHp=Math.max(1,Number(x.maxHp)||100);state.hp=Number.isFinite(Number(x.hp))?Math.max(0,Math.min(state.maxHp,Number(x.hp))):state.maxHp;state.maxMp=Math.max(1,Number(x.maxMp)||100);state.mp=Number.isFinite(Number(x.mp))?Math.max(0,Math.min(state.maxMp,Number(x.mp))):state.maxMp;state.baseAtk=Number(x.baseAtk)||4;state.inventory=Array.isArray(x.inventory)?x.inventory:[];state.equipped=x.equipped&&typeof x.equipped==='object'?x.equipped:{};for(const [slot,id] of Object.entries(state.equipped))if(id)state.equipped[slot]=String(id).replace(/^v113-wz-/,'');state.hair=x.hair||state.hair;state.face=x.face||state.face;state.gender=x.gender==='female'?'female':'male';state.starterKitClaimed=x.starterKitClaimed===true;}const cleanKey=storage+'_ordinaryGearCleaned_v1';if(localStorage.getItem(cleanKey)!=='1'){state.inventory=[];state.equipped={};localStorage.setItem(cleanKey,'1');save();status('bagStatus','舊背包與舊穿戴裝備已清空，準備接入原版普通裝備。');}}catch(e){state.inventory=[];state.equipped={};}}
 const genderRequirement=item=>{if(!item)return'both';if(item.gender==='male'||item.gender==='female')return item.gender;const n=String(item.name||'');if(/^男生/.test(n))return'male';if(/^女生/.test(n)||/女貴族服/.test(n))return'female';return'both'};const genderText=item=>genderRequirement(item)==='male'?'男性限定':genderRequirement(item)==='female'?'女性限定':'未標示性別限制';const genderAllowed=item=>{const g=genderRequirement(item);return g==='both'||g===(state.gender||'male')};const reconcileGenderEquipment=()=>{for(const [slot,id] of Object.entries(state.equipped)){const item=findItem(id);if(item&&!genderAllowed(item)){state.inventory.push({id:String(id),type:'equipment'});delete state.equipped[slot];}}};const slotName=s=>SLOT.find(x=>x[0]===s)?.[1]||s;
 function stats(){const out={atk:0,def:0,STR:0,DEX:0};for(const id of Object.values(state.equipped)){const x=findItem(id);if(x)for(const k of Object.keys(out))out[k]+=Number(x[k]||0)}return out}
 function renderSlots(){const host=$('gearGrid');host.replaceChildren();for(const [slot,label] of SLOT){const item=findItem(state.equipped[slot]),cell=document.createElement('div');cell.className='slot'+(item?'':' empty');const a=document.createElement('div'),b=document.createElement('div');a.className='slotname';a.textContent=label;b.className='itemname';b.textContent=item?item.name+'（ID '+(item.sourceId||item.id)+'）':'空';cell.append(a,b);if(item){const btn=document.createElement('button');btn.textContent='卸下';btn.onclick=()=>unequip(slot);cell.append(btn)}host.append(cell)}const s=stats();$('gearAtk').textContent=s.atk;$('gearDef').textContent=s.def;$('gearStr').textContent=s.STR;$('gearDex').textContent=s.DEX;$('atk').textContent=state.baseAtk+s.atk;$('gold').textContent=Number(state.gold).toLocaleString();$('level').textContent=state.level;$('hp').textContent=state.hp+' / '+state.maxHp}
@@ -191,7 +192,7 @@ async function extractSixOrdinary(){
 
 function renderCounts(){const c=$('catalogCounts');c.innerHTML='';for(const [k,v] of Object.entries(R)){const e=document.createElement('div');e.className='stat';e.textContent=({equipment:'裝備',items:'道具',monsters:'怪物',skills:'技能',quests:'任務',jobs:'職業'}[k]||k)+'：'+v.length;c.append(e)}const wz=document.createElement('div');wz.className='stat';wz.textContent='已核實原版普通裝備（cash=0）：'+(D.ordinaryEquipment||[]).length;c.append(wz)}
 function render(){$('charName').value=state.name;renderSlots();renderBag();renderCatalog();renderCounts();renderCreatorOptions();drawAvatar();const hpEl=$('hp'),lvEl=$('level'),goldEl=$('gold'),atkEl=$('atk');if(hpEl)hpEl.textContent=Math.max(0,Number(state.hp)||0)+' / '+Math.max(1,Number(state.maxHp)||1);if(lvEl)lvEl.textContent=Number(state.level)||1;const expEl=$('exp');if(expEl)expEl.textContent=Math.max(0,Number(state.exp)||0).toLocaleString();if(goldEl)goldEl.textContent=Number(state.gold||0).toLocaleString();if(atkEl)atkEl.textContent=Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0));if(typeof updateMapleActionStatus==='function'){if(!isMapleCoatEquipped())stopMapleAction();updateMapleActionStatus();}}
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));requestAnimationFrame(()=>{if(b.dataset.tab==='creator')drawCreatorAvatar();if(b.dataset.tab==='home')drawAvatar('avatar',true);});});
 $('creatorGender').addEventListener('click',e=>{const b=e.target.closest('button[data-gender]');if(!b)return;state.gender=b.dataset.gender;reconcileGenderEquipment();save();render();renderCreatorGender();status('creatorStatus','已選擇'+(state.gender==='female'?'女':'男')+'性角色；不符合性別限制的已知裝備已退回背包。');});
 $('createCharacterBtn').onclick=()=>{
  state.name=$('creatorName').value.trim()||'冒險者';
@@ -223,11 +224,18 @@ $('createCharacterBtn').onclick=()=>{
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
  status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
 };
-$('randomAppearanceBtn').onclick=()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();status('creatorStatus','已隨機選擇臉型與髮型。');};$('creatorName').oninput=()=>{const v=$('creatorName').value;if(v.length<=12)state.name=v||'冒險者';};
+$('randomAppearanceBtn').onclick=()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();requestAnimationFrame(drawCreatorAvatar);status('creatorStatus','已隨機選擇臉型與髮型。');};$('creatorName').oninput=()=>{const v=$('creatorName').value;if(v.length<=12)state.name=v||'冒險者';};
 $('saveBtn').onclick=()=>{state.name=$('charName').value.trim()||'冒險者';save();render()};$('charName').onchange=()=>{state.name=$('charName').value.trim()||'冒險者';save()};$('importAllOrdinary').onclick=importAllOrdinary;$('bagSearch').oninput=()=>{bagPage=0;renderBag()};$('bagFilter').onchange=()=>{bagPage=0;renderBag()};$('catalogSearch').oninput=()=>{catalogPage=0;renderCatalog()};$('catalogType').onchange=()=>{catalogPage=0;renderCatalog()};
 $('addDemo').hidden=true; $('extractSix').onclick=extractSixOrdinary;
 // Formal map combat is owned by map-progression-runtime.js; preview moved to monster-preview.html.
 load();loadExtractedLayers();
+ function normalizeCreatorAppearance(){
+  const hair=C.hair.find(x=>D.wzHair?.[String(x.id)])||C.hair[0];
+  const face=C.faces.find(x=>D.wzFace?.[String(x.id)])||C.faces[0];
+  if(hair)state.hair=String(hair.id);
+  if(face)state.face=String(face.id);
+ }
+ normalizeCreatorAppearance();
 function setPreviewFrame(kind,n){if(kind==='armor')armorPoseFrame=n;else weaponPoseFrame=n;drawAvatar();const el=document.getElementById('frameStatus');if(el)el.textContent='畫格測試：裝備站姿 '+(armorPoseFrame+1)+'／武器動作 '+(weaponPoseFrame+1)+'。此為素材畫格切換測試；下方可選擇 1040017 的完整 WZ 動作。';}
 for(let i=0;i<3;i++){const a=document.getElementById('armorFrame'+i),w=document.getElementById('weaponFrame'+i);if(a)a.addEventListener('click',()=>setPreviewFrame('armor',i));if(w)w.addEventListener('click',()=>setPreviewFrame('weapon',i));}
 const mapleActionSelect=document.getElementById('mapleActionSelect');const mapleActionStatus=document.getElementById('mapleActionStatus');const mapleActionNames=Object.keys(ALPHA14_WZ_FRAMES['1040017']||{});if(mapleActionSelect){mapleActionSelect.innerHTML=mapleActionNames.map(a=>`<option value="${a}">${a}（${Object.keys(ALPHA14_WZ_FRAMES['1040017'][a]).length}格）</option>`).join('');mapleActionSelect.value='stand1';mapleActionSelect.addEventListener('change',()=>{mapleAction=mapleActionSelect.value;mapleActionFrame=0;drawAvatar();updateMapleActionStatus();});}
@@ -255,17 +263,17 @@ window.MapleForestCharacterState={
  getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
 };
 function inventoryRows(){
- const rows=new Map();
- for(const entry of state.inventory||[]){
-  const id=String(entry?.id||entry?.itemId||'');if(!id)continue;
-  const item=findItem(id),row=rows.get(id)||{itemId:id,name:item?.name||entry?.name||id,amount:0,questName:entry?.source||entry?.questName||'系統'};
-  row.amount++;rows.set(id,row);
+  const rows=new Map();
+  for(const entry of state.inventory||[]){
+   const id=String(entry?.id||entry?.itemId||'').replace(/^v113-wz-/,'');if(!id)continue;
+   const item=findItem(id),row=rows.get(id)||{itemId:id,name:item?.name||entry?.name||id,amount:0,questName:entry?.source||entry?.questName||'系統'};
+   row.amount++;rows.set(id,row);
+  }
+  return [...rows.values()];
  }
- return [...rows.values()];
-}
-window.MapleForestInventory={
+ window.MapleForestInventory={
  getItems:inventoryRows,
- getItem:id=>({amount:(state.inventory||[]).filter(x=>String(x?.id||x?.itemId||'')===String(id)).length}),
+ getItem:id=>({amount:(state.inventory||[]).filter(x=>String(x?.id||x?.itemId||'').replace(/^v113-wz-/,'')===String(id).replace(/^v113-wz-/,'')).length}),
  addItem(id,amount=1,source='系統'){
   const key=String(id||''),item=findItem(key),count=Math.max(1,Math.floor(Number(amount)||1));
   if(!item)return {ok:false,message:'找不到這件道具的資料。'};
@@ -285,7 +293,7 @@ window.MapleForestInventory={
  removeItem(id,amount=1){
   const key=String(id||''),count=Math.max(1,Math.floor(Number(amount)||1));
   let left=count;
-  for(let i=state.inventory.length-1;i>=0&&left>0;i--){if(String(state.inventory[i]?.id||state.inventory[i]?.itemId||'')===key){state.inventory.splice(i,1);left--;}}
+  for(let i=state.inventory.length-1;i>=0&&left>0;i--){if(String(state.inventory[i]?.id||state.inventory[i]?.itemId||'').replace(/^v113-wz-/,'')===key.replace(/^v113-wz-/,'')){state.inventory.splice(i,1);left--;}}
   if(left>0)return {ok:false,message:'背包數量不足，無法扣除。'};
   save();render();window.dispatchEvent(new CustomEvent('mapleforest:inventory-changed',{detail:{itemId:key,amount:-count}}));
   return {ok:true,message:'已從背包扣除。'};
