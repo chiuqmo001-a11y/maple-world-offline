@@ -231,10 +231,10 @@ $('addDemo').hidden=true; $('extractSix').onclick=extractSixOrdinary;
 // Formal map combat is owned by map-progression-runtime.js; preview moved to monster-preview.html.
 load();loadExtractedLayers();
  function normalizeCreatorAppearance(){
-  const hair=C.hair.find(x=>D.wzHair?.[String(x.id)])||C.hair[0];
-  const face=C.faces.find(x=>D.wzFace?.[String(x.id)])||C.faces[0];
-  if(hair)state.hair=String(hair.id);
-  if(face)state.face=String(face.id);
+  const validHair=C.hair.some(x=>String(x.id)===String(state.hair)&&!!D.wzHair?.[String(x.id)]);
+  const validFace=C.faces.some(x=>String(x.id)===String(state.face)&&!!D.wzFace?.[String(x.id)]);
+  if(!validHair){const hair=C.hair.find(x=>D.wzHair?.[String(x.id)])||C.hair[0];if(hair)state.hair=String(hair.id);}
+  if(!validFace){const face=C.faces.find(x=>D.wzFace?.[String(x.id)])||C.faces[0];if(face)state.face=String(face.id);}
  }
  normalizeCreatorAppearance();
 function setPreviewFrame(kind,n){if(kind==='armor')armorPoseFrame=n;else weaponPoseFrame=n;drawAvatar();const el=document.getElementById('frameStatus');if(el)el.textContent='畫格測試：裝備站姿 '+(armorPoseFrame+1)+'／武器動作 '+(weaponPoseFrame+1)+'。此為素材畫格切換測試；下方可選擇 1040017 的完整 WZ 動作。';}
