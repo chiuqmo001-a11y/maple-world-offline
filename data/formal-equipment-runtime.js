@@ -78,12 +78,17 @@ function unequip(slotId){
 function totals(){const out={atk:0,def:0,str:0,dex:0};for(const id of Object.values(state.equipped)){const x=id&&find(id);if(!x)continue;out.atk+=Number(x.atk??x.incPAD)||0;out.def+=Number(x.def??x.incPDD)||0;out.str+=Number(x.STR??x.str??x.incSTR)||0;out.dex+=Number(x.DEX??x.dex??x.incDEX)||0;}return out;}
 function renderGear(){
  const grid=$("gearGrid");if(!grid)return;grid.textContent="";
- for(const slot of slots){const id=state.equipped[slot.id],item=id&&find(id),card=document.createElement("div");card.className="item";
- const title=document.createElement("b");title.textContent=slot.label+"｜"+(item?.name||"未裝備");
- const meta=document.createElement("small");meta.textContent=item?"攻擊 "+(Number(item.atk??item.incPAD)||0)+"｜防禦 "+(Number(item.def??item.incPDD)||0)+"｜"+String(item.rarity||"普通裝備"):"此格尚未穿戴";
- card.append(title,meta);
- if(item){const btn=document.createElement("button");btn.type="button";btn.textContent="卸下";btn.addEventListener("click",()=>{const r=unequip(slot.id);notify(r.message);});card.appendChild(btn);}
- grid.appendChild(card);
+ const count=$("gearSlotCount");
+ if(count)count.textContent="正式裝備欄位：11 / 11 格（全部欄位均可獨立穿戴與卸下）";
+ for(const slot of slots){
+  const id=state.equipped[slot.id],item=id&&find(id),card=document.createElement("div");
+  card.className="slot"+(item?"":" empty");card.dataset.slotId=slot.id;
+  const name=document.createElement("span");name.className="slotname";name.textContent=slot.label;
+  const title=document.createElement("span");title.className="itemname";title.textContent=item?.name||"未裝備";
+  const meta=document.createElement("small");meta.textContent=item?"攻擊 "+(Number(item.atk??item.incPAD)||0)+"｜防禦 "+(Number(item.def??item.incPDD)||0):"此格尚未穿戴";
+  card.append(name,title,meta);
+  if(item){const btn=document.createElement("button");btn.type="button";btn.textContent="卸下";btn.addEventListener("click",()=>{const r=unequip(slot.id);notify(r.message);});card.appendChild(btn);}
+  grid.appendChild(card);
  }
  const t=totals();for(const [id,v] of [["gearAtk",t.atk],["gearDef",t.def],["gearStr",t.str],["gearDex",t.dex]])if($(id))$(id).textContent=String(Math.round(v*100)/100);
 }
