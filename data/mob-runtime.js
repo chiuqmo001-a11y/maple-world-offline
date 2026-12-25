@@ -82,7 +82,7 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
   if(cached?.spriteLayers?.length&&equippedItemRef&&typeof equippedItemRef==='object'&&!equippedItemRef.spriteLayers?.length){equippedItemRef.spriteLayers=cached.spriteLayers;equippedItemRef.spriteVerified=true;equippedItemRef.spriteStatus='loaded';}
   return Promise.resolve(ALPHA14_WZ_FRAMES[id]||null);
  }
- if(!category||(!entry&&!itemPath&&!/^\\d+$/.test(id)))return Promise.resolve(null);
+ if(!category||(!entry&&!itemPath&&!/^\d+$/.test(id)))return Promise.resolve(null);
  if(wzGearLoadPromises.has(id))return wzGearLoadPromises.get(id);
  const relativePath=itemPath||('gear/'+category+'/items/'+fileId+'.json');
  const requestUrl=new URL(relativePath,document.baseURI).href;
