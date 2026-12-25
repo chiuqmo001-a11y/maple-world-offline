@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={query:"",filter:"all"};
+const state={query:"",filter:"all",page:0,pageSize:60};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=Array.isArray(data.items)?data.items:[];
 const find=id=>items.find(x=>String(x.id)===String(id))||null;
@@ -22,8 +22,9 @@ function render(){
   const q=state.query.toLowerCase();
   return !q||String(row.name||"").toLowerCase().includes(q)||String(row.itemId||"").toLowerCase().includes(q);
  });
+ const pages=Math.max(1,Math.ceil(filtered.length/state.pageSize));state.page=Math.min(state.page,pages-1);const visible=filtered.slice(state.page*state.pageSize,(state.page+1)*state.pageSize);
  if(!filtered.length){list.textContent="目前沒有符合條件的共用背包道具。任務獎勵、怪物掉落及商店購買都會顯示在這裡。";}
- for(const row of filtered){
+ for(const row of visible){
   const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
@@ -33,28 +34,28 @@ function render(){
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message|| (result.ok?"使用成功":"使用失敗");render();});
    entry.appendChild(use);
   }else if(item?.type==="equipment"){
-   const note=document.createElement("small");note.textContent="正式裝備：穿戴控制器尚未完成共用背包接線";entry.appendChild(note);
+   const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
   }
   list.appendChild(entry);
  }
- if(status)status.textContent="共用背包道具："+rows.length+" 種｜任務、狩獵與商店來源同步顯示。";
+ if(filtered.length>state.pageSize){
+  const bar=document.createElement("div");bar.className="toolbar";
+  const prev=document.createElement("button"),label=document.createElement("span"),next=document.createElement("button");
+  prev.type="button";next.type="button";prev.textContent="上一頁";next.textContent="下一頁";
+  prev.disabled=state.page<=0;next.disabled=state.page>=pages-1;
+  label.textContent=(state.page+1)+" / "+pages+" 頁（共 "+filtered.length+" 件）";
+  prev.addEventListener("click",()=>{state.page=Math.max(0,state.page-1);render();});
+  next.addEventListener("click",()=>{state.page=Math.min(pages-1,state.page+1);render();});
+  bar.append(prev,label,next);list.append(bar);
+ }
+ if(status)status.textContent="共用背包道具："+filtered.length+" 件｜顯示 "+Math.min(filtered.length,state.page*state.pageSize+1)+"–"+Math.min(filtered.length,(state.page+1)*state.pageSize)+"。";
+ window.dispatchEvent(new CustomEvent("mapleforest:bag-rendered"));
  const old=$("questRewardBag");if(old)old.remove();
 }
 function init(){
- $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;render();});
- window.addEventListener("mapleforest:catalog-ready",render);
- $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;render();});
- for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated"]){window.addEventListener(name,render);}
- const add=window.MapleForestInventory?.addItem;
- if(add&&!add.__bagBridgeWrapped){
-  const wrapped=function(...args){const result=add.apply(this,args);render();return result;};
-  wrapped.__bagBridgeWrapped=true;window.MapleForestInventory.addItem=wrapped;
- }
- const remove=window.MapleForestInventory?.removeItem;
- if(remove&&!remove.__bagBridgeWrapped){
-  const wrapped=function(...args){const result=remove.apply(this,args);render();return result;};
-  wrapped.__bagBridgeWrapped=true;window.MapleForestInventory.removeItem=wrapped;
- }
+ $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;state.page=0;render();});
+ $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;state.page=0;render();});
+ for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:inventory-changed","mapleforest:catalog-ready"]){window.addEventListener(name,render);}
  render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
