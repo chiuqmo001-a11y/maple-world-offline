@@ -1,6 +1,11 @@
 name: Install MapleForest equipment assets
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - equipment-system-fixed-v1
+    paths:
+      - .github/workflows/install-mapleforest-equipment-assets.yml
 
 permissions:
   contents: write
