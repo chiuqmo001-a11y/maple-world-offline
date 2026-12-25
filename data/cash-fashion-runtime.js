@@ -34,7 +34,7 @@ function buildRecords(data){
  const rows=Array.isArray(data?.items)?data.items:[];
  catalog=rows.map(src=>{
   const wz=String(src.item_id||"");if(!wz)return null;
-  const c=String(src.category||""),slot=slotFor(src),isRingEffect=c==="Weapon"&&String(src.islot||"")==="Ri";
+  const c=String(src.category||"");if(c==="PetEquip")return null;const slot=slotFor(src),isRingEffect=c==="Weapon"&&String(src.islot||"")==="Ri";
   const sf=folder[c]&& !isRingEffect?folder[c]:"";
   const spriteJsonPath=sf?"gear/"+sf+"/items/"+wz.padStart(8,"0")+".json":"";
   return {id:"v113-cash-"+wz,wzId:wz,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("時裝 "+wz),type:"fashion",category:"時裝",wzCategory:c,fashionRole:slot==="mount"?"mount":slot?"character-fashion":(c==="Hair"||c==="Face"?"creator-appearance":c==="PetEquip"?"pet-equipment":"unmapped"),slot, cash:1,isCash:true,islot:src.islot||"",vslot:src.vslot||"",spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:0,incMAD:0,incPDD:0,incMDD:0,incSTR:0,incDEX:0,incINT:0,incLUK:0};
@@ -68,7 +68,7 @@ function renderSlots(){
  for(const s of SLOT_DEFS){const id=state.equipped[s.id],item=id&&itemById(id),card=el("div","slot"+(item?"":" empty"));
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
-  if(s.id==="pet"&&!item)card.append(el("small","","Pet 本體尚未在目前 v113 時裝目錄中找到；PetEquip 是寵物裝備，不會冒充寵物。"));
+  if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
   if(s.id==="mount"&&!item)card.append(el("small","","坐騎資料來自 TamingMob 分類；騎乘動畫尚待接入。"));
   grid.append(card);
  }
@@ -101,7 +101,7 @@ function createUI(){
  const nav=$("nav"),button=el("button","","時裝工坊");button.dataset.tab="fashion";nav.append(button);
  const section=el("section","section");section.id="fashion";
  const panel=el("div","panel");panel.append(el("h2","","時裝工坊｜獨立 13 格"));
- panel.append(el("div","notice","時裝只改變外觀，不增加正式裝備屬性。正式裝備仍維持原本 11 格、原本背包與原本穿脫流程。時裝有獨立衣櫃與穿戴資料。"));
+ panel.append(el("div","notice","時裝只改變外觀，不增加正式裝備屬性。正式裝備仍維持原本 11 格、原本背包與原本穿脫流程。時裝有獨立衣櫃與穿戴資料。PetEquip 寵物裝備資料不匯入；寵物本體日後另開獨立寵物專區。"));
  const grid=el("div","slotgrid");grid.id="fashionSlotGrid";grid.style.marginTop="12px";panel.append(el("h3","","時裝穿戴欄位"),grid);
  const toolbar=el("div","toolbar");const search=el("input");search.id="fashionSearch";search.placeholder="搜尋時裝名稱或 WZ ID";search.oninput=()=>{query=search.value;page=0;renderLists();};
  const select=el("select");select.id="fashionCategory";for(const [v,t] of [["all","全部可穿戴時裝"],["Cap","帽子"],["Coat","上衣"],["Longcoat","套服"],["Pants","褲子"],["Shoes","鞋子"],["Glove","手套"],["Cape","披風"],["Shield","盾牌"],["Accessory","飾品"],["Ring","戒指"],["Weapon","武器"],["TamingMob","坐騎"]]){const o=el("option","",t);o.value=v;select.append(o);}select.onchange=()=>{category=select.value;page=0;renderLists();};
