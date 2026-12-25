@@ -3971,6 +3971,10 @@ function resetWorldMobInstances(){
  worldMobInstances=[];selectedWorldMob=null;
  // 依照每張 Map.wz 的 life[type=m] 原始配置生成；不再從全怪物圖鑑隨機抽怪.
  const lifeEntries=Object.values(current?.life||{}).filter(v=>v&&String(v.type)==='m'&&v.hide!==1);
+ const mapId=String(current?.id||''),mapProgress=(window.MAPWZ_MAP_PROGRESSION_INDEX?.maps||[]).find(v=>String(v.mapId)===mapId);
+ const indexedSpawns=window.MapleForestMapMonsterIndex?.getMap?.(mapId);
+ const progressionByMob=new Map((mapProgress?.monsters||[]).map(v=>[String(v.id),v]));
+ const spawnCountsByMob=new Map((indexedSpawns?.monsters||[]).map(v=>[String(v.mobId),Number(v.count)||0]));
  const missingMobIds=new Set();let missingLifeCount=0;
  for(let i=0;i<lifeEntries.length;i++){
   const life=lifeEntries[i],mobId=String(life.id??''),choice=candidatesById.get(mobId)||resolveMobAlias(mobId);
@@ -3981,8 +3985,8 @@ function resetWorldMobInstances(){
   const maxHp=Math.max(1,Number(record?.hp)||Math.max(25,Number(record?.level||1)*12));
   const spawnX=Number(life.x),spawnY=Number(life.cy??life.y);
   if(!Number.isFinite(spawnX)||!Number.isFinite(spawnY))continue;
-  const mapProgress=(window.MAPWZ_MAP_PROGRESSION_INDEX?.maps||[]).find(v=>String(v.mapId)===String(current?.id||''));const mapMonster=mapProgress?.monsters?.find(v=>String(v.id)===String(mobId));const mobLevel=Math.max(1,Number(record?.level)||Number(mapMonster?.level)||Number(choice.mob.level)||1);
-  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:spawnX,y:spawnY,phase:i*173,hp:maxHp,maxHp,level:mobLevel,name:record?.name||choice.mob.name||('怪物 '+mobId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+(i%8)*180,flashUntil:0,attackUntil:0,spawnData:{mapId:String(current?.id||''),mobId,lifeIndex:i,foothold:life.fh,mobTime:life.mobTime}});
+  const mapMonster=progressionByMob.get(mobId),indexedCount=spawnCountsByMob.get(mobId)||0;const mobLevel=Math.max(1,Number(record?.level)||Number(mapMonster?.level)||Number(choice.mob.level)||1);
+  worldMobInstances.push({uid:'wm'+i+'-'+mapId,mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:spawnX,y:spawnY,phase:i*173,hp:maxHp,maxHp,level:mobLevel,name:record?.name||choice.mob.name||('怪物 '+mobId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+(i%8)*180,flashUntil:0,attackUntil:0,spawnData:{mapId,mobId,lifeIndex:i,foothold:life.fh,mobTime:life.mobTime,indexedMapSpawnCount:indexedCount,progressionLevel:mapMonster?.level??null}});
  }
  if(missingMobIds.size)console.warn('[MapleForest] 此地圖缺少對應動畫素材，未以其他怪物替代：',String(current?.id||''),[...missingMobIds]);
  if(!worldMobInstances.length){
@@ -4490,6 +4494,8 @@ async function selectMap(id){
  }
  if(sequence!==mapLoadSequence)return;
  if(!current){status.textContent="地圖資料載入失敗：空白地圖";return;}
+ // 將每次實際載入的 Map.wz life[type=m] 登錄到既有怪物索引；索引只記錄原始出生點，不創造或替換怪物。
+ try{window.MapleForestMapMonsterIndex?.registerMap(current,selectedRecord,chineseMapName(selectedRecord));window.MAPLEFOREST_MAP_MONSTER_AUDIT=window.MapleForestMapMonsterIndex?.audit?.()||null;}catch(error){console.warn('[MapleForest] Map.wz 怪物索引登錄失敗',error);}
  updateOriginalMinimap(m,current);bounds=sceneBounds(current);footholds=allFootholds(current);mapFallBoundary=sceneFallBoundary(current,bounds);currentClimbLanes=buildClimbLanes(current);climbExitLock=0;
  const sp=spawnAt(current);entrySpawn={x:sp.x,y:sp.y};x=sp.x;y=sp.y;vx=vy=0;grounded=true;fallRespawnLock=0;resetWorldMobInstances();
  const WORLD_ZOOM=getWorldZoom();const viewW=canvas.width/WORLD_ZOOM,viewH=canvas.height/WORLD_ZOOM;
