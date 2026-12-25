@@ -265,6 +265,15 @@ window.MapleForestInventory={
   save();render();window.dispatchEvent(new CustomEvent('mapleforest:inventory-changed',{detail:{itemId:key,amount:count}}));
   return {ok:true,message:'已加入背包：'+(item.name||key)};
  },
+ addItems(ids,source='系統'){
+  let added=0;
+  for(const raw of Array.isArray(ids)?ids:[]){
+   const key=String(raw||''),item=findItem(key);if(!item)continue;
+   state.inventory.push({id:key,type:item.type||'equipment',source:String(source||'系統')});added++;
+  }
+  if(added){save();render();window.dispatchEvent(new CustomEvent('mapleforest:inventory-changed',{detail:{amount:added}}));}
+  return {ok:true,added,message:'已批次加入 '+added+' 件道具。'};
+ },
  removeItem(id,amount=1){
   const key=String(id||''),count=Math.max(1,Math.floor(Number(amount)||1));
   let left=count;
