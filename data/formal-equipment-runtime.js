@@ -95,49 +95,13 @@ function renderBag(){
  }
 }
 function render(){renderGear();renderBag();}
-async function importAll(){
- const inv=window.MapleForestInventory;
- if(!inv?.addItem){notify("共用背包尚未就緒。");return;}
- try{
-  if(window.MAPLE_V113_CATALOG_READY)await window.MAPLE_V113_CATALOG_READY;
-  const catalog=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
-  if(!Array.isArray(catalog)||!catalog.length){notify("普通裝備圖鑑尚未載入，未執行匯入。");return;}
-  const root=window.MAPLE_REBUILD_DATA||{},res=root.resources||{};
-  const all=[...(Array.isArray(res.equipment)?res.equipment:[]),...(Array.isArray(res.items)?res.items:[]),...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])];
-  const norm=value=>String(value||"").replace(/^0+(?=\d)/,"");
-  const byWz=new Map(),rows=[],seen=new Set();let missing=0;
-  for(const item of all){
-   const key=norm(item?.wzId||item?.sourceId);
-   if(!key||item?.type!=="equipment"||!slotOf(item))continue;
-   if(!byWz.has(key))byWz.set(key,[]);
-   byWz.get(key).push(item);
-  }
-  for(const src of catalog){
-   const wz=norm(src.wz_id);
-   const candidates=byWz.get(wz)||[];
-   const item=candidates.find(x=>/^v113-item-/.test(String(x.id)))||candidates.find(x=>String(x.id)==="v113-wz-"+String(src.wz_id))||candidates[0];
-   if(!item){missing++;continue;}
-   if(seen.has(String(item.id)))continue;
-   seen.add(String(item.id));rows.push(item);
-  }
-  if(!rows.length){notify("圖鑑中沒有可匯入的有效穿戴裝備；未將一般道具塞入背包。");return;}
-  let n=0;
-  if(typeof inv.addItems==="function")n=Number(inv.addItems(rows.map(item=>item.id),"圖鑑普通可穿戴裝備匯入").added)||0;
-  else for(const item of rows)if(inv.addItem(item.id,1,"圖鑑普通可穿戴裝備匯入").ok)n++;
-  notify("已依裝備圖鑑匯入可穿戴普通裝備 "+n+" 件；未匹配 "+missing+" 件，非裝備資料不匯入。");
-  window.MapleForestUnifiedBag?.refresh?.();render();
- }catch(error){console.error("普通裝備匯入失敗",error);notify("裝備圖鑑載入失敗，沒有執行匯入。");}
-}
-function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}const rows=slots.map(slot=>equipment.find(x=>slotOf(x)?.id===slot.id)).filter(Boolean);let n=0;if(typeof inv.addItems==="function")n=Number(inv.addItems(rows.map(item=>item.id),"11格穿戴測試").added)||0;else for(const item of rows)if(inv.addItem(item.id,1,"11格穿戴測試").ok)n++;notify("已加入 11 格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
 function init(){
- $("importAllOrdinary")?.addEventListener("click",importAll);
  window.addEventListener("mapleforest:catalog-ready",render);
  window.addEventListener("mapleforest:character-created",event=>{
   const runtime=event.detail?.equipped||{};state.equipped=empty();
   for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal))if(runtime[runtimeSlot])state.equipped[formalSlot]=String(runtime[runtimeSlot]);
   save();render();publish("character-created",null,null);
  });
- $("addDemo")?.addEventListener("click",addDemo);
  window.addEventListener("mapleforest:bag-rendered",renderBag);
  render();
 }

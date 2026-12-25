@@ -1,0 +1,80 @@
+/* Catalog-driven ordinary equipment selection.
+ * The WZ ordinary-equipment catalog is the source of truth; no bulk import path.
+ */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const PAGE_SIZE=50;
+const state={query:"",page:0};
+const slotLabels={hat:"帽子",top:"上衣",overall:"套服",pants:"褲子",shoes:"鞋子",gloves:"手套",cape:"披風",shield:"盾牌",accessory:"飾品",ring:"戒指",weapon:"武器"};
+const norm=value=>String(value??"").replace(/^0+(?=\\d)/,"");
+function resolveItem(src){
+ const root=window.MAPLE_REBUILD_DATA||{},resources=root.resources||{};
+ const all=[...(Array.isArray(resources.items)?resources.items:[]),...(Array.isArray(resources.equipment)?resources.equipment:[]),...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])];
+ const wz=norm(src.wz_id);
+ return all.find(item=>item?.type==="equipment"&&norm(item.wzId||item.sourceId)===wz&&String(item.slotGroup||"")===String(src.slot_group||""))
+  ||all.find(item=>String(item.id)==="v113-wz-"+String(src.wz_id)&&item?.type==="equipment")
+  ||null;
+}
+function addToBag(src){
+ const status=$("catalogStatus"),inv=window.MapleForestInventory,item=resolveItem(src);
+ if(!item||item.type!=="equipment"||!slotLabels[String(item.slotGroup||"")]){
+  if(status)status.textContent="這筆圖鑑資料尚未對應到有效的 11 格裝備欄位，沒有加入背包。";
+  return;
+ }
+ if(!inv?.addItem){if(status)status.textContent="共用背包尚未就緒，請稍後再試。";return;}
+ const result=inv.addItem(item.id,1,"資料圖鑑選取裝備");
+ if(!result?.ok){if(status)status.textContent=result?.message||"加入背包失敗。";return;}
+ if(status)status.textContent="已從資料圖鑑取得："+(item.name||src.name)+"（"+slotLabels[item.slotGroup]+"），可到背包按「穿戴」。";
+ window.MapleForestUnifiedBag?.refresh?.();
+ window.MapleForestEquipment?.refresh?.();
+}
+function render(){
+ const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");
+ if(!list)return;
+ const catalog=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
+ if(!Array.isArray(catalog)){list.textContent="裝備圖鑑載入中…";return;}
+ const query=state.query.trim().toLowerCase();
+ const filtered=catalog.filter(src=>{
+  const item=resolveItem(src),name=String(src.name||item?.name||"").toLowerCase();
+  return !query||name.includes(query)||String(src.wz_id||"").includes(query)||String(src.category||"").toLowerCase().includes(query)||String(src.slot_group||"").toLowerCase().includes(query);
+ });
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+ state.page=Math.max(0,Math.min(state.page,pages-1));
+ const visible=filtered.slice(state.page*PAGE_SIZE,(state.page+1)*PAGE_SIZE);
+ list.textContent="";
+ if(counts){counts.textContent="";const card=document.createElement("div");card.className="stat";card.textContent="普通裝備圖鑑："+catalog.length.toLocaleString()+" 件";counts.append(card);const current=document.createElement("div");current.className="stat";current.textContent="符合搜尋："+filtered.length.toLocaleString()+" 件";counts.append(current);}
+ if(!visible.length){list.textContent="沒有符合條件的圖鑑裝備。";if(status)status.textContent="請調整搜尋關鍵字。";return;}
+ for(const src of visible){
+  const item=resolveItem(src),card=document.createElement("div");card.className="item";
+  const title=document.createElement("b");title.textContent=String(src.name||item?.name||("WZ "+src.wz_id));
+  const meta=document.createElement("small");meta.textContent=(slotLabels[String(src.slot_group||"")]||String(src.slot_group||"未分類"))+"｜Lv."+String(src.reqLevel??item?.reqLevel??0)+"｜WZ "+String(src.wz_id);
+  const detail=document.createElement("small");detail.textContent="來源：Character.wz v113｜"+String(src.category||"普通裝備");
+  card.append(title,meta,detail);
+  const button=document.createElement("button");button.type="button";button.textContent="加入背包";button.disabled=!item||item.type!=="equipment"||!slotLabels[String(item.slotGroup||"")];button.addEventListener("click",()=>addToBag(src));card.append(button);
+  if(button.disabled){const unavailable=document.createElement("small");unavailable.textContent="尚未對應到可穿戴裝備資料";card.append(unavailable);}
+  list.append(card);
+ }
+ if(filtered.length>PAGE_SIZE){
+  const bar=document.createElement("div");bar.className="toolbar";
+  const prev=document.createElement("button"),label=document.createElement("span"),next=document.createElement("button");
+  prev.type="button";next.type="button";prev.textContent="上一頁";next.textContent="下一頁";prev.disabled=state.page===0;next.disabled=state.page>=pages-1;
+  label.textContent=(state.page+1)+" / "+pages+" 頁";
+  prev.addEventListener("click",()=>{state.page--;render();});next.addEventListener("click",()=>{state.page++;render();});
+  bar.append(prev,label,next);list.append(bar);
+ }
+ if(status)status.textContent="圖鑑裝備依 WZ 編號及 11 格部位顯示；每次只加入你選取的單件裝備。";
+}
+function init(){
+ $("catalogSearch")?.addEventListener("input",event=>{state.query=event.target.value;state.page=0;render();});
+ $("catalogType")?.addEventListener("change",event=>{
+  if(event.target.value==="equipment")render();
+  else {const list=$("catalogList"),status=$("catalogStatus");if(list)list.textContent="此項目不屬於普通裝備穿戴圖鑑。";if(status)status.textContent="只有「裝備」分類會提供 11 格穿戴操作；其他圖鑑資料不受影響。";}
+ });
+ if(window.MAPLE_V113_CATALOG_READY&&typeof window.MAPLE_V113_CATALOG_READY.then==="function"){
+  window.MAPLE_V113_CATALOG_READY.then(render).catch(error=>{console.error("裝備圖鑑載入失敗",error);const status=$("catalogStatus");if(status)status.textContent="裝備圖鑑載入失敗，請重新整理頁面。";});
+ }else render();
+ window.addEventListener("mapleforest:catalog-ready",render);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
