@@ -166,6 +166,46 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   if(embeddedAppearance?.spriteLayers?.length&&!item.spriteLayers?.length){item.spriteLayers=embeddedAppearance.spriteLayers;item.spriteVerified=true;item.spriteStatus="available-embedded";}
   resources.items.push(item);resources.equipment.push(item);if(Array.isArray(root.ordinaryEquipment))root.ordinaryEquipment.push(item);existing.add(id);ordinaryAdded++;
  }
+ // Canonicalize the WZ catalog onto the original ordinary-equipment records.
+ // Existing v113 ordinary records keep their original numeric IDs and sprite data;
+ // new WZ-only slots use the numeric WZ ID too. Never expose a parallel v113-wz-* item ID.
+ const canonicalSlotAliases={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const normalizeWzId=value=>String(value??"").replace(/^0+(?=\\d)/,"");
+ const originalRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
+ const canonicalEquipment=[];
+ for(const src of catalog.ordinary||[]){
+  const wzId=String(src.wz_id),normalized=normalizeWzId(wzId),slotGroup=String(src.slot_group||"");
+  const original=originalRows.find(x=>x&&x.type==="equipment"&&normalizeWzId(x.wzId||x.sourceId||x.id)===normalized);
+  const generatedId="v113-wz-"+wzId;
+  const generated=[...resources.items,...resources.equipment].find(x=>String(x?.id)===generatedId);
+  const item=original||generated;
+  if(!item)continue;
+  if(original&&generated&&original!==generated&&!Array.isArray(original.spriteLayers)&&Array.isArray(generated.spriteLayers))original.spriteLayers=generated.spriteLayers;
+  item.id=wzId;
+  item.type="equipment";item.category="原版普通裝備";item.cash=0;item.isCash=false;
+  item.wzId=wzId;item.sourceId=wzId.padStart(8,"0");item.wzCategory=String(src.category||"");
+  item.slotGroup=slotGroup;item.slot=canonicalSlotAliases[slotGroup]||item.slot||"";
+  item.reqLevel=Number(src.reqLevel)||Number(item.reqLevel)||0;
+  item.spriteJsonPath=gearSourcePath(src.category,wzId);
+  item.spriteStatus=item.spriteJsonPath?"available":(item.spriteLayers?.length?"available-embedded":"catalog-only");
+  for(const key of ["incPAD","incMAD","incPDD","incMDD","incSTR","incDEX","incINT","incLUK","incMHP","incMMP","incACC","incEVA","incSpeed","incJump"]){
+   if(item[key]==null)item[key]=Number(src[key])||0;
+  }
+  if(item.atk==null)item.atk=Number(src.incPAD)||0;
+  if(item.def==null)item.def=Number(src.incPDD)||0;
+  if(item.STR==null)item.STR=Number(src.incSTR)||0;
+  if(item.DEX==null)item.DEX=Number(src.incDEX)||0;
+  if(!originalRows.includes(item))originalRows.push(item);
+  canonicalEquipment.push(item);
+  if(original&&generated&&original!==generated){
+   for(const list of [resources.items,resources.equipment,originalRows]){
+    const at=list.indexOf(generated);if(at>=0)list.splice(at,1);
+   }
+  }
+  for(const list of [resources.items,resources.equipment])if(!list.includes(item))list.push(item);
+ }
+ root.ordinaryEquipment=originalRows;
+ window.MAPLE_V113_CANONICAL_EQUIPMENT=canonicalEquipment;
  const fashionStatus="not-integrated";
  window.MAPLE_V113_CATALOG_INFO={ordinary:catalog.ordinary?.length||0,ordinaryAdded,ordinarySprites,ordinaryMissingNames,ordinaryWithDescriptions,legacySlotsReconciled,legacySlotAmbiguous,cashFashion:cashCount,cashAdded,cashSpriteReady,cashSpriteCatalogOnly,fashionStatus,version:catalog.version,region:catalog.region};
  window.dispatchEvent(new CustomEvent("mapleforest:catalog-ready",{detail:window.MAPLE_V113_CATALOG_INFO}));
