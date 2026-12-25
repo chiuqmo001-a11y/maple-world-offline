@@ -181,7 +181,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   const existingNumeric=[...resources.items,...resources.equipment].find(x=>String(x?.id)===wzId&&x?.type==="equipment");
   const item=original||existingNumeric||generated;
   if(!item)continue;
-  if(original&&generated&&original!==generated&&!Array.isArray(original.spriteLayers)&&Array.isArray(generated.spriteLayers))original.spriteLayers=generated.spriteLayers;
+  if(generated&&item!==generated&&!Array.isArray(item.spriteLayers)&&Array.isArray(generated.spriteLayers))item.spriteLayers=generated.spriteLayers;
   item.id=wzId;
   item.type="equipment";item.category="原版普通裝備";item.cash=0;item.isCash=false;
   item.wzId=wzId;item.sourceId=wzId.padStart(8,"0");item.wzCategory=String(src.category||"");
@@ -198,7 +198,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   if(item.DEX==null)item.DEX=Number(src.incDEX)||0;
   if(!originalRows.includes(item))originalRows.push(item);
   canonicalEquipment.push(item);
-  if(original&&generated&&original!==generated){
+  if(generated&&item!==generated){
    for(const list of [resources.items,resources.equipment,originalRows]){
     const at=list.indexOf(generated);if(at>=0)list.splice(at,1);
    }
