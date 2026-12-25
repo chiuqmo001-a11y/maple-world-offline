@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
  #worldZakumSelectBar button{padding:6px 8px!important;font-size:10px!important;max-width:100%;}
  #worldMobAttackButton,#worldMobRespawnButton{padding:7px 12px!important;font-size:12px!important;}
 }
-#worldVitalsHud{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:8px;width:100%;margin:8px 0 2px;padding:8px 6px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;white-space:nowrap;flex:1;}#worldVitalsHud .world-vital b{color:#e8d19c;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;}
+#worldVitalsHud{display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;gap:10px;width:100%;margin:8px 0 2px;padding:9px 8px;border:1px solid #ffffff35;border-radius:9px;background:#101a16;color:#fff;font-size:12px;line-height:1.2;}#worldVitalsHud .world-vital{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1;}#worldVitalsHud .world-vital-head{display:flex;align-items:center;justify-content:space-between;gap:5px;white-space:nowrap;}#worldVitalsHud .world-vital b{color:#e8d19c;}#worldVitalsHud .world-vital span{font-variant-numeric:tabular-nums;font-size:11px;}#worldVitalsHud .world-vital-track{height:9px;overflow:hidden;border:1px solid #ffffff30;border-radius:99px;background:#28332d;box-shadow:inset 0 1px 2px #0009;}#worldVitalsHud .world-vital-track i{display:block;width:0;height:100%;border-radius:99px;transition:width .22s ease;}#worldHudHpBar{background:linear-gradient(90deg,#b52331,#f05b59);}#worldHudMpBar{background:linear-gradient(90deg,#1c5aa9,#55a9f4);}#worldHudExpBar{background:linear-gradient(90deg,#b17a16,#f2d35b);}
 /* 手機直向保留地圖畫布，只隱藏標題、說明與素材核對文字。 */
 @media (orientation:portrait) and (max-width:760px){
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
@@ -63,7 +63,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
 <canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
-<div id="worldVitalsHud" aria-live="polite"><div class="world-vital"><b>1.HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital"><b>2.MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital"><b>3.EXP</b><span id="worldHudExpText">0/100</span></div></div>
+<div id="worldVitalsHud" aria-live="polite"><div class="world-vital world-hp"><div class="world-vital-head"><b>HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital-track"><i id="worldHudHpBar"></i></div></div><div class="world-vital world-mp"><div class="world-vital-head"><b>MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital-track"><i id="worldHudMpBar"></i></div></div><div class="world-vital world-exp"><div class="world-vital-head"><b>EXP</b><span id="worldHudExpText">0/100</span></div><div class="world-vital-track"><i id="worldHudExpBar"></i></div></div></div>
 <div class="muted" style="margin:8px 0">地圖素材與操作說明：共 677 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
 <div id="worldMapInfo" class="muted" style="margin:8px 0"></div>
 <div id="worldMapExtraInfo" style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
@@ -3877,7 +3877,7 @@ function ensureWorldMobAttackPanel(){
   btn.addEventListener('click',()=>{const ok=window.MapleForestZakumEncounter?.select(id);worldMobNotice=ok?'已選取炎魔部位 '+id:'此部位目前不能選取';updateWorldMobTargetLabel();});
   selectBar.append(btn);
  }
- const mobSelectBar=document.createElement('div');mobSelectBar.id='worldMobSelectBar';mobSelectBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:4px;';
+ const mobSelectBar=document.createElement('div');mobSelectBar.id='worldMobSelectBar';mobSelectBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:4px;'; const mobLevelSelect=document.createElement('select');mobLevelSelect.id='worldMobLevelSelect';mobLevelSelect.setAttribute('aria-label','依怪物等級由高至低選擇怪物');mobLevelSelect.style.cssText='width:100%;min-height:38px;padding:8px 10px;border:1px solid #8da77e;border-radius:8px;background:#1b3024;color:#fff;font:13px system-ui;';mobLevelSelect.addEventListener('change',()=>{selectedWorldMob=mobLevelSelect.value||null;const picked=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);worldMobNotice=picked?'已選取 '+picked.name+'（Lv.'+(picked.level||'?')+'）':'目前沒有可選取的怪物';updateWorldMobTargetLabel();});mobSelectBar.append(mobLevelSelect);
  panel.append(label,hpLabel,attack,revive,partsLabel,selectBar,mobSelectBar);
  const controls=document.getElementById('worldTouchControls');
  if(controls&&controls.parentNode){controls.parentNode.insertBefore(panel,controls.nextSibling);}
@@ -3908,10 +3908,7 @@ function updateWorldMobTargetLabel(){
  if(partsLabel)partsLabel.style.display='none';if(zakumBar)zakumBar.style.display='none';if(mobBar)mobBar.style.display='flex';
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(mobBar){
-  mobBar.replaceChildren();
-  const alive=worldMobInstances.filter(v=>!v.dead);
-  if(alive.length){for(const v of alive){const b=document.createElement('button');b.type='button';b.textContent=v.name+'｜'+Math.ceil(v.hp).toLocaleString();b.style.cssText='padding:6px 9px;border:1px solid #b9c8ae;border-radius:7px;background:'+(v.uid===selectedWorldMob?'#b66a22':'#263d2d')+';color:#fff;font-size:11px;font-weight:700;';b.addEventListener('click',()=>{selectedWorldMob=v.uid;worldMobNotice='已選取 '+v.name;updateWorldMobTargetLabel();});mobBar.append(b);}}
-  else{const empty=document.createElement('span');empty.textContent=isMonsterFreeVillage()?'此地圖沒有怪物':'目前地圖沒有可選取的怪物';mobBar.append(empty);}
+  const select=mobBar.querySelector('#worldMobLevelSelect');if(select){const previous=selectedWorldMob;select.replaceChildren();const alive=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>(Number(b.level)||0)-(Number(a.level)||0)||a.name.localeCompare(b.name,'zh-Hant')||a.uid.localeCompare(b.uid));if(alive.length){const groups=new Map();for(const v of alive){const lv=Math.max(1,Number(v.level)||1);if(!groups.has(lv))groups.set(lv,[]);groups.get(lv).push(v);}for(const lv of [...groups.keys()].sort((a,b)=>b-a)){const group=document.createElement('optgroup');group.label='Lv. '+lv+'（'+groups.get(lv).length+'）';for(const v of groups.get(lv)){const option=document.createElement('option');option.value=v.uid;option.textContent=v.name+'｜HP '+Math.ceil(v.hp)+'/'+v.maxHp;group.append(option);}select.append(group);}if(alive.some(v=>v.uid===previous)){select.value=previous;}else{selectedWorldMob=alive[0].uid;select.value=selectedWorldMob;}}else{const option=document.createElement('option');option.value='';option.textContent=isMonsterFreeVillage()?'此地圖沒有怪物':'目前地圖沒有可選取的怪物';select.append(option);select.disabled=true;}select.disabled=!alive.length;}
  }
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
@@ -3984,7 +3981,8 @@ function resetWorldMobInstances(){
   const maxHp=Math.max(1,Number(record?.hp)||Math.max(25,Number(record?.level||1)*12));
   const spawnX=Number(life.x),spawnY=Number(life.cy??life.y);
   if(!Number.isFinite(spawnX)||!Number.isFinite(spawnY))continue;
-  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:spawnX,y:spawnY,phase:i*173,hp:maxHp,maxHp,name:record?.name||choice.mob.name||('怪物 '+mobId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+(i%8)*180,flashUntil:0,attackUntil:0,spawnData:{mapId:String(current?.id||''),mobId,lifeIndex:i,foothold:life.fh,mobTime:life.mobTime}});
+  const mapProgress=(window.MAPWZ_MAP_PROGRESSION_INDEX?.maps||[]).find(v=>String(v.mapId)===String(current?.id||''));const mapMonster=mapProgress?.monsters?.find(v=>String(v.id)===String(mobId));const mobLevel=Math.max(1,Number(record?.level)||Number(mapMonster?.level)||Number(choice.mob.level)||1);
+  worldMobInstances.push({uid:'wm'+i+'-'+String(current?.id||''),mob:choice.mob,frames:choice.frames,attackFrames:choice.attackFrames,attackAction:choice.attackAction,idleAction:choice.idleAction,renderScale:choice.renderScale||1,x:spawnX,y:spawnY,phase:i*173,hp:maxHp,maxHp,level:mobLevel,name:record?.name||choice.mob.name||('怪物 '+mobId),gameId:record?String(record.id):gameId,record:!!record,dead:false,aiState:'idle',attackCooldown:450+(i%8)*180,flashUntil:0,attackUntil:0,spawnData:{mapId:String(current?.id||''),mobId,lifeIndex:i,foothold:life.fh,mobTime:life.mobTime}});
  }
  if(missingMobIds.size)console.warn('[MapleForest] 此地圖缺少對應動畫素材，未以其他怪物替代：',String(current?.id||''),[...missingMobIds]);
  if(!worldMobInstances.length){
