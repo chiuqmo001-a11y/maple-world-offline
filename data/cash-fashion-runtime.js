@@ -105,13 +105,18 @@ function createUI(){
  const section=el("section","section");section.id="fashion";
  const panel=el("div","panel");panel.append(el("h2","","時裝工坊｜獨立 13 格"));
  panel.append(el("div","notice","時裝只改變外觀，不增加正式裝備屬性。正式裝備仍維持原本 11 格、原本背包與原本穿脫流程。時裝有獨立衣櫃與穿戴資料。PetEquip 寵物裝備資料不匯入；寵物本體日後另開獨立寵物專區。"));
- const grid=el("div","slotgrid");grid.id="fashionSlotGrid";grid.style.marginTop="12px";panel.append(el("h3","","時裝穿戴欄位"),grid);
+ const homeAppearance=document.querySelector("#home .layout>.panel:first-child");
+ const avatar=homeAppearance?.querySelector(".avatar");
+ const grid=el("div","slotgrid");grid.id="fashionSlotGrid";grid.style.marginTop="12px";grid.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
+ if(homeAppearance&&avatar){const heading=el("h3","","時裝穿戴欄位｜外觀專用");heading.style.marginTop="16px";avatar.after(heading,grid);}
+ else{panel.append(el("h3","","時裝穿戴欄位"),grid);}
  const toolbar=el("div","toolbar");const search=el("input");search.id="fashionSearch";search.placeholder="搜尋時裝名稱或 WZ ID";search.oninput=()=>{query=search.value;page=0;renderLists();};
  const select=el("select");select.id="fashionCategory";for(const [v,t] of [["all","全部可穿戴時裝"],["Cap","帽子"],["Coat","上衣"],["Longcoat","套服"],["Pants","褲子"],["Shoes","鞋子"],["Glove","手套"],["Cape","披風"],["Shield","盾牌"],["Accessory","飾品"],["Ring","戒指"],["Weapon","武器"],["TamingMob","坐騎"]]){const o=el("option","",t);o.value=v;select.append(o);}select.onchange=()=>{category=select.value;page=0;renderLists();};
  toolbar.append(search,select);panel.append(el("h3","","時裝資料圖鑑"),toolbar);
  const count=el("div","muted");count.id="fashionCatalogCount";panel.append(count);
  const pager=el("div","toolbar");pager.id="fashionCatalogPager";panel.append(pager);
  const catalogList=el("div","list");catalogList.id="fashionCatalogList";panel.append(catalogList);
+ panel.append(el("div","notice","上方 13 格時裝穿戴欄位已整合至「角色外觀」；此頁只管理時裝目錄與獨立衣櫃。時裝不進入正式裝備背包，也不增加戰鬥屬性。"));
  panel.append(el("h3","","我的時裝衣櫃"));const owned=el("div","list");owned.id="fashionOwnedList";panel.append(owned);
  const status=el("div","status");status.id="fashionStatus";panel.append(status);
  section.append(panel);document.querySelector("#catalog")?.before(section)||document.querySelector(".app")?.append(section);
