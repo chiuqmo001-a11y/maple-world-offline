@@ -3934,9 +3934,6 @@ function resetWorldMobInstances(){
   window.MapleForestZakumEncounter.start({x:0,y:-210,scale:.72});updateWorldMobTargetLabel();return;
  }
  window.MapleForestZakumEncounter.stop();
- if(isMonsterFreeVillage()){
-  worldMobInstances=[];selectedWorldMob=null;worldMobNotice='菇菇村｜目前此地圖不生成怪物';updateWorldMobTargetLabel();return;
- }
  const mapHasMobs=Object.values(current?.life||{}).some(v=>v&&String(v.type)==='m'&&v.hide!==1);
  if(mapHasMobs&&!window.MAPLE_MOB_EXTRA_READY&&!window.MAPLE_MOB_EXTRA_FAILED){
   if(!window.MAPLE_MOB_EXTRA_LOADING){
@@ -4071,8 +4068,6 @@ function isMonsterFreeVillage(){
 }
 function drawWorldMobInstances(time){
  if(isZakumMap()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
- // 菇菇村是無怪物起始村；繪圖層再做一次硬性攔截，避免殘留實例被畫回畫布。
- if(isMonsterFreeVillage()){if(worldMobInstances.length)worldMobInstances=[];selectedWorldMob=null;return;}
  if(!worldMobInstances.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
  for(const inst of worldMobInstances){
   if(inst.dead)continue;
