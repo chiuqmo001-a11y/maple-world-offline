@@ -225,10 +225,18 @@ $('createCharacterBtn').onclick=()=>{
  requestAnimationFrame(()=>{render();drawAvatar('avatar',true);drawCreatorAvatar();});
  status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
 };
-$('randomAppearanceBtn').onclick=()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();requestAnimationFrame(drawCreatorAvatar);status('creatorStatus','已隨機選擇臉型與髮型。');};$('creatorName').oninput=()=>{const v=$('creatorName').value;if(v.length<=12)state.name=v||'冒險者';};
-$('saveBtn').onclick=()=>{state.name=$('charName').value.trim()||'冒險者';save();render()};$('charName').onchange=()=>{state.name=$('charName').value.trim()||'冒險者';save()};$('importAllOrdinary').onclick=importAllOrdinary;$('bagSearch').oninput=()=>{bagPage=0;renderBag()};$('bagFilter').onchange=()=>{bagPage=0;renderBag()};$('catalogSearch').oninput=()=>{catalogPage=0;renderCatalog()};$('catalogType').onchange=()=>{catalogPage=0;renderCatalog()};
-$('addDemo').hidden=true; $('extractSix').onclick=extractSixOrdinary;
-// Formal map combat is owned by map-progression-runtime.js; preview moved to monster-preview.html.
+const bind=(id,event,handler)=>{const el=$(id);if(el)el.addEventListener(event,handler);};
+ bind('randomAppearanceBtn','click',()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();requestAnimationFrame(drawCreatorAvatar);status('creatorStatus','已隨機選擇臉型與髮型。');});
+ bind('creatorName','input',()=>{const v=$('creatorName')?.value||'';if(v.length<=12)state.name=v||'冒險者';});
+ bind('saveBtn','click',()=>{state.name=$('charName')?.value.trim()||'冒險者';save();render();});
+ bind('charName','change',()=>{state.name=$('charName')?.value.trim()||'冒險者';save();});
+ bind('bagSearch','input',()=>{bagPage=0;renderBag();});
+ bind('bagFilter','change',()=>{bagPage=0;renderBag();});
+ bind('catalogSearch','input',()=>{catalogPage=0;renderCatalog();});
+ bind('catalogType','change',()=>{catalogPage=0;renderCatalog();});
+ const demoButton=$('addDemo');if(demoButton)demoButton.hidden=true;
+ // 舊版「匯入全部裝備」與六格素材抽取按鈕已移除；裝備只能由原始圖鑑單件加入背包。
+ // Formal map combat is owned by map-progression-runtime.js; preview moved to monster-preview.html.
 load();loadExtractedLayers();
  function normalizeCreatorAppearance(){
   const validHair=C.hair.some(x=>String(x.id)===String(state.hair)&&!!D.wzHair?.[String(x.id)]);
