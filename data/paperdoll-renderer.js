@@ -7,10 +7,11 @@
 const DATA=window.MAPLE_REBUILD_DATA||{};
 const BASE=DATA.wzBasePose||{};
 const cache=new Map(),failed=new Set();
-// Keep this renderer limited to the creator preview. The live #avatar is owned by mob-runtime.js,
-// which composes the selected character appearance and WZ equipment with the active map/combat pose.
-// Drawing a second default-pose renderer over #avatar would overwrite the live character canvas.
-const canvases=["creatorAvatar"];
+// The creator preview must remain an unequipped base character (face + hair only).
+// mob-runtime.js already owns and draws #creatorAvatar. This secondary paper-doll renderer
+// must not repaint that canvas with worn equipment when the 11-slot gear changes.
+// Keep this module available for diagnostics, but do not claim a canvas.
+const canvases=[];
 let started=false,rendering=false,queued=false,lastRender={state:"not-rendered"};
 const defaultHair="30310",defaultFace="20005";
 function image(url){
