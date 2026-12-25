@@ -402,21 +402,26 @@ window.MapleForestCharacterState={
  getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
 };
 function preloadOrdinaryWzGear(){
+ // Do not download every ordinary item and every animation frame at startup.
+ // The live renderer already loads an equipped item's WZ JSON on demand in drawAvatar().
+ // Only warm the small set that is equipped when the catalog becomes ready.
  const allowed=new Set(['Cap','Accessory','Coat','Longcoat','Pants','Shoes','Glove','Weapon','Cape','Shield','Ring']);
- const all=[...(R.equipment||[]),...(R.items||[]),...(D.ordinaryEquipment||[])];
  const unique=new Map();
- for(const item of all){
+ for(const [slot,rawId] of Object.entries(state.equipped||{})){
+  if(!rawId)continue;
+  const item=findItem(rawId);
   if(!item||item.type!=='equipment')continue;
   const category=String(item.wzCategory||item.sourceCategory||'');
   if(!allowed.has(category)||!item.spriteJsonPath)continue;
-  const gearId=String(item.sourceId||item.wzId||'').replace(/^0+(?=\d)/,'');
-  if(!/^\d+$/.test(gearId)||unique.has(gearId))continue;
+  const gearId=String(item.sourceId||item.wzId||rawId).replace(/^0+(?=\\d)/,'');
+  if(!/^\\d+$/.test(gearId)||unique.has(gearId))continue;
   unique.set(gearId,item);
  }
  const rows=[...unique.entries()];
- window.MAPLE_WZ_GEAR_PRELOAD={status:'loading',total:rows.length,loaded:0,failed:0};
+ window.MAPLE_WZ_GEAR_PRELOAD={status:'loading',total:rows.length,loaded:0,failed:0,mode:'equipped-only'};
+ if(!rows.length){window.MAPLE_WZ_GEAR_PRELOAD.status='complete';window.MAPLE_WZ_GEAR_PRELOAD.finishedAt=Date.now();return;}
  let cursor=0;
- const workers=Array.from({length:16},async()=>{
+ const workers=Array.from({length:Math.min(3,rows.length)},async()=>{
   while(cursor<rows.length){
    const [id,item]=rows[cursor++];
    const result=await loadWzGearAnimation(id,item);
@@ -428,7 +433,7 @@ function preloadOrdinaryWzGear(){
   window.MAPLE_WZ_GEAR_PRELOAD.status='complete';
   window.MAPLE_WZ_GEAR_PRELOAD.finishedAt=Date.now();
   drawAvatar();drawCreatorAvatar();
-  console.info('普通裝備圖層預載完成',window.MAPLE_WZ_GEAR_PRELOAD);
+  console.info('已穿戴裝備素材預載完成',window.MAPLE_WZ_GEAR_PRELOAD);
  });
 }
 window.addEventListener('mapleforest:catalog-ready',()=>preloadOrdinaryWzGear(),{once:true});
