@@ -22,12 +22,12 @@ function usedSP(){return Object.values(state.learned).reduce((n,v)=>n+Math.max(0
 function skillById(id){return skills.find(s=>String(s.id)===String(id));}
 function eligible(s){return !Array.isArray(s.jobs)||!s.jobs.length||s.jobs.includes(state.job)||s.jobs.includes("all");}
 function panel(){
- const nav=$("nav"),footer=document.querySelector(".footer");if(!nav||!footer)return;
- if(!$("skillSystemTab")){const b=document.createElement("button");b.id="skillSystemTab";b.type="button";b.dataset.tab="skillSystem";b.textContent="技能系統";nav.appendChild(b);}
+ const nav=$("nav");
+ if(nav&&!$("skillSystemTab")){const b=document.createElement("button");b.id="skillSystemTab";b.type="button";b.dataset.tab="skillSystem";b.textContent="技能系統";nav.appendChild(b);}
  if(!$("skillSystem")){
   const sec=document.createElement("section");sec.id="skillSystem";sec.className="section";
   sec.innerHTML='<div class="panel"><h2>技能學習與施放</h2><div class="stats"><div class="stat">技能點數　<b id="skillSP">0</b></div><div class="stat">魔力 MP　<b id="skillMP">100 / 100</b></div><div class="stat">目前職業　<b id="skillJobLabel">初心者</b></div></div><div class="toolbar"><label for="skillJob">職業</label><select id="skillJob"></select><input id="skillSearch" placeholder="搜尋技能名稱／描述"></div><div class="notice">技能點數依目前角色等級計算（每級 1 點，初始 1 點）。學習與 MP 會保存在本機。現有技能中標示 custom 的傷害數值屬專案自訂平衡，並非原廠 WZ 原始公式。</div><div class="layout"><div class="panel"><h3>技能清單</h3><div id="skillList" class="list"></div></div><div class="panel"><h3>快捷技能</h3><div id="skillSelected" class="notice">尚未設定快捷技能。</div><div class="toolbar"><button id="skillCast" type="button" disabled>施放技能（地圖）</button><button id="skillClear" type="button">解除快捷</button></div><div id="skillStatus" class="status">先學習技能，再設定快捷技能。</div></div></div></div>';
-  footer.parentNode.insertBefore(sec,footer);
+  const lastSection=document.querySelector(".section:last-of-type");if(lastSection?.parentNode)lastSection.parentNode.insertBefore(sec,lastSection.nextSibling);else (document.querySelector("main")||document.body).appendChild(sec);
  }
 }
 function render(){
@@ -82,7 +82,7 @@ $("skillClear").addEventListener("click",()=>{state.selected="";persist();render
 const tab=$("skillSystemTab"),section=$("skillSystem");
 tab.addEventListener("click",()=>{section.classList.add("active");document.querySelectorAll(".section").forEach(s=>{if(s!==section)s.classList.remove("active");});document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b===tab));render();});
 document.querySelectorAll("#nav button[data-tab]").forEach(b=>{if(b===tab)return;b.addEventListener("click",()=>{section.classList.remove("active");});});
-setInterval(()=>{const api=window.MapleForestMapCombat;if(typeof api?.restoreMp==="function")api.restoreMp(1);else if(state.mp<state.maxMp){state.mp=Math.min(state.maxMp,state.mp+1);persist();}const m=$("skillMP");if(m)m.textContent=Math.floor(currentMp())+" / "+currentMaxMp();const selected=skillById(state.selected);$("skillCast").disabled=!selected||(Number(state.learned[state.selected])||0)<=0||currentMp()<(Number(selected?.mpCost)||0);},1000);
+setInterval(()=>{const api=window.MapleForestMapCombat;if(typeof api?.restoreMp==="function")api.restoreMp(1);else if(state.mp<state.maxMp){state.mp=Math.min(state.maxMp,state.mp+1);persist();}const m=$("skillMP");if(m)m.textContent=Math.floor(currentMp())+" / "+currentMaxMp();const selected=skillById(state.selected),button=$("skillCast");if(button)button.disabled=!selected||(Number(state.learned[state.selected])||0)<=0||currentMp()<(Number(selected?.mpCost)||0);},1000);
 render();
 function restoreMP(amount){const api=window.MapleForestMapCombat;if(typeof api?.restoreMp==="function")return api.restoreMp(amount);const n=Math.max(0,Number(amount)||0),before=state.mp;state.mp=Math.min(state.maxMp,state.mp+n);persist();render();return {ok:state.mp>before,restored:state.mp-before,mp:state.mp,maxMp:state.maxMp};}
 window.MapleForestSkills={getState:()=>({...JSON.parse(JSON.stringify(state)),mp:currentMp(),maxMp:currentMaxMp()}),cast:cast,restoreMP:restoreMP};
