@@ -70,6 +70,7 @@ function importAll(){const inv=window.MapleForestInventory;if(!inv?.addItem){not
 function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}let n=0;for(const slot of slots){const item=equipment.find(x=>slotOf(x)?.id===slot.id);if(item&&inv.addItem(item.id,1,"六格穿戴測試").ok)n++;}notify("已加入六格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
 function init(){
  $("importAllOrdinary")?.addEventListener("click",importAll);
+ window.addEventListener("mapleforest:catalog-ready",render);
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag){new MutationObserver(renderBag).observe(bag,{childList:true});}
  render();
