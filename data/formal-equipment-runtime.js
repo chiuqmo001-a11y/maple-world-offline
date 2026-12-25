@@ -20,6 +20,11 @@ const slots=[
 const empty=()=>Object.fromEntries(slots.map(s=>[s.id,null]));
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");const e=empty();for(const s of slots){const v=x.equipped?.[s.id];e[s.id]=v?String(v):null;}return {equipped:e};}catch(e){return {equipped:empty()};}}
 const state=read();
+const runtimeEquipped=window.MapleForestCharacterState?.getEquipped?.()||{};
+const runtimeToFormal={capId:"hat",coatId:"top",pantsId:"pants",shoesId:"shoes",gloveId:"gloves",weaponId:"weapon"};
+let seededFromRuntime=false;
+for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal)){if(!state.equipped[formalSlot]&&runtimeEquipped[runtimeSlot]){state.equipped[formalSlot]=String(runtimeEquipped[runtimeSlot]);seededFromRuntime=true;}}
+if(seededFromRuntime)save();
 const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||null;
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
@@ -71,6 +76,13 @@ function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notif
 function init(){
  $("importAllOrdinary")?.addEventListener("click",importAll);
  window.addEventListener("mapleforest:catalog-ready",render);
+ window.addEventListener("mapleforest:character-created",event=>{
+  const runtime=event.detail?.equipped||{};
+  state.equipped=empty();
+  const map={capId:"hat",coatId:"top",pantsId:"pants",shoesId:"shoes",gloveId:"gloves",weaponId:"weapon"};
+  for(const [runtimeSlot,formalSlot] of Object.entries(map))if(runtime[runtimeSlot])state.equipped[formalSlot]=String(runtime[runtimeSlot]);
+  save();render();
+ });
  $("addDemo")?.addEventListener("click",addDemo);
  const bag=$("bagList");if(bag){new MutationObserver(renderBag).observe(bag,{childList:true});}
  render();
