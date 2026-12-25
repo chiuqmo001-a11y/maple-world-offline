@@ -54,7 +54,7 @@ function slotOf(item){
  if(raw==="coatId"&&String(item?.wzCategory||"")==="Longcoat")return slots.find(s=>s.id==="overall")||null;
  return slots.find(s=>s.aliases.includes(raw))||null;
 }
-function amount(id){const inv=window.MapleForestInventory;return (Number(inv?.getItem?.(id)?.amount)||0)+(Number(inv?.getItem?.("v113-wz-"+String(id))?.amount)||0);}
+function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
 function itemLabel(id){const x=find(id);return x?.name||String(id||"");}
 function notify(msg){const el=$("gearStatus");if(el)el.textContent=msg;const test=$("gear11TestStatus");if(test)test.textContent=msg;const b=$("bagStatus");if(b)b.textContent=msg;}
 function legacySnapshot(){
