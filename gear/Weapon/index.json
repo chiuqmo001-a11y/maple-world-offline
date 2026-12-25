@@ -1,0 +1,123 @@
+{
+  "version": 113,
+  "region": "EMS",
+  "source": "Character.wz/Weapon/01432800.img",
+  "itemId": "1432800",
+  "itemName": "三支槍",
+  "category": "Weapon",
+  "actionCount": 14,
+  "frameCount": 39,
+  "uniqueCanvasCount": 35,
+  "iconCount": 2,
+  "actions": {
+    "walk2": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "stand2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "alert": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingT2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingP1": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingP2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "swingPF": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "stabT1": [
+      "0",
+      "1",
+      "2"
+    ],
+    "stabT2": [
+      "0",
+      "1",
+      "2"
+    ],
+    "stabTF": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "proneStab": [
+      "0",
+      "1"
+    ],
+    "prone": [
+      "0"
+    ],
+    "fly": [
+      "0",
+      "1"
+    ],
+    "jump": [
+      "0"
+    ]
+  },
+  "metadataFields": [
+    "origin",
+    "maps.hand/maps.navel",
+    "z",
+    "order",
+    "source",
+    "uol",
+    "linkedPath"
+  ],
+  "atlas": {
+    "path": "gear/Weapon/atlas/01432800.png",
+    "width": 512,
+    "height": 384
+  },
+  "timing": "Weapon WZ image has no per-frame delay nodes; use character action timing.",
+  "frameAuthenticity": "All exported frame images are original WZ Canvas data. UOL frames point to their original linked canvas.",
+  "category": "Weapon",
+  "items": {
+    "1432800": {
+      "fileId": "01432800",
+      "json": "gear/Weapon/items/01432800.json",
+      "atlas": "gear/Weapon/atlas/01432800.png",
+      "sourceFrames": 39
+    },
+    "1432801": {
+      "fileId": "01432801",
+      "json": "gear/Weapon/items/01432801.json",
+      "atlas": "gear/Weapon/atlas/01432801.png",
+      "sourceFrames": 39
+    },
+    "1432802": {
+      "fileId": "01432802",
+      "json": "gear/Weapon/items/01432802.json",
+      "atlas": "gear/Weapon/atlas/01432802.png",
+      "sourceFrames": 39
+    }
+  },
+  "aliases": {
+    "01432800": "1432800",
+    "01432801": "1432801",
+    "01432802": "1432802"
+  }
+}
