@@ -54,7 +54,7 @@ function buildRecords(data){
  window.dispatchEvent(new CustomEvent("mapleforest:fashion-catalog-ready",{detail:info}));
 }
 function addToWardrobe(id){if(!state.owned.includes(String(id)))state.owned.push(String(id));save();render();}
-function equip(id){const item=itemById(id);if(!item||!item.slot)return {ok:false,message:"此項目不屬於 13 格時裝部位。"};
+function equip(id){const item=itemById(id);if(!item||!item.slot)return {ok:false,message:"此項目不屬於 13 格時裝部位。"};if(!item.spriteJsonPath)return {ok:false,message:"此時裝目前只有目錄資料，尚無角色圖層素材，暫時不能穿戴。"};
  if(!state.owned.includes(String(id)))return {ok:false,message:"請先收藏到時裝衣櫃。"};
  const old=state.equipped[item.slot];state.equipped[item.slot]=String(id);save();render();
  window.dispatchEvent(new CustomEvent("mapleforest:fashion-changed",{detail:{slot:item.slot,itemId:String(id),previousId:old||null,equipped:{...state.equipped}}}));
@@ -69,7 +69,7 @@ function renderSlots(){
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
   if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
-  if(s.id==="mount"&&!item)card.append(el("small","","坐騎資料來自 TamingMob 分類；騎乘動畫尚待接入。"));
+  if(s.id==="mount"&&!item)card.append(el("small","","目前有 TamingMob 坐騎目錄資料，但尚未抽出角色圖層；素材補齊前此欄不可穿戴。"));
   grid.append(card);
  }
 }
@@ -83,8 +83,8 @@ function renderLists(){
  const pageSize=60,pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);list.textContent="";
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
   const card=el("div","item");card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.slot||item.fashionRole)));
-  const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot;
-  if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}
+  const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||!item.spriteJsonPath;
+  if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(!item.spriteJsonPath){b.textContent="外觀素材待補";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
  }
  $("fashionCatalogCount").textContent="可穿戴時裝 "+catalog.filter(x=>!!x.slot).length+" 筆｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
@@ -92,7 +92,7 @@ function renderLists(){
  owned.textContent="";
  const ownedItems=state.owned.map(itemById).filter(Boolean);
  for(const item of ownedItems){const card=el("div","item");card.append(el("b","",item.name),el("small","",item.wzCategory+"｜"+(SLOT_DEFS.find(s=>s.id===item.slot)?.label||"未分類")));
-  const actions=el("div","actions");const b=el("button","",state.equipped[item.slot]===item.id?"穿戴中":"穿戴");b.type="button";b.disabled=!item.slot||state.equipped[item.slot]===item.id;b.onclick=()=>{const r=equip(item.id);$("fashionStatus").textContent=r.message;};actions.append(b);
+  const actions=el("div","actions");const b=el("button","",state.equipped[item.slot]===item.id?"穿戴中":"穿戴");b.type="button";b.disabled=!item.slot||!item.spriteJsonPath||state.equipped[item.slot]===item.id;b.onclick=()=>{const r=equip(item.id);$("fashionStatus").textContent=r.message;};actions.append(b);
   const remove=el("button","","從衣櫃移除");remove.type="button";remove.disabled=state.equipped[item.slot]===item.id;remove.onclick=()=>{state.owned=state.owned.filter(x=>x!==item.id);save();render();};actions.append(remove);card.append(actions);owned.append(card);
  }
  if(!ownedItems.length)owned.append(el("div","empty-note","尚未收藏時裝。請從上方目錄選擇單件加入衣櫃。"));
