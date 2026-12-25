@@ -4687,5 +4687,19 @@ last=0;raf=requestAnimationFrame(step);
 <script src="data/shop-runtime.js"></script>
 <script src="data/inventory-bag-bridge.js"></script><script src="data/formal-equipment-runtime.js"></script>
 <script src="data/paperdoll-renderer.js"></script>
+<script id="independent-11-slot-tab">
+(function(){
+ const button=document.querySelector('#nav button[data-tab="gear11test"]');
+ const section=document.getElementById("gear11test");
+ if(!button||!section)return;
+ button.addEventListener("click",function(){
+  document.querySelectorAll(".section").forEach(node=>node.classList.remove("active"));
+  document.querySelectorAll("#nav button").forEach(node=>node.classList.remove("active"));
+  section.classList.add("active");
+  button.classList.add("active");
+  window.MapleForestEquipment?.refresh?.();
+ });
+})();
+</script>
 </body></html>
 
