@@ -3853,6 +3853,19 @@ let worldMobAttackMode='nearby';
 function worldMobSamePlatform(mob){return !!mob&&!mob.dead&&Math.abs(Number(mob.y)-Number(y))<=105;}
 function worldMobNearbyTargets(){return worldMobInstances.filter(worldMobSamePlatform).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));}
 function worldMobTargetForAttack(){if(worldMobAttackMode==='manual')return worldMobInstances.find(v=>v.uid===selectedWorldMob&&worldMobSamePlatform(v))||null;return worldMobNearbyTargets()[0]||null;}
+let worldMobApproachTarget=null;
+function worldPlayerAttackProfile(){
+ let weaponId='',weapon=null;
+ try{const state=window.MapleForestEquipment?.getState?.();weaponId=String(state?.equipped?.weapon||'');weapon=weaponId?window.MapleForestEquipment?.getItem?.(weaponId):null;}catch(e){}
+ const id=String(weapon?.wzId||weapon?.sourceId||weapon?.id||weaponId).replace(/^0+/,'').padStart(8,'0'),type=id.slice(0,4);
+ if(['0145','0146','0147','0149','0137','0138'].includes(type)){const range=type==='0149'?330:type==='0147'?245:300;return {kind:'ranged',range,label:weapon?.name||'遠程武器'};}
+ if(type==='0143'||type==='0144')return {kind:'melee',range:86,label:weapon?.name||'長柄近戰武器'};
+ return {kind:'melee',range:58,label:weapon?.name||'近戰武器'};
+}
+function worldMobInAttackRange(mob,profile=worldPlayerAttackProfile()){
+ if(!mob||mob.dead)return false;
+ return Math.abs(Number(mob.y)-Number(y))<=58&&Math.abs(Number(mob.x)-Number(x))<=profile.range;
+}
 function scheduleWorldMobRespawn(mob){if(!mob||mob.respawnScheduled)return;mob.respawnScheduled=true;mob.respawnAt=performance.now()+8000;mob.aiState='idle';setTimeout(()=>{mob.hp=mob.maxHp;mob.dead=false;mob.respawnScheduled=false;mob.respawnAt=0;mob.attackCooldown=700;mob.aiState='idle';if(!worldMobInstances.includes(mob))worldMobInstances.push(mob);worldMobNotice=worldMobSamePlatform(mob)?mob.name+' 已在目前平台重生':'怪物已重生';updateWorldMobTargetLabel();},8000);}
 function ensureWorldMobAttackPanel(){
  if(document.getElementById('worldMobAttackPanel'))return;
@@ -3929,6 +3942,7 @@ function bridgeVitalsHp(){try{return Math.max(0,Number(window.MapleForestMapComb
 window.MapleForestZakumWorldBossReady = window.MapleForestZakumWorldBoss.load('data/zakum/zakum-animation-index.json','data/zakum/').catch(error => { console.error('Zakum load failed', error); return false; });
 function isZakumMap(){const ids=[current?.id,selectedRecord?.id].map(v=>String(v??'').replace(/^0+/,''));return ids.some(v=>v==='280030000'||v==='2800300000');}
 function resetWorldMobInstances(){
+ worldMobApproachTarget=null;
  if(isZakumMap()){
   worldMobInstances=[];selectedWorldMob=null;worldMobNotice='殘暴炎魔｜先破壞八隻手臂';
   window.MapleForestZakumEncounter.start({x:0,y:-210,scale:.72});updateWorldMobTargetLabel();return;
@@ -4118,6 +4132,13 @@ function attackSelectedWorldMob(){
  let mob=worldMobTargetForAttack();
  if(!mob){worldMobNotice=worldAutoMode?'目前平台沒有怪物，原地等待重生…':'目前平台沒有可攻擊的怪物';updateWorldMobTargetLabel();return;}
  selectedWorldMob=mob.uid;
+ const attackProfile=worldPlayerAttackProfile(),horizontalDistance=Math.abs(Number(mob.x)-Number(x)),verticalDistance=Math.abs(Number(mob.y)-Number(y));
+ if(verticalDistance>58){worldMobApproachTarget=null;worldMobNotice='目標不在同一高度平台，無法直接攻擊';updateWorldMobTargetLabel();return;}
+ if(horizontalDistance>attackProfile.range){
+  if(attackProfile.kind==='melee'){worldMobApproachTarget=mob.uid;worldMobNotice='近戰需要接近目標，角色正在靠近 '+mob.name;updateWorldMobTargetLabel();return;}
+  worldMobApproachTarget=null;worldMobNotice=mob.name+' 超出遠程射程（'+Math.round(attackProfile.range)+'）';updateWorldMobTargetLabel();return;
+ }
+ worldMobApproachTarget=null;
  let attackAnimDuration=420;try{attackAnimDuration=Number(window.MAPLE_PLAY_MAP_ATTACK?.())||420;}catch(animError){console.warn('角色攻擊動畫播放失敗，仍繼續執行攻擊結算：',animError);const avatar=document.getElementById('avatar');if(avatar){avatar.classList.remove('map-attack-fallback');void avatar.offsetWidth;avatar.classList.add('map-attack-fallback');}}worldMobAttackCooldown=Math.max(420,attackAnimDuration);
  let result=null;try{result=window.MapleForestMapCombat?.hit(mob.gameId,mob.hp)||null;}catch(err){console.warn('地圖戰鬥結算失敗，改用本地傷害',err);}
  const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
@@ -4132,6 +4153,8 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  let mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  if(!mob){mob=worldMobInstances.filter(v=>!v.dead).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(mob)selectedWorldMob=mob.uid;}
  if(!mob){d.result={ok:false,message:'目前地圖沒有可攻擊的怪物。'};return;}
+ const skillProfile=worldPlayerAttackProfile();
+ if(!worldMobInAttackRange(mob,skillProfile)){d.result={ok:false,message:'目標超出目前攻擊距離，請先靠近或選擇射程內目標。'};worldMobNotice=d.result.message;updateWorldMobTargetLabel();return;}
  const base=Math.max(1,Number(window.MapleForestMapCombat?.getPlayerAttack?.())||Number(document.getElementById('atk')?.textContent)||4);
  const scale=Math.max(.1,Number(d.statScale)||1),per=Math.max(0,Number(d.damagePerLevel)||0),rank=Math.max(1,Number(d.level)||1);
  const damage=Math.max(1,Math.floor(base*scale*(1+per*(rank-1))));
@@ -4607,7 +4630,16 @@ function step(t){
   if(worldAutoMode){keys.up=keys.down=keys.ArrowUp=keys.ArrowDown=keys.w=keys.W=keys.s=keys.S=false;}
   if(climbExitLock>0&& !climbUp && !climbDown)climbExitLock=0;
   const oldY=y,oldX=x;
-  vx=(right?1:0)-(left?1:0); if(vx)face=vx>0?-1:1;
+  vx=(right?1:0)-(left?1:0);
+  if(worldMobApproachTarget){
+   const approach=worldMobInstances.find(v=>v.uid===worldMobApproachTarget&&!v.dead);
+   if(!approach||Math.abs(Number(approach.y)-Number(y))>58){worldMobApproachTarget=null;}
+   else{const profile=worldPlayerAttackProfile(),dx=Number(approach.x)-x;
+    if(Math.abs(dx)<=profile.range){worldMobApproachTarget=null;selectedWorldMob=approach.uid;attackSelectedWorldMob();}
+    else{vx=Math.sign(dx);if(vx)face=vx>0?-1:1;}
+   }
+  }
+  if(vx)face=vx>0?-1:1;
   x+=vx*235*dt;
   x=Math.max(bounds.left+24,Math.min(bounds.right-24,x));
   const ropeLanes=currentClimbLanes;
