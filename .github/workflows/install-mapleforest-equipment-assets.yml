@@ -39,43 +39,64 @@ jobs:
           import zipfile, pathlib, shutil, json
           root = pathlib.Path('.')
           zips = sorted(pathlib.Path('/tmp/maple-gear-zips').glob('*.zip'))
-          installed = skipped = pairs = 0
+          installed = skipped = pairs = data_added = 0
+
+          def normalized(name):
+              parts = pathlib.PurePosixPath(name).parts
+              for marker in ('gear', 'data'):
+                  if marker in parts:
+                      i = parts.index(marker)
+                      return '/'.join(parts[i:])
+              return None
+
           for zpath in zips:
               with zipfile.ZipFile(zpath) as z:
-                  names = [n for n in z.namelist() if not n.endswith('/')]
-                  members = set(names)
-                  for name in names:
-                      p = pathlib.PurePosixPath(name)
-                      if not name.startswith('gear/') or p.suffix.lower() != '.json':
+                  entries = {}
+                  for raw in z.namelist():
+                      if raw.endswith('/'):
                           continue
-                      png = str(p.with_suffix('.png'))
-                      if png not in members:
+                      rel = normalized(raw)
+                      if rel:
+                          entries[rel] = raw
+
+                  for rel, raw_json in list(entries.items()):
+                      p = pathlib.PurePosixPath(rel)
+                      if not rel.startswith('gear/') or p.suffix.lower() != '.json':
+                          continue
+                      png_rel = str(p.with_suffix('.png'))
+                      if png_rel not in entries:
                           continue
                       pairs += 1
-                      dst_json, dst_png = root / name, root / png
+                      raw_png = entries[png_rel]
+                      dst_json, dst_png = root / rel, root / png_rel
                       if dst_json.exists() or dst_png.exists():
                           skipped += 1
                           continue
                       dst_json.parent.mkdir(parents=True, exist_ok=True)
                       dst_png.parent.mkdir(parents=True, exist_ok=True)
-                      with z.open(name) as src, dst_json.open('wb') as out:
+                      with z.open(raw_json) as src, dst_json.open('wb') as out:
                           shutil.copyfileobj(src, out)
-                      with z.open(png) as src, dst_png.open('wb') as out:
+                      with z.open(raw_png) as src, dst_png.open('wb') as out:
                           shutil.copyfileobj(src, out)
                       installed += 1
-                  for name in names:
-                      if name.startswith('data/') and not name.endswith('/'):
-                          dest = root / name
+
+                  for rel, raw in entries.items():
+                      if rel.startswith('data/'):
+                          dest = root / rel
                           if not dest.exists():
                               dest.parent.mkdir(parents=True, exist_ok=True)
-                              with z.open(name) as src, dest.open('wb') as out:
+                              with z.open(raw) as src, dest.open('wb') as out:
                                   shutil.copyfileobj(src, out)
-          print(f'Paired assets found: {pairs}; installed: {installed}; preserved existing pairs: {skipped}')
-          if pairs == 0 or installed == 0:
-              raise SystemExit('No new paired equipment assets were installed; refusing empty commit.')
+                              data_added += 1
+
+          print(f'Paired assets found: {pairs}; installed: {installed}; preserved existing pairs: {skipped}; new data files: {data_added}')
+          if pairs == 0:
+              raise SystemExit('No paired gear assets detected; refusing to commit.')
+          if installed == 0 and data_added == 0:
+              raise SystemExit('No new files to install; refusing empty commit.')
           pathlib.Path('/tmp/equipment-install-summary.json').write_text(json.dumps({
               'paired_assets_found': pairs, 'installed_pairs': installed,
-              'preserved_existing_pairs': skipped
+              'preserved_existing_pairs': skipped, 'new_data_files': data_added
           }, indent=2))
           PY
 
