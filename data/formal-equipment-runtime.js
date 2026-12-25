@@ -104,11 +104,17 @@ async function importAll(){
   if(!Array.isArray(catalog)||!catalog.length){notify("普通裝備圖鑑尚未載入，未執行匯入。");return;}
   const root=window.MAPLE_REBUILD_DATA||{},res=root.resources||{};
   const all=[...(Array.isArray(res.equipment)?res.equipment:[]),...(Array.isArray(res.items)?res.items:[]),...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])];
-  const norm=value=>String(value||"").replace(/^0+(?=\\d)/,"");
-  const rows=[],seen=new Set();let missing=0,invalid=0;
+  const norm=value=>String(value||"").replace(/^0+(?=\d)/,"");
+  const byWz=new Map(),rows=[],seen=new Set();let missing=0;
+  for(const item of all){
+   const key=norm(item?.wzId||item?.sourceId);
+   if(!key||item?.type!=="equipment"||!slotOf(item))continue;
+   if(!byWz.has(key))byWz.set(key,[]);
+   byWz.get(key).push(item);
+  }
   for(const src of catalog){
    const wz=norm(src.wz_id);
-   const candidates=all.filter(item=>norm(item.wzId||item.sourceId)===wz&&item.type==="equipment"&&slotOf(item));
+   const candidates=byWz.get(wz)||[];
    const item=candidates.find(x=>/^v113-item-/.test(String(x.id)))||candidates.find(x=>String(x.id)==="v113-wz-"+String(src.wz_id))||candidates[0];
    if(!item){missing++;continue;}
    if(seen.has(String(item.id)))continue;
