@@ -108,14 +108,14 @@ async function itemLayers(entry,action,frameIndex){
  const item=entry.item;
  if(entry.kind==="formal"){
   const data=await loadItemData(item);
-  if(data){const itemAction=resolveEquipmentAction(item,action);const selected=pickActionFrame(data,itemAction,frameIndex);return selected.layers.map(l=>({...l,_item:item,_atlas:data.atlas?.url||l.url}));}
+  if(data){const itemAction=resolveEquipmentAction(item,action);const selected=pickActionFrame(data,itemAction,frameIndex);return selected.layers.map(l=>({...l,_item:item,_atlas:l.url}));}
   return (item.spriteLayers||[]).map(l=>({...l,_item:item}));
  }
  if(entry.kind==="fashion"){
   const loaded=await window.MAPLE_V113_FASHION_SPRITES?.load?.(item.id);
   if(!loaded?.ok)return [];
   const selected=pickActionFrame(loaded.data,action,frameIndex);
-  return selected.layers.map(l=>({...l,_item:item,_atlas:loaded.data.atlas?.url||l.url}));
+  return selected.layers.map(l=>({...l,_item:item,_atlas:l.url}));
  }
  return [];
 }
