@@ -143,6 +143,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
      prior.slot=verifiedSlot;
      prior.slotGroup=String(src.slot_group||"");
      prior.wzCategory=String(src.category||"");
+     prior.islot=String(src.islot||prior.islot||"");prior.vslot=String(src.vslot||prior.vslot||"");
      prior.sourceId=String(src.wz_id).padStart(8,"0");
      prior.wzId=String(src.wz_id);
      prior.spriteJsonPath=sourcePath;
@@ -185,6 +186,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   item.id=wzId;
   item.type="equipment";item.category="原版普通裝備";item.cash=0;item.isCash=false;
   item.wzId=wzId;item.sourceId=wzId.padStart(8,"0");item.wzCategory=String(src.category||"");
+  item.islot=String(src.islot||item.islot||"");item.vslot=String(src.vslot||item.vslot||"");
   item.slotGroup=slotGroup;item.slot=canonicalSlotAliases[slotGroup]||item.slot||"";
   item.reqLevel=Number(src.reqLevel)||Number(item.reqLevel)||0;
   item.spriteJsonPath=gearSourcePath(src.category,wzId);
