@@ -7,14 +7,11 @@ const $=id=>document.getElementById(id);
 const PAGE_SIZE=50;
 const state={query:"",page:0};
 const slotLabels={hat:"帽子",top:"上衣",overall:"套服",pants:"褲子",shoes:"鞋子",gloves:"手套",cape:"披風",shield:"盾牌",accessory:"飾品",ring:"戒指",weapon:"武器"};
-const norm=value=>String(value??"").replace(/^0+(?=\\d)/,"");
 function resolveItem(src){
- const root=window.MAPLE_REBUILD_DATA||{},resources=root.resources||{};
- const all=[...(Array.isArray(resources.items)?resources.items:[]),...(Array.isArray(resources.equipment)?resources.equipment:[]),...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])];
- const wz=norm(src.wz_id);
- return all.find(item=>item?.type==="equipment"&&norm(item.wzId||item.sourceId)===wz&&String(item.slotGroup||"")===String(src.slot_group||""))
-  ||all.find(item=>String(item.id)==="v113-wz-"+String(src.wz_id)&&item?.type==="equipment")
-  ||null;
+ const root=window.MAPLE_REBUILD_DATA||{};
+ const wz=String(src?.wz_id??"").replace(/^0+/,"");
+ const canonical=Array.isArray(window.MAPLE_V113_CANONICAL_EQUIPMENT)?window.MAPLE_V113_CANONICAL_EQUIPMENT:(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[]);
+ return canonical.find(item=>item?.type==="equipment"&&String(item.wzId||item.sourceId||item.id).replace(/^0+/,"")===wz&&String(item.slotGroup||"")===String(src?.slot_group||""))||null;
 }
 function equipFromCatalog(src){
  const status=$("catalogStatus"),inv=window.MapleForestInventory,controller=window.MapleForestEquipment,item=resolveItem(src);
