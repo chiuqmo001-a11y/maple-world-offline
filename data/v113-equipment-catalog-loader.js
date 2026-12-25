@@ -41,7 +41,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // The source file stores category -> ID arrays, so expose both padded and
  // normalized IDs without changing the original source-index data.
  const liveGearIndex=window.MAPLE_WZ_GEAR_INDEX||{};
- for(const [category,ids] of Object.entries(gearSourceIndex.categories||{})){
+ for(const [category,ids] of Object.entries(gearSourceIndex.categories||{}).filter(([category])=>availableSpriteCategories.has(category))){
   for(const raw of ids||[]){
    const fileId=String(raw).padStart(8,"0");
    const entry={category,fileId};
