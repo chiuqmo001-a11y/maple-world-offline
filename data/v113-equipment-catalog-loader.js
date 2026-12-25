@@ -33,6 +33,19 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const catalog=await getJson("data/v113-ordinary-equipment.json");
  const gearSourceIndex=await getJson("data/v113-character-gear-source-index.json");
  const gearSourceSets=Object.fromEntries(Object.entries(gearSourceIndex.categories||{}).map(([category,ids])=>[category,new Set((ids||[]).map(String))]));
+ // The live character renderer resolves WZ IDs through this keyed index.
+ // The source file stores category -> ID arrays, so expose both padded and
+ // normalized IDs without changing the original source-index data.
+ const liveGearIndex=window.MAPLE_WZ_GEAR_INDEX||{};
+ for(const [category,ids] of Object.entries(gearSourceIndex.categories||{})){
+  for(const raw of ids||[]){
+   const fileId=String(raw).padStart(8,"0");
+   const entry={category,fileId};
+   liveGearIndex[fileId]=entry;
+   liveGearIndex[String(Number(fileId))]=entry;
+  }
+ }
+ window.MAPLE_WZ_GEAR_INDEX=liveGearIndex;
  const gearSourcePath=(category,id)=>gearSourceSets[String(category||"")]?.has(String(id||"").padStart(8,"0"))?"gear/"+String(category)+"/items/"+String(id||"").padStart(8,"0")+".json":"";
  // Existing records with canonical v113 WZ IDs must receive the same source metadata as newly inserted records.
  const verifiedFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
