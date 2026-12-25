@@ -39,9 +39,12 @@ for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal))if(!state.
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 if(seeded)save();
 const find=id=>{
- const key=String(id),normalized=key.replace(/^0+(?=\d)/,"");
- const lists=[equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
- return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||"").replace(/^0+(?=\d)/,"")===normalized&&x.type==="equipment")).find(Boolean)||null;
+ const raw=String(id??"").replace(/^v113-wz-/,"");
+ const normalized=raw.replace(/^0+/,"");
+ const canonical=window.MAPLE_V113_CANONICAL_EQUIPMENT||[];
+ const lists=[canonical,equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
+ return lists.map(list=>list.find(x=>String(x?.id)===raw&&x?.type==="equipment")).find(Boolean)
+  ||lists.map(list=>list.find(x=>String(x?.wzId||x?.sourceId||"").replace(/^0+/,"")===normalized&&x?.type==="equipment")).find(Boolean)||null;
 };
 function slotOf(item){
  const group=String(item?.slotGroup||"");
@@ -51,7 +54,7 @@ function slotOf(item){
  if(raw==="coatId"&&String(item?.wzCategory||"")==="Longcoat")return slots.find(s=>s.id==="overall")||null;
  return slots.find(s=>s.aliases.includes(raw))||null;
 }
-function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
+function amount(id){const inv=window.MapleForestInventory;return (Number(inv?.getItem?.(id)?.amount)||0)+(Number(inv?.getItem?.("v113-wz-"+String(id))?.amount)||0);}
 function itemLabel(id){const x=find(id);return x?.name||String(id||"");}
 function notify(msg){const el=$("gearStatus");if(el)el.textContent=msg;const test=$("gear11TestStatus");if(test)test.textContent=msg;const b=$("bagStatus");if(b)b.textContent=msg;}
 function legacySnapshot(){
@@ -122,6 +125,6 @@ function init(){
  syncCharacter();
  render();
 }
-window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label,aliases:s.aliases.slice()}))};
+window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getItem:find,getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label,aliases:s.aliases.slice()}))};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
