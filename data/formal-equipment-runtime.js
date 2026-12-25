@@ -20,7 +20,16 @@ const slots=[
 const empty=()=>Object.fromEntries(slots.map(s=>[s.id,null]));
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");const e=empty();for(const s of slots){const v=x.equipped?.[s.id];e[s.id]=v?String(v):null;}return {equipped:e};}catch(e){return {equipped:empty()};}}
 const state=read();
-const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||null;
+const runtimeEquipped=window.MapleForestCharacterState?.getEquipped?.()||{};
+const runtimeToFormal={capId:"hat",coatId:"top",pantsId:"pants",shoesId:"shoes",gloveId:"gloves",weaponId:"weapon"};
+let seededFromRuntime=false;
+for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal)){if(!state.equipped[formalSlot]&&runtimeEquipped[runtimeSlot]){state.equipped[formalSlot]=String(runtimeEquipped[runtimeSlot]);seededFromRuntime=true;}}
+if(seededFromRuntime)save();
+const find=id=>{
+ const key=String(id),normalized=key.replace(/^0+(?=\d)/,'');
+ const lists=[equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
+ return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||'').replace(/^0+(?=\d)/,'')===normalized&&x.type==="equipment")).find(Boolean)||null;
+};
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
@@ -66,13 +75,20 @@ function renderBag(){
  }
 }
 function render(){renderGear();renderBag();}
-function importAll(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}let n=0;for(const item of equipment){if(item.type!=="equipment")continue;if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}notify("已匯入普通裝備 "+n+" 件；時裝未混入。");window.MapleForestUnifiedBag?.refresh?.();render();}
-function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}let n=0;for(const slot of slots){const item=equipment.find(x=>slotOf(x)?.id===slot.id);if(item&&inv.addItem(item.id,1,"六格穿戴測試").ok)n++;}notify("已加入六格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
+function importAll(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}const rows=equipment.filter(item=>item.type==="equipment");let n=0;if(typeof inv.addItems==="function"){n=Number(inv.addItems(rows.map(item=>item.id),"普通裝備資料匯入").added)||0;}else{for(const item of rows){if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}}notify("已匯入普通裝備 "+n+" 件；時裝未混入。");window.MapleForestUnifiedBag?.refresh?.();render();}
+function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}const rows=slots.map(slot=>equipment.find(x=>slotOf(x)?.id===slot.id)).filter(Boolean);let n=0;if(typeof inv.addItems==="function"){n=Number(inv.addItems(rows.map(item=>item.id),"六格穿戴測試").added)||0;}else{for(const item of rows){if(inv.addItem(item.id,1,"六格穿戴測試").ok)n++;}}notify("已加入六格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
 function init(){
  $("importAllOrdinary")?.addEventListener("click",importAll);
  window.addEventListener("mapleforest:catalog-ready",render);
+ window.addEventListener("mapleforest:character-created",event=>{
+  const runtime=event.detail?.equipped||{};
+  state.equipped=empty();
+  const map={capId:"hat",coatId:"top",pantsId:"pants",shoesId:"shoes",gloveId:"gloves",weaponId:"weapon"};
+  for(const [runtimeSlot,formalSlot] of Object.entries(map))if(runtime[runtimeSlot])state.equipped[formalSlot]=String(runtime[runtimeSlot]);
+  save();render();
+ });
  $("addDemo")?.addEventListener("click",addDemo);
- const bag=$("bagList");if(bag){new MutationObserver(renderBag).observe(bag,{childList:true});}
+ window.addEventListener("mapleforest:bag-rendered",renderBag);
  render();
 }
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label}))};
