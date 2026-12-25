@@ -178,7 +178,8 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   const original=originalRows.find(x=>x&&x.type==="equipment"&&normalizeWzId(x.wzId||x.sourceId||x.id)===normalized);
   const generatedId="v113-wz-"+wzId;
   const generated=[...resources.items,...resources.equipment].find(x=>String(x?.id)===generatedId);
-  const item=original||generated;
+  const existingNumeric=[...resources.items,...resources.equipment].find(x=>String(x?.id)===wzId&&x?.type==="equipment");
+  const item=original||existingNumeric||generated;
   if(!item)continue;
   if(original&&generated&&original!==generated&&!Array.isArray(original.spriteLayers)&&Array.isArray(generated.spriteLayers))original.spriteLayers=generated.spriteLayers;
   item.id=wzId;
