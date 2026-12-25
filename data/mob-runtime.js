@@ -213,6 +213,7 @@ $('createCharacterBtn').onclick=()=>{
  }
  state.starterKitClaimed=true;
  save();render();
+ window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{equipped:{...state.equipped}}}));
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
@@ -232,6 +233,54 @@ function stepMapleAction(delta){if(!isMapleCoatEquipped()){stopMapleAction();upd
 document.getElementById('mapleActionPrev')?.addEventListener('click',()=>{stopMapleAction();stepMapleAction(-1)});document.getElementById('mapleActionNext')?.addEventListener('click',()=>{stopMapleAction();stepMapleAction(1)});document.getElementById('mapleActionPlay')?.addEventListener('click',()=>{if(mapleActionTimer){stopMapleAction();return;}if(!isMapleCoatEquipped()){updateMapleActionStatus();return;}const frames=ALPHA14_WZ_FRAMES['1040017']?.[mapleAction]||{};const count=Object.keys(frames).length;if(count<2)return;const b=document.getElementById('mapleActionPlay');if(b)b.textContent='停止播放';mapleActionTimer=setInterval(()=>stepMapleAction(1),180);});updateMapleActionStatus();render();
 status('catalogStatus','原版普通裝備目錄已接入；穿戴時依 WZ 原始圖層載入，原有六格與新手初始裝備保留。');
 // Shared character vitals adapter: map combat, skills and the character sheet use this same saved character.
-window.MapleForestCharacterState={getState:()=>({name:state.name,level:state.level,exp:state.exp,gold:state.gold,hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp}),syncVitals(v){if(!v||typeof v!=='object')return false;for(const key of ['hp','maxHp','mp','maxMp','level','exp'])if(Number.isFinite(Number(v[key])))state[key]=key==='level'||key==='maxHp'||key==='maxMp'?Math.max(1,Number(v[key])):Math.max(0,Number(v[key]));state.hp=Math.min(state.hp,state.maxHp);state.mp=Math.min(state.mp,state.maxMp);save();return true;},getAttack:()=>Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0)),getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))};
+window.MapleForestCharacterState={
+ getState:()=>({name:state.name,level:state.level,exp:state.exp,gold:state.gold,hp:state.hp,maxHp:state.maxHp,mp:state.mp,maxMp:state.maxMp}),
+ getEquipped:()=>({...state.equipped}),
+ getItem:id=>findItem(id),
+ getAppearance:()=>({hair:String(state.hair||''),face:String(state.face||''),gender:state.gender}),
+ syncVitals(v){if(!v||typeof v!=='object')return false;for(const key of ['hp','maxHp','mp','maxMp','level','exp'])if(Number.isFinite(Number(v[key])))state[key]=key==='level'||key==='maxHp'||key==='maxMp'?Math.max(1,Number(v[key])):Math.max(0,Number(v[key]));state.hp=Math.min(state.hp,state.maxHp);state.mp=Math.min(state.mp,state.maxMp);save();return true;},
+ getAttack:()=>Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0)),
+ getDefense:()=>Math.max(0,Number(stats().def||stats().wdef||0))
+};
+function inventoryRows(){
+ const rows=new Map();
+ for(const entry of state.inventory||[]){
+  const id=String(entry?.id||entry?.itemId||'');if(!id)continue;
+  const item=findItem(id),row=rows.get(id)||{itemId:id,name:item?.name||entry?.name||id,amount:0,questName:entry?.source||entry?.questName||'系統'};
+  row.amount++;rows.set(id,row);
+ }
+ return [...rows.values()];
+}
+window.MapleForestInventory={
+ getItems:inventoryRows,
+ getItem:id=>({amount:(state.inventory||[]).filter(x=>String(x?.id||x?.itemId||'')===String(id)).length}),
+ addItem(id,amount=1,source='系統'){
+  const key=String(id||''),item=findItem(key),count=Math.max(1,Math.floor(Number(amount)||1));
+  if(!item)return {ok:false,message:'找不到這件道具的資料。'};
+  for(let i=0;i<count;i++)state.inventory.push({id:key,type:item.type||'equipment',source:String(source||'系統')});
+  save();render();window.dispatchEvent(new CustomEvent('mapleforest:inventory-changed',{detail:{itemId:key,amount:count}}));
+  return {ok:true,message:'已加入背包：'+(item.name||key)};
+ },
+ removeItem(id,amount=1){
+  const key=String(id||''),count=Math.max(1,Math.floor(Number(amount)||1));
+  let left=count;
+  for(let i=state.inventory.length-1;i>=0&&left>0;i--){if(String(state.inventory[i]?.id||state.inventory[i]?.itemId||'')===key){state.inventory.splice(i,1);left--;}}
+  if(left>0)return {ok:false,message:'背包數量不足，無法扣除。'};
+  save();render();window.dispatchEvent(new CustomEvent('mapleforest:inventory-changed',{detail:{itemId:key,amount:-count}}));
+  return {ok:true,message:'已從背包扣除。'};
+ },
+ useItem:id=>({ok:false,message:'目前版本尚未接入此類道具的使用效果。'})
+};
+window.addEventListener('mapleforest:equipment-changed',event=>{
+ const detail=event.detail||{},map={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'},slot=map[detail.slot];
+ if(!slot)return;
+ if(detail.itemId)state.equipped[slot]=String(detail.itemId);else delete state.equipped[slot];
+ save();render();
+});
+window.addEventListener('mapleforest:catalog-ready',()=>{
+ const formal=window.MapleForestEquipment?.getState?.()?.equipped||{},map={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'};
+ for(const [formalSlot,runtimeSlot] of Object.entries(map))if(formal[formalSlot])state.equipped[runtimeSlot]=String(formal[formalSlot]);
+ save();render();drawAvatar();drawCreatorAvatar();
+});
 window.addEventListener('mapleforest:catalog-ready',()=>{render();drawAvatar();drawCreatorAvatar();});
 })();
