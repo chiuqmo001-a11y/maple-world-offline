@@ -97,6 +97,7 @@ function renderLists(){
  }
  if(!ownedItems.length)owned.append(el("div","empty-note","尚未收藏時裝。請從上方目錄選擇單件加入衣櫃。"));
 }
+function announceFashionState(){window.dispatchEvent(new CustomEvent("mapleforest:fashion-changed",{detail:{equipped:{...state.equipped},reason:"state-loaded"}}));}
 function render(){renderSlots();renderLists();$("fashionStatus").textContent="時裝衣櫃 "+state.owned.length+" 件｜時裝穿戴 "+Object.keys(state.equipped).filter(k=>state.equipped[k]).length+" / 13 格。正式裝備 11 格不受影響。";}
 function createUI(){
  if($("fashion"))return;
@@ -114,13 +115,13 @@ function createUI(){
  panel.append(el("h3","","我的時裝衣櫃"));const owned=el("div","list");owned.id="fashionOwnedList";panel.append(owned);
  const status=el("div","status");status.id="fashionStatus";panel.append(status);
  section.append(panel);document.querySelector("#catalog")?.before(section)||document.querySelector(".app")?.append(section);
- button.addEventListener("click",()=>{document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));section.classList.add("active");button.classList.add("active");load();render();});
+ button.addEventListener("click",()=>{document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));section.classList.add("active");button.classList.add("active");load();render();announceFashionState();});
 }
 function init(){
- fetch("data/v113-cash-fashion.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("時裝目錄 HTTP "+r.status);return r.json();}).then(data=>{buildRecords(data);createUI();load();render();})
+ fetch("data/v113-cash-fashion.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("時裝目錄 HTTP "+r.status);return r.json();}).then(data=>{buildRecords(data);createUI();load();render();announceFashionState();})
  .catch(e=>{console.error("[Fashion] catalog load failed",e);});
- const name=$("charName");name?.addEventListener("change",()=>{load();render();});
- window.addEventListener("mapleforest:character-created",()=>{load();render();});
+ const name=$("charName");name?.addEventListener("change",()=>{load();render();announceFashionState();});
+ window.addEventListener("mapleforest:character-created",()=>{load();render();announceFashionState();});
  window.addEventListener("mapleforest:fashion-catalog-ready",()=>{});
 }
 window.MapleForestFashion={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getItem:itemById,getCatalog:()=>catalog.slice(),getSlots:()=>SLOT_DEFS.map(x=>({...x})),refresh:render};
