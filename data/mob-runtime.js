@@ -283,7 +283,10 @@ window.MapleForestCharacterState={
   const aliases=['capId','coatId','longcoatId','pantsId','shoesId','gloveId','capeId','shieldId','accessoryId','ringId','weaponId'];
   const next={};
   for(const key of aliases)if(equipped[key])next[key]=String(equipped[key]);
-  state.equipped=next;save();render();return true;
+  state.equipped=next;save();render();
+  // Formal equipment sync can happen after the initial avatar paint; repaint both previews.
+  requestAnimationFrame(()=>{drawAvatar('avatar',true);drawCreatorAvatar();});
+  return true;
  },
  syncVitals(v){if(!v||typeof v!=='object')return false;for(const key of ['hp','maxHp','mp','maxMp','level','exp'])if(Number.isFinite(Number(v[key])))state[key]=key==='level'||key==='maxHp'||key==='maxMp'?Math.max(1,Number(v[key])):Math.max(0,Number(v[key]));state.hp=Math.min(state.hp,state.maxHp);state.mp=Math.min(state.mp,state.maxMp);save();return true;},
  getAttack:()=>Math.max(1,Number(state.baseAtk||4)+Number(stats().atk||0)),
@@ -332,6 +335,7 @@ window.addEventListener('mapleforest:equipment-changed',event=>{
  if(!slot)return;
  if(detail.itemId)state.equipped[slot]=String(detail.itemId);else delete state.equipped[slot];
  save();render();
+ requestAnimationFrame(()=>{drawAvatar('avatar',true);drawCreatorAvatar();});
 });
 window.addEventListener('mapleforest:catalog-ready',()=>{
  const formal=window.MapleForestEquipment?.getState?.()?.equipped||{},map={hat:'capId',top:'coatId',overall:'longcoatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'};
