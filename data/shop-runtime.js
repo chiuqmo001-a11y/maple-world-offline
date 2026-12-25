@@ -1,6 +1,5 @@
-/* MapleForest shop runtime v2
- * All wearable equipment sold by the shop is resolved from the canonical v113
- * ordinary-equipment catalog. Purchases use that exact catalog-backed item ID.
+/* MapleForest shop runtime v3
+ * General goods only. Wearable equipment is selected and worn from the data catalog.
  */
 (function(){
 "use strict";
@@ -15,7 +14,7 @@ function shopItems(){
  return all.filter(item=>!isWearable(item));
 }
 function price(item){
- const raw=item?._catalogRow?.price??item?.value;
+ const raw=item?.value;
  return Math.max(1,Math.floor(Number(raw)||1));
 }
 function owned(item){return window.MapleForestInventory?.getItem(item.id)||null;}
@@ -31,11 +30,9 @@ function render(){
  list.textContent="";
  const filtered=items.filter(it=>{
   const q=norm(state.query);
-  if(q&&!norm(it.name).includes(q)&&!norm(it.id).includes(q)&&!norm(it._catalogRow?.wz_id).includes(q))return false;
-  const equipment=false;
-  if(state.filter==="equipment"&&!equipment)return false;
+  if(q&&!norm(it.name).includes(q)&&!norm(it.id).includes(q))return false;
   if(state.filter==="consumable"&&it.type!=="consumable")return false;
-  if(state.filter==="other"&&(equipment||it.type==="consumable"))return false;
+  if(state.filter==="other"&&it.type==="consumable")return false;
   return true;
  }).slice(0,240);
  if(!filtered.length){list.textContent="沒有符合條件的商品。";return;}
@@ -43,9 +40,8 @@ function render(){
   const row=document.createElement("div");row.className="item";
   const title=document.createElement("b");title.textContent=item.name||item.id;
   const meta=document.createElement("small");
-  const cost=price(item),stock=owned(item),catalogRow=item._catalogRow;
-  const slot=({hat:"帽子",top:"上衣",overall:"套服",pants:"褲子",shoes:"鞋子",gloves:"手套",cape:"披風",shield:"盾牌",accessory:"飾品",ring:"戒指",weapon:"武器"})[catalogRow?.slot_group];
-  meta.textContent=(catalogRow?"資料圖鑑｜"+(slot||"裝備")+"｜WZ "+catalogRow.wz_id:(item.category||item.type||"道具"))+"｜價格："+cost+" 楓幣"+(stock?"｜庫存："+stock.amount:"");
+  const cost=price(item),stock=owned(item);
+  meta.textContent=(item.category||item.type||"道具")+"｜價格："+cost+" 楓幣"+(stock?"｜庫存："+stock.amount:"");
   row.append(title,meta);
   const action=document.createElement("button");action.type="button";
   if(state.mode==="buy"){
@@ -53,12 +49,11 @@ function render(){
    action.addEventListener("click",()=>{
     const api=window.MapleForestRewards,inv=window.MapleForestInventory;
     if(!api?.spendGold||!inv?.addItem){status("系統錢包尚未載入，無法購買。");return;}
-    if(item._catalogEquipment&&(!isWearable(item)||!item._catalogRow)){status("這件商品未通過圖鑑裝備部位核對，無法購買。");return;}
     const paid=api.spendGold(cost);
     if(!paid.ok){status("楓幣不足：需要 "+cost+"，目前系統獎勵楓幣 "+paid.total+"。");return;}
     const added=inv.addItem(item.id,1,"系統商店購買（"+(item._catalogEquipment?"資料圖鑑":"一般商品")+"）");
     if(!added?.ok){api.addGold(cost,"商店購買失敗退款");status("購買失敗，已退還楓幣："+(added?.message||"背包拒絕此商品"));return;}
-    status("購買成功："+item.name+" ×1，花費 "+cost+" 楓幣。"+(item._catalogEquipment?"此裝備對應資料圖鑑，可穿戴到 "+slot+" 欄位。":""));
+    status("購買成功："+item.name+" ×1，花費 "+cost+" 楓幣。");
     window.MapleForestUnifiedBag?.refresh?.();render();
    });
   }else{
