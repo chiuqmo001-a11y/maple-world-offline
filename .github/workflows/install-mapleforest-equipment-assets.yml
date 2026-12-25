@@ -1,4 +1,4 @@
-name: Inspect MapleForest equipment ZIP layout
+name: Install MapleForest equipment assets
 on:
   workflow_dispatch:
   push:
@@ -8,13 +8,18 @@ on:
       - .github/workflows/install-mapleforest-equipment-assets.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  inspect-equipment-zips:
+  install-equipment-assets:
     if: github.ref == 'refs/heads/equipment-system-fixed-v1'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: equipment-system-fixed-v1
+
       - name: Download and verify six equipment packages
         shell: bash
         run: |
@@ -28,17 +33,90 @@ jobs:
           curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825192/MapleForest_Gear_06_of_06.zip' -o /tmp/maple-gear-zips/06.zip
           for f in /tmp/maple-gear-zips/*.zip; do unzip -t "$f" >/dev/null; done
 
-      - name: Print exact archive paths and file extensions
+      - name: Install paired JSON and PNG assets without overwriting
+        shell: bash
         run: |
           python3 - <<'PY'
-          import zipfile, pathlib, collections
-          for zp in sorted(pathlib.Path('/tmp/maple-gear-zips').glob('*.zip')):
-              with zipfile.ZipFile(zp) as z:
-                  names=[n for n in z.namelist() if not n.endswith('/')]
-                  print(f'\n===== {zp.name}: {len(names)} files =====')
-                  print('FIRST 50 PATHS:')
-                  for n in names[:50]: print(repr(n))
-                  ext=collections.Counter(pathlib.PurePosixPath(n).suffix.lower() for n in names)
-                  print('EXTENSIONS:', dict(ext))
-                  print('PATH PREFIXES:', dict(collections.Counter('/'.join(pathlib.PurePosixPath(n).parts[:3]) for n in names).most_common(20)))
+          import zipfile, pathlib, shutil, collections, sys
+          root = pathlib.Path.cwd()
+          archives = sorted(pathlib.Path('/tmp/maple-gear-zips').glob('*.zip'))
+          members = {}
+          for archive in archives:
+              with zipfile.ZipFile(archive) as z:
+                  for name in z.namelist():
+                      p = pathlib.PurePosixPath(name)
+                      if name.endswith('/') or p.is_absolute() or '..' in p.parts:
+                          continue
+                      if not (name.startswith('gear/') or name.startswith('data/')):
+                          continue
+                      if name == 'gear/extraction-report.json':
+                          continue
+                      if name == 'data/v113-character-gear-source-index.json':
+                          continue
+                      members[name] = (archive, name)
+
+          # Pair by category + basename across the separate atlas/ and items/ folders.
+          files = set(members)
+          pairs = []
+          for name in sorted(files):
+              p = pathlib.PurePosixPath(name)
+              if len(p.parts) == 4 and p.parts[0] == 'gear' and p.parts[2] == 'items' and p.suffix.lower() == '.json':
+                  png = str(p.parents[1] / 'atlas' / (p.stem + '.png'))
+                  if png in files:
+                      pairs.append((name, png))
+
+          print(f'Archives: {len(archives)}')
+          print(f'Valid JSON/PNG pairs discovered: {len(pairs)}')
+          if len(pairs) != 4597:
+              print('Expected 4597 pairs from the six validated packages; stopping without changes.')
+              sys.exit(2)
+
+          installed = 0
+          preserved = 0
+          for json_name, png_name in pairs:
+              for name in (json_name, png_name):
+                  archive, member = members[name]
+                  target = root / pathlib.Path(*pathlib.PurePosixPath(name).parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  if target.exists():
+                      preserved += 1
+                      continue
+                  with zipfile.ZipFile(archive) as z:
+                      with z.open(member) as src, target.open('xb') as dst:
+                          shutil.copyfileobj(src, dst)
+                  installed += 1
+
+          # Copy supplementary data only when the destination does not already exist.
+          data_added = 0
+          for name, (archive, member) in members.items():
+              if not name.startswith('data/'):
+                  continue
+              target = root / pathlib.Path(*pathlib.PurePosixPath(name).parts)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if target.exists():
+                  continue
+              with zipfile.ZipFile(archive) as z:
+                  with z.open(member) as src, target.open('xb') as dst:
+                      shutil.copyfileobj(src, dst)
+              data_added += 1
+
+          print(f'New asset files installed: {installed}')
+          print(f'Existing asset files preserved: {preserved}')
+          print(f'New supplementary data files: {data_added}')
+          if installed == 0 and data_added == 0:
+              print('No new files to commit; all destinations already exist.')
           PY
+
+      - name: Commit installed assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git status --porcelain | grep -q .; then
+            git add gear data
+            git commit -m "Install missing MapleForest equipment assets"
+            git push origin HEAD:equipment-system-fixed-v1
+          else
+            echo "No new equipment assets; nothing to commit."
+          fi
