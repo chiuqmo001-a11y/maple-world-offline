@@ -2,7 +2,7 @@
 
 (()=>{'use strict';
 const D=window.MAPLE_REBUILD_DATA,R=D.resources,C=D.creator,$=id=>document.getElementById(id);
-const SLOT=[['capId','帽子'],['coatId','上衣'],['pantsId','褲子'],['shoesId','鞋子'],['gloveId','手套'],['weaponId','武器']];
+const SLOT=[['capId','帽子'],['coatId','上衣'],['longcoatId','套服'],['pantsId','褲子'],['shoesId','鞋子'],['gloveId','手套'],['capeId','披風'],['shieldId','盾牌'],['accessoryId','飾品'],['ringId','戒指'],['weaponId','武器']];
 const byId=new Map([...R.equipment,...(R.items||[]),...(D.ordinaryEquipment||[])].map(x=>[String(x.id),x])),wzById=new Map((D.wzAppearance?.catalog||[]).map(x=>[String(x.id),x]));
 const state={name:'冒險者',level:1,exp:0,gold:50000,hp:100,maxHp:100,mp:100,maxMp:100,baseAtk:4,inventory:[],equipped:{},hair:C.hair[0]?.id,face:C.faces[0]?.id,gender:'male',starterKitClaimed:false};
 const storage='mapleForestFormalGearTestAlpha8',images=new Map();
@@ -285,13 +285,13 @@ window.MapleForestInventory={
  useItem:id=>({ok:false,message:'目前版本尚未接入此類道具的使用效果。'})
 };
 window.addEventListener('mapleforest:equipment-changed',event=>{
- const detail=event.detail||{},map={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'},slot=map[detail.slot];
+ const detail=event.detail||{},map={hat:'capId',top:'coatId',overall:'longcoatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'},slot=map[detail.slot];
  if(!slot)return;
  if(detail.itemId)state.equipped[slot]=String(detail.itemId);else delete state.equipped[slot];
  save();render();
 });
 window.addEventListener('mapleforest:catalog-ready',()=>{
- const formal=window.MapleForestEquipment?.getState?.()?.equipped||{},map={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'};
+ const formal=window.MapleForestEquipment?.getState?.()?.equipped||{},map={hat:'capId',top:'coatId',overall:'longcoatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',cape:'capeId',shield:'shieldId',accessory:'accessoryId',ring:'ringId',weapon:'weaponId'};
  const formalIds=new Set(Object.values(formal).filter(Boolean).map(String));
  for(const [formalSlot,runtimeSlot] of Object.entries(map))if(formal[formalSlot])state.equipped[runtimeSlot]=String(formal[formalSlot]);
  if(formalIds.size)state.inventory=(state.inventory||[]).filter(x=>!formalIds.has(String(x?.id||x?.itemId||'')));
