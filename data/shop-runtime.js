@@ -7,6 +7,7 @@ const root=()=>window.MAPLE_REBUILD_DATA||{};
 const resources=()=>root().resources||{};
 const $=id=>document.getElementById(id);
 const state={mode:"buy",filter:"all",query:""};
+const norm=s=>String(s??"").toLowerCase();
 function isWearable(item){return item?.type==="equipment"||["capId","hatId","coatId","topId","longcoatId","overallId","pantsId","bottomId","shoesId","shoeId","gloveId","glovesId","capeId","shieldId","accessoryId","ringId","weaponId"].includes(String(item?.slot||""));}
 function shopItems(){
  const all=Array.isArray(resources().items)?resources().items:[];
@@ -51,7 +52,7 @@ function render(){
     if(!api?.spendGold||!inv?.addItem){status("系統錢包尚未載入，無法購買。");return;}
     const paid=api.spendGold(cost);
     if(!paid.ok){status("楓幣不足：需要 "+cost+"，目前系統獎勵楓幣 "+paid.total+"。");return;}
-    const added=inv.addItem(item.id,1,"系統商店購買（"+(item._catalogEquipment?"資料圖鑑":"一般商品")+"）");
+    const added=inv.addItem(item.id,1,"系統商店購買");
     if(!added?.ok){api.addGold(cost,"商店購買失敗退款");status("購買失敗，已退還楓幣："+(added?.message||"背包拒絕此商品"));return;}
     status("購買成功："+item.name+" ×1，花費 "+cost+" 楓幣。");
     window.MapleForestUnifiedBag?.refresh?.();render();
