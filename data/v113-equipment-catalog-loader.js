@@ -70,7 +70,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Reconcile legacy v113-item records against the canonical WZ catalog by
  // exact, unique item name. This corrects old slot labels such as hats filed
  // under tops without guessing from translated names or sprite appearance.
- const formalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const formalSlots={hat:"capId",top:"coatId",overall:"coatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  const canonicalByName=new Map();
  for(const row of catalog.ordinary||[]){
   const name=String(row.name||"").trim();
@@ -107,7 +107,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  }
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
- const ordinaryFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const ordinaryFormalSlots={hat:"capId",top:"coatId",overall:"coatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  const existing=new Set([...resources.items,...resources.equipment,...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])].map(x=>String(x.id)));
  let ordinaryAdded=0,ordinarySprites=0,ordinaryMissingNames=0,ordinaryWithDescriptions=0,cashAdded=0,cashCount=0,cashSpriteReady=0,cashSpriteCatalogOnly=0;
  const fashionSpriteFolders={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Accessory:"Accessory",Cape:"Cape",Shield:"Shield",Weapon:"Weapon"};
