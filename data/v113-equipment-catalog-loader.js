@@ -33,7 +33,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   "890":"coatId","891":"coatId","892":"coatId","893":"coatId","894":"coatId",
   "150":"accessoryId"
  };
- for(const item of [...resources.items,...resources.equipment]){
+ for(const item of [...resources.items,...resources.equipment,...(root.ordinaryEquipment||[])]){
   const match=String(item.id||"").match(/^v113-item-(\d+)$/);
   if(!match)continue;
   const corrected=legacySlotCorrections[match[1]];
