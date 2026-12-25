@@ -116,9 +116,20 @@ function render(){renderGear();renderBag();}
 function init(){
  window.addEventListener("mapleforest:catalog-ready",render);
  window.addEventListener("mapleforest:character-created",()=>{
-  // A newly created character starts with no equipped items; never copy legacy starter gear.
+  // Original MapleStory starter outfit: pants, white vest and sword.
   state.equipped=empty();
-  save();render();publish("character-created",null,null);
+  save();render();
+  const starterIds=["1060006","1040006","1302000"];
+  const inv=window.MapleForestInventory;
+  const added=inv?.addItems?.(starterIds,"新角色初始裝備");
+  let equippedCount=0;
+  if(added?.added===starterIds.length){
+   for(const id of starterIds){const result=equip(id);if(result?.ok)equippedCount++;}
+  }
+  syncCharacter();save();render();
+  publish("character-created",null,null);
+  const status=$("homeStatus");
+  if(status)status.textContent="新角色已建立；已領取並穿戴褲子（WZ 1060006）、白色背心（WZ 1040006）與劍（WZ 1302000），共 "+equippedCount+" / 3 件。卸下後會保留在背包。";
  });
  window.addEventListener("mapleforest:bag-rendered",renderBag);
  // 以 11 格正式資料為準，在頁面載入時同步人物 Canvas／戰鬥端的相容資料。
