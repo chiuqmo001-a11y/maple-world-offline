@@ -39,9 +39,9 @@ for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal))if(!state.
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 if(seeded)save();
 const find=id=>{
- const key=String(id),normalized=key.replace(/^0+(?=\\d)/,"");
+ const key=String(id),normalized=key.replace(/^0+(?=\d)/,"");
  const lists=[equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
- return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||"").replace(/^0+(?=\\d)/,"")===normalized&&x.type==="equipment")).find(Boolean)||null;
+ return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||"").replace(/^0+(?=\d)/,"")===normalized&&x.type==="equipment")).find(Boolean)||null;
 };
 function slotOf(item){
  const group=String(item?.slotGroup||"");
