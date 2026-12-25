@@ -4145,8 +4145,8 @@ function attackSelectedWorldMob(){
  const damage=Math.max(1,Number(result?.damage)||Number(window.MapleForestMapCombat?.getPlayerAttack?.())||5);
  showZakumDamageFloat(damage,mob.x,mob.y-70);
  if(result?.ok){mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);mob.name=result.name||mob.name;worldMobNotice=result.killed?`擊敗 ${mob.name}！EXP +${result.exp||0}｜楓幣 +${result.gold||0}`:`${mob.name} 受到 ${damage} 傷害`;
-  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;scheduleWorldMobRespawn(mob);}
- }else{mob.hp=Math.max(0,mob.hp-damage);worldMobNotice=`${mob.name} 受到 ${damage} 傷害`;if(mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;scheduleWorldMobRespawn(mob);}}
+  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,x:Number(mob.x)||0,y:Number(mob.y)||0,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;scheduleWorldMobRespawn(mob);}
+ }else{mob.hp=Math.max(0,mob.hp-damage);worldMobNotice=`${mob.name} 受到 ${damage} 傷害`;if(mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,x:Number(mob.x)||0,y:Number(mob.y)||0,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;scheduleWorldMobRespawn(mob);}}
  updateWorldMobTargetLabel();
 }
 window.addEventListener('mapleforest:cast-skill',function(ev){
@@ -4167,12 +4167,12 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
  let result=null;try{result=window.MapleForestMapCombat?.hit?.(mob.gameId,mob.hp,damage)||null;}catch(err){console.warn('技能傷害橋接失敗，使用技能資料計算傷害',err);}
  if(result?.ok){
   mob.hp=Math.max(0,Number(result.hp)||0);mob.maxHp=Math.max(1,Number(result.maxHp)||mob.maxHp);
-  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
+  if(result.killed||mob.hp<=0){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,x:Number(mob.x)||0,y:Number(mob.y)||0,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
   worldMobNotice=result.killed?d.name+'！擊敗 '+mob.name+'！EXP +'+(result.exp||0)+'｜楓幣 +'+(result.gold||0):d.name+' 對 '+mob.name+' 造成 '+(Number(result.damage)||damage)+' 傷害';
   d.result={ok:true,damage:Number(result.damage)||damage,hp:mob.hp,killed:!!result.killed};
  }else{
   mob.hp=Math.max(0,mob.hp-damage);const killed=mob.hp<=0;
-  if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
+  if(killed){mob.dead=true;window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.gameId,name:mob.name,x:Number(mob.x)||0,y:Number(mob.y)||0,exp:Number(result?.exp)||0,gold:Number(result?.gold)||0}}));selectedWorldMob=null;setTimeout(()=>{worldMobInstances=worldMobInstances.filter(v=>v!==mob);updateWorldMobTargetLabel();},500);}
   worldMobNotice=killed?d.name+' 擊敗 '+mob.name+'！':d.name+' 對 '+mob.name+' 造成 '+damage+' 傷害';
   d.result={ok:true,damage,hp:mob.hp,killed};
  }
@@ -4181,6 +4181,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
  const wx=x+(sx-canvas.width/2)/getWorldZoom(),wy=(y-50)+(sy-canvas.height/2 )/getWorldZoom();
+ const groundDropHit=window.MapleForestMapDrops?.hitTest?.(wx,wy);if(groundDropHit!==null&&groundDropHit!==undefined){window.MapleForestMapDrops.pickOne(groundDropHit);return;}
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
   if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
@@ -4383,6 +4384,7 @@ function drawScene(){
  // 不繪製推算梯子；原始 ladderRope 只提供攀爬座標，梯繩外觀由原始 Obj 素材呈現。
  ctx.restore();
  drawWorldMobInstances(last);
+ window.MapleForestMapDrops?.draw?.(ctx);
  if(window.MapleForestZakumWorldBoss?.isActive())window.MapleForestZakumWorldBoss.draw(ctx,last);
  ctx.restore();
  // 角色在地圖世界座標系繪製，沿用場景相同鏡頭轉換；雙腳底部對齊玩家所在平台。
