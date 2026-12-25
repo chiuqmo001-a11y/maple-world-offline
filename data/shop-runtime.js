@@ -8,33 +8,11 @@ const root=()=>window.MAPLE_REBUILD_DATA||{};
 const resources=()=>root().resources||{};
 const $=id=>document.getElementById(id);
 const state={mode:"buy",filter:"all",query:""};
-const wearableGroups=new Set(["hat","top","overall","pants","shoes","gloves","cape","shield","accessory","ring","weapon"]);
-const wearableSlots=new Set(["capId","coatId","longcoatId","pantsId","shoesId","gloveId","capeId","shieldId","accessoryId","ringId","weaponId"]);
-const norm=s=>String(s??"").toLowerCase();
-function isWearable(item){return item?.type==="equipment"&&(wearableGroups.has(String(item.slotGroup||""))||wearableSlots.has(String(item.slot||"")));}
-function catalogEquipment(){
- const rows=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
- if(!Array.isArray(rows))return null;
- const all=Array.isArray(resources().items)?resources().items:[];
- const seen=new Set(),result=[];
- for(const src of rows){
-  const expectedId="v113-wz-"+String(src.wz_id);
-  const item=all.find(x=>String(x?.id)===expectedId)
-   ||all.find(x=>x?.type==="equipment"&&String(x.wzId||"")===String(src.wz_id)&&String(x.slotGroup||"")===String(src.slot_group||""));
-  if(!item||!isWearable(item)||!wearableGroups.has(String(src.slot_group||""))||seen.has(String(item.id)))continue;
-  seen.add(String(item.id));
-  result.push({...item,_catalogRow:src,_catalogEquipment:true});
- }
- return result;
-}
+function isWearable(item){return item?.type==="equipment"||["capId","hatId","coatId","topId","longcoatId","overallId","pantsId","bottomId","shoesId","shoeId","gloveId","glovesId","capeId","shieldId","accessoryId","ringId","weaponId"].includes(String(item?.slot||""));}
 function shopItems(){
  const all=Array.isArray(resources().items)?resources().items:[];
- const catalogGear=catalogEquipment();
- if(!catalogGear)return null;
- // Never sell equipment from an independent legacy shop list. The catalog is
- // the sole source for all wearable products; non-equipment shop goods remain.
- const other=all.filter(item=>!isWearable(item)&&item?.type!=="equipment");
- return [...catalogGear,...other];
+ // Equipment is deliberately excluded from the shop. It is selected and worn only from the original data catalog.
+ return all.filter(item=>!isWearable(item));
 }
 function price(item){
  const raw=item?._catalogRow?.price??item?.value;
@@ -54,7 +32,7 @@ function render(){
  const filtered=items.filter(it=>{
   const q=norm(state.query);
   if(q&&!norm(it.name).includes(q)&&!norm(it.id).includes(q)&&!norm(it._catalogRow?.wz_id).includes(q))return false;
-  const equipment=isWearable(it);
+  const equipment=false;
   if(state.filter==="equipment"&&!equipment)return false;
   if(state.filter==="consumable"&&it.type!=="consumable")return false;
   if(state.filter==="other"&&(equipment||it.type==="consumable"))return false;
@@ -98,7 +76,7 @@ function render(){
   }
   row.appendChild(action);list.appendChild(row);
  }
- const note=$("shopLimit");if(note)note.textContent="裝備商品完全取自普通裝備資料圖鑑（"+(catalogEquipment()?.length||0)+" 件），購買時使用圖鑑對應的裝備 ID 與部位；一般道具維持原有商店流程。出售價為售價的一半。";
+ const note=$("shopLimit");if(note)note.textContent="商店只販售一般道具；普通裝備請到「資料圖鑑」選取單件並直接穿戴，不經商店或批次匯入。出售價為售價的一半。";
 }
 function setMode(mode){
  state.mode=mode;
