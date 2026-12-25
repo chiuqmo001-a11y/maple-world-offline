@@ -210,7 +210,7 @@ $('createCharacterBtn').onclick=()=>{
  state.name=$('creatorName').value.trim()||'冒險者';
  state.hair=String(state.hair||C.hair[0]?.id);
  state.face=String(state.face||C.faces[0]?.id);
- // 新角色創建時背包與 11 格裝備欄都保持空白；裝備只能由資料圖鑑逐件取得。
+ // 新角色建立後由正式裝備系統發放原版初始褲子、白色背心與劍。
  state.inventory=[];
  state.equipped={};
  state.starterKitClaimed=false;
@@ -220,7 +220,7 @@ $('createCharacterBtn').onclick=()=>{
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
  window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{equipped:{...state.equipped}}}));
  requestAnimationFrame(()=>{render();drawAvatar('avatar',true);drawCreatorAvatar();});
- status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；背包與 11 格裝備欄皆為空白，請到資料圖鑑選取裝備。');
+ status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；正在發放原版初始褲子、白色背心與劍。');
 };
 const bind=(id,event,handler)=>{const el=$(id);if(el)el.addEventListener(event,handler);};
  bind('randomAppearanceBtn','click',()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();requestAnimationFrame(drawCreatorAvatar);status('creatorStatus','已隨機選擇臉型與髮型。');});
