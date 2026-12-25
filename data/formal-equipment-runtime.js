@@ -115,9 +115,9 @@ function renderBag(){
 function render(){renderGear();renderBag();}
 function init(){
  window.addEventListener("mapleforest:catalog-ready",render);
- window.addEventListener("mapleforest:character-created",event=>{
-  const runtime=event.detail?.equipped||{};state.equipped=empty();
-  for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal))if(runtime[runtimeSlot])state.equipped[formalSlot]=String(runtime[runtimeSlot]);
+ window.addEventListener("mapleforest:character-created",()=>{
+  // A newly created character starts with no equipped items; never copy legacy starter gear.
+  state.equipped=empty();
   save();render();publish("character-created",null,null);
  });
  window.addEventListener("mapleforest:bag-rendered",renderBag);
