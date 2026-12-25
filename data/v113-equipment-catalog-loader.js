@@ -106,7 +106,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const ordinaryFormalSlots={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
  const existing=new Set(resources.items.map(x=>String(x.id)));
  let ordinaryAdded=0,ordinarySprites=0,ordinaryMissingNames=0,ordinaryWithDescriptions=0,cashAdded=0,cashCount=0,cashSpriteReady=0,cashSpriteCatalogOnly=0;
- const fashionSpriteFolders={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Accessory:"Accessory"};
+ const fashionSpriteFolders={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Accessory:"Accessory",Cape:"Cape",Shield:"Shield",Weapon:"Weapon"};
  const fashionSpriteCache=new Map();
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id);
@@ -155,7 +155,8 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   for(const src of rows){
    const wz=String(src.item_id||src.wz_id||"");if(!wz)continue;
    const id="v113-cash-"+wz;if(existing.has(id))continue;
-   const folder=fashionSpriteFolders[String(src.category||"")];
+   const fashionCategory=String(src.category||"");
+   const folder=fashionSpriteFolders[fashionCategory]&&!(fashionCategory==="Weapon"&&String(src.islot||"")==="Ri")?fashionSpriteFolders[fashionCategory]:"";
    const spriteJsonPath=folder?"gear/"+folder+"/items/"+wz.padStart(8,"0")+".json":"";
    if(spriteJsonPath)cashSpriteReady++;else cashSpriteCatalogOnly++;
    const item={id,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("時裝 "+wz),type:"equipment",category:"時裝",wzCategory:src.category,slot:slotFor(src),slotGroup:src.category,fashionRole:fashionRoleFor(src),cash:1,isCash:true,tradable:true,reqLevel:Number(src.reqLevel)||0,reqJob:src.reqJob??0,islot:src.islot||"",vslot:src.vslot||"",wzId:wz,spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:Number(src.incPAD)||0,incMAD:Number(src.incMAD)||0,incPDD:Number(src.incPDD)||0,incMDD:Number(src.incMDD)||0,incSTR:Number(src.incSTR)||0,incDEX:Number(src.incDEX)||0,incINT:Number(src.incINT)||0,incLUK:Number(src.incLUK)||0};
