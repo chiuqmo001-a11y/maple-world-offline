@@ -292,7 +292,9 @@ window.addEventListener('mapleforest:equipment-changed',event=>{
 });
 window.addEventListener('mapleforest:catalog-ready',()=>{
  const formal=window.MapleForestEquipment?.getState?.()?.equipped||{},map={hat:'capId',top:'coatId',pants:'pantsId',shoes:'shoesId',gloves:'gloveId',weapon:'weaponId'};
+ const formalIds=new Set(Object.values(formal).filter(Boolean).map(String));
  for(const [formalSlot,runtimeSlot] of Object.entries(map))if(formal[formalSlot])state.equipped[runtimeSlot]=String(formal[formalSlot]);
+ if(formalIds.size)state.inventory=(state.inventory||[]).filter(x=>!formalIds.has(String(x?.id||x?.itemId||'')));
  save();render();drawAvatar();drawCreatorAvatar();
 });
 window.addEventListener('mapleforest:catalog-ready',()=>{render();drawAvatar();drawCreatorAvatar();});
