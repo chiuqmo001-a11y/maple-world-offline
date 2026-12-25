@@ -34,7 +34,7 @@ function render(){
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message|| (result.ok?"使用成功":"使用失敗");render();});
    entry.appendChild(use);
   }else if(item?.type==="equipment"){
-   const note=document.createElement("small");note.textContent="正式裝備：穿戴控制器尚未完成共用背包接線";entry.appendChild(note);
+   const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
   }
   list.appendChild(entry);
  }
@@ -54,7 +54,6 @@ function render(){
 }
 function init(){
  $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;state.page=0;render();});
- window.addEventListener("mapleforest:catalog-ready",render);
  $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;state.page=0;render();});
  for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:inventory-changed","mapleforest:catalog-ready"]){window.addEventListener(name,render);}
  render();
