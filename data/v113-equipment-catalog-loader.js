@@ -35,8 +35,11 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Load the original v113 layer order table for the live character renderer.
  // If unavailable, the renderer keeps its existing safe fallback ordering.
  try{const zmap=await getJson("gear/zmap-order.json");const standard=zmap.standard||{};const overrides=Object.fromEntries(Object.entries(zmap.overrides||{}).map(([key,value])=>[key,Number(value?.order)]).filter(([,value])=>Number.isFinite(value)));window.MAPLE_WZ_ZMAP_ORDER={...standard,...overrides};}catch(error){console.warn("WZ zmap order unavailable; using renderer fallback:",error.message);}
- const availableSpriteCategories=new Set(["Cap","Accessory","Coat","Longcoat","Pants","Shoes","Glove","Cape","Shield","Weapon"]);
+ const availableSpriteCategories=new Set(["Cap","Accessory","Coat","Longcoat","Pants","Shoes","Glove","Cape","Shield","Weapon","Ring"]);
  const gearSourceSets=Object.fromEntries(Object.entries(gearSourceIndex.categories||{}).filter(([category])=>availableSpriteCategories.has(category)).map(([category,ids])=>[category,new Set((ids||[]).map(String))]));
+ // Ring is present in the v113 ordinary catalog and has matching extracted item JSON,
+ // although the legacy source index predates this category.
+ gearSourceSets.Ring=new Set((catalog.ordinary||[]).filter(x=>x.category==="Ring").map(x=>String(x.wz_id)));
  // The live character renderer resolves WZ IDs through this keyed index.
  // The source file stores category -> ID arrays, so expose both padded and
  // normalized IDs without changing the original source-index data.
@@ -49,6 +52,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
    liveGearIndex[String(Number(fileId))]=entry;
   }
  }
+ for(const raw of gearSourceSets.Ring){const fileId=String(raw).padStart(8,"0"),entry={category:"Ring",fileId};liveGearIndex[fileId]=entry;liveGearIndex[String(Number(fileId))]=entry;}
  window.MAPLE_WZ_GEAR_INDEX=liveGearIndex;
  const gearSourcePath=(category,id)=>gearSourceSets[String(category||"")]?.has(String(id||"").padStart(8,"0"))?"gear/"+String(category)+"/items/"+String(id||"").padStart(8,"0")+".json":"";
  // Existing records with canonical v113 WZ IDs must receive the same source metadata as newly inserted records.
