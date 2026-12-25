@@ -412,7 +412,7 @@ function preloadOrdinaryWzGear(){
   const item=findItem(rawId);
   if(!item||item.type!=='equipment')continue;
   const category=String(item.wzCategory||item.sourceCategory||'');
-  if(!allowed.has(category)||!item.spriteJsonPath)continue;
+  if(!allowed.has(category))continue;
   const gearId=String(item.sourceId||item.wzId||rawId).replace(/^0+(?=\d)/,'');
   if(!/^\d+$/.test(gearId)||unique.has(gearId))continue;
   unique.set(gearId,item);
