@@ -4387,7 +4387,7 @@ function drawScene(){
  ctx.restore();
  // 角色在地圖世界座標系繪製，沿用場景相同鏡頭轉換；雙腳底部對齊玩家所在平台。
  if(avatar){
-  const sourceH=Math.max(1,avatar.height),ph=100,pw=avatar.width/sourceH*ph,px=x-pw/2,py=y-ph;
+  const sourceH=Math.max(1,Math.min(avatar.height,Number(avatar.dataset.mapSourceHeight)||avatar.height)),ph=100,pw=avatar.width/sourceH*ph,px=x-pw/2,py=y-ph;
   ctx.save();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
   if(worldPlayerDead){
    const tx=x,ty=y-22;ctx.save();ctx.translate(tx,ty);ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle='#777b83';ctx.strokeStyle='#353941';ctx.lineWidth=2;const sw=30,sh=42;ctx.beginPath();ctx.moveTo(-sw/2,sh/2);ctx.lineTo(-sw/2,-sh*.22);ctx.quadraticCurveTo(-sw/2,-sh/2,0,-sh/2);ctx.quadraticCurveTo(sw/2,-sh/2,sw/2,-sh*.22);ctx.lineTo(sw/2,sh/2);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowColor='transparent';ctx.fillStyle='#aeb2b9';ctx.beginPath();ctx.moveTo(-sw*.34,sh*.39);ctx.lineTo(-sw*.34,-sh*.18);ctx.quadraticCurveTo(-sw*.34,-sh*.39,0,-sh*.39);ctx.lineTo(0,sh*.39);ctx.closePath();ctx.fill();ctx.fillStyle='#555b65';ctx.fillRect(-2.2,-sh*.29,4.4,sh*.48);ctx.fillRect(-sw*.23,-sh*.12,sw*.46,4.4);ctx.restore();
