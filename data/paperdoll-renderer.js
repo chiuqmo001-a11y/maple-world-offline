@@ -33,7 +33,7 @@ function pickBaseFrame(data,action,frameIndex){
  const key=keys[Math.max(0,Number(frameIndex)||0)%keys.length];
  return {layers:frames[key]?.layers||[]};
 }
-function makeBase(action="stand1",frameIndex=0,actionData=null){
+function makeBase(action="stand1",frameIndex=0,actionData=null,appearance={}){
  const frame=pickBaseFrame(actionData,action,frameIndex);
  const body=frame.layers.find(x=>x.name==="body")||(BASE.body||[]).find(x=>x.name==="body")||(BASE.body||[])[0];
  const arms=frame.layers.filter(x=>x.name==="arm"||x.name==="armOverHair"||x.name==="armOverHairBelowWeapon"||String(x.name||"").startsWith("armOverHair"));
@@ -56,7 +56,7 @@ function makeBase(action="stand1",frameIndex=0,actionData=null){
   const n=maps.navel||{x:0,y:0},a=point((Number(arm.origin?.x)||0)+(Number(arm.maps?.navel?.x)||0),(Number(arm.origin?.y)||0)+(Number(arm.maps?.navel?.y)||0)),tl={x:n.x-a.x,y:n.y-a.y};
   register(arm,tl);layers.push({...arm,_x:tl.x,_y:tl.y,_url:arm.url});
  }
- const face=(DATA.wzFace||{})[defaultFace]||[],hair=(DATA.wzHair||{})[defaultHair]||[];
+ const face=(DATA.wzFace||{})[String(appearance.face||defaultFace)]||[],hair=(DATA.wzHair||{})[String(appearance.hair||defaultHair)]||[];
  for(const x of face.concat(hair)){
   const anchor=Object.keys(x.maps||{}).find(k=>maps[k]);if(!anchor)continue;
   const tl={x:maps[anchor].x-(Number(x.origin?.x)||0)-(Number(x.maps[anchor].x)||0),y:maps[anchor].y-(Number(x.origin?.y)||0)-(Number(x.maps[anchor].y)||0)};
@@ -194,7 +194,7 @@ async function render(){
  try{
   const motion=readActionState();
   let actionData=null;try{actionData=await loadActionData();}catch(e){console.warn("[PaperDoll] action data unavailable; static pose fallback",e);}
-  const base=makeBase(motion.action,motion.frame,actionData),entries=currentItems();
+  const appearance=window.MapleForestCharacterState?.getAppearance?.()||{};const base=makeBase(motion.action,motion.frame,actionData,appearance),entries=currentItems();
   const results=await Promise.all(canvases.map(id=>renderOne(document.getElementById(id),base,entries,motion.action,motion.frame)));
   lastRender={state:"complete",at:Date.now(),action:motion.action,frame:motion.frame,baseLayers:base.length,equippedItems:entries.length,canvases:results};
  }catch(e){console.warn("[PaperDoll] render failed",e);}
@@ -208,6 +208,7 @@ function start(){
  render();
  window.addEventListener("mapleforest:fashion-changed",schedule);
  window.addEventListener("mapleforest:equipment-changed",schedule);
+ window.addEventListener("mapleforest:character-created",schedule);
  window.addEventListener("mapleforest:inventory-changed",schedule);
  window.addEventListener("mapleforest:catalog-ready",schedule);
  window.addEventListener("storage",schedule);
