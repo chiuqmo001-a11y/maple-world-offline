@@ -297,5 +297,5 @@ window.addEventListener('mapleforest:catalog-ready',()=>{
  if(formalIds.size)state.inventory=(state.inventory||[]).filter(x=>!formalIds.has(String(x?.id||x?.itemId||'')));
  save();render();drawAvatar();drawCreatorAvatar();
 });
-window.addEventListener('mapleforest:catalog-ready',()=>{render();drawAvatar();drawCreatorAvatar();});
+
 })();
