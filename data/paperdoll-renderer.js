@@ -7,8 +7,10 @@
 const DATA=window.MAPLE_REBUILD_DATA||{};
 const BASE=DATA.wzBasePose||{};
 const cache=new Map(),failed=new Set();
-// Render both the creator preview and the actual character canvas. The map scene reuses #avatar as its player sprite.
-const canvases=["creatorAvatar","avatar"];
+// Keep this renderer limited to the creator preview. The live #avatar is owned by mob-runtime.js,
+// which composes the selected character appearance and WZ equipment with the active map/combat pose.
+// Drawing a second default-pose renderer over #avatar would overwrite the live character canvas.
+const canvases=["creatorAvatar"];
 let started=false,rendering=false,queued=false,lastRender={state:"not-rendered"};
 const defaultHair="30310",defaultFace="20005";
 function image(url){
