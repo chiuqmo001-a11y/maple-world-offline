@@ -7,6 +7,17 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const resources=root.resources;
  if(!Array.isArray(resources.items))resources.items=[];
  if(!Array.isArray(resources.equipment))resources.equipment=[];
+ // A legacy database may label a real WZ wearable as a generic item.
+ // Its verified WZ slot/category is authoritative for equipability.
+ const slotGroups={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
+ const promoteVerifiedWearable=(item,slot)=>{
+  if(!item||!slot||!Object.values(slotGroups).includes(slot))return false;
+  item.type="equipment";item.category="原版普通裝備";item.slot=slot;item.cash=0;item.isCash=false;
+  item.slotGroup=Object.keys(slotGroups).find(key=>slotGroups[key]===slot)||item.slotGroup||"";
+  if(!resources.equipment.includes(item))resources.equipment.push(item);
+  if(!resources.items.includes(item))resources.items.push(item);
+  return true;
+ };
  // Repair verified legacy slot-label mistakes before the catalog is exposed to
  // the bag, equip controls, character renderer, or shop. These are old
  // v113-item-* records; the canonical v113 WZ catalog was used to cross-check
@@ -22,11 +33,11 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   "890":"coatId","891":"coatId","892":"coatId","893":"coatId","894":"coatId",
   "150":"accessoryId"
  };
- for(const item of [...resources.items,...resources.equipment]){
+ for(const item of [...resources.items,...resources.equipment,...(root.ordinaryEquipment||[])]){
   const match=String(item.id||"").match(/^v113-item-(\d+)$/);
   if(!match)continue;
   const corrected=legacySlotCorrections[match[1]];
-  if(corrected)item.slot=corrected;
+  if(corrected)promoteVerifiedWearable(item,corrected);
  }
 
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
@@ -90,10 +101,10 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
   if(matches.length!==1){if(matches.length>1&&!legacyAmbiguousIds.has(String(item.id))){legacyAmbiguousIds.add(String(item.id));legacySlotAmbiguous++;}continue;}
   const row=matches[0],slot=formalSlots[String(row.slot_group||"")];
   if(!slot)continue;
-  item.slot=slot;
+  promoteVerifiedWearable(item,slot);
   item.slotGroup=String(row.slot_group);
   item.wzCategory=String(row.category||"");
-  item.sourceId=String(row.wz_id||"");
+  item.sourceId=String(row.wz_id||"").padStart(8,"0");
   item.wzId=String(row.wz_id||"");
   item.spriteJsonPath=gearSourcePath(row.category,row.wz_id);
   item.spriteStatus=item.spriteJsonPath?"available":"catalog-only";
@@ -103,11 +114,11 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Bind it to its actual v113 WZ sprite so old saves render without changing the saved item ID.
  for(const list of [resources.items,resources.equipment]){
   const legacyHeadband=list.find(x=>String(x.id)==="v113-item-2");
-  if(legacyHeadband){legacyHeadband.slot="capId";legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
+  if(legacyHeadband){promoteVerifiedWearable(legacyHeadband,"capId");legacyHeadband.wzCategory="Cap";legacyHeadband.sourceId="01002603";legacyHeadband.wzId="1002603";legacyHeadband.spriteJsonPath="gear/Cap/items/01002603.json";legacyHeadband.spriteStatus="available";}
   const legacySaunaSuit=list.find(x=>String(x.id)==="v113-item-1");
-  if(legacySaunaSuit){legacySaunaSuit.slot="coatId";legacySaunaSuit.wzCategory="Longcoat";legacySaunaSuit.sourceId="1050018";legacySaunaSuit.wzId="1050018";legacySaunaSuit.spriteJsonPath="gear/Longcoat/items/01050018.json";legacySaunaSuit.spriteStatus="available";}
+  if(legacySaunaSuit){promoteVerifiedWearable(legacySaunaSuit,"longcoatId");legacySaunaSuit.wzCategory="Longcoat";legacySaunaSuit.sourceId="01050018";legacySaunaSuit.wzId="1050018";legacySaunaSuit.spriteJsonPath="gear/Longcoat/items/01050018.json";legacySaunaSuit.spriteStatus="available";}
   const legacyTrainingSuit=list.find(x=>String(x.id)==="v113-item-827");
-  if(legacyTrainingSuit){legacyTrainingSuit.slot="coatId";legacyTrainingSuit.wzCategory="Coat";legacyTrainingSuit.sourceId="1040017";legacyTrainingSuit.spriteJsonPath="gear/Coat/items/01040017.json";legacyTrainingSuit.spriteStatus="available";}
+  if(legacyTrainingSuit){promoteVerifiedWearable(legacyTrainingSuit,"coatId");legacyTrainingSuit.wzCategory="Coat";legacyTrainingSuit.sourceId="01040017";legacyTrainingSuit.wzId="1040017";legacyTrainingSuit.spriteJsonPath="gear/Coat/items/01040017.json";legacyTrainingSuit.spriteStatus="available";}
  }
  const spriteRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const spriteById=new Map(spriteRows.map(x=>[String(x.sourceId||x.id||"").replace(/^0+/,""),x]));
