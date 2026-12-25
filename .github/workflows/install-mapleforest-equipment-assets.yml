@@ -1,4 +1,4 @@
-name: Install MapleForest equipment assets
+name: Inspect MapleForest equipment ZIP layout
 on:
   workflow_dispatch:
   push:
@@ -8,108 +8,37 @@ on:
       - .github/workflows/install-mapleforest-equipment-assets.yml
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  install-equipment-assets:
+  inspect-equipment-zips:
     if: github.ref == 'refs/heads/equipment-system-fixed-v1'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout target branch
-        uses: actions/checkout@v4
-        with:
-          ref: equipment-system-fixed-v1
-
       - name: Download and verify six equipment packages
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/maple-gear-zips
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825178/MapleForest_Gear_01_of_06.zip' -o /tmp/maple-gear-zips/01.zip
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825199/MapleForest_Gear_02_of_06.zip' -o /tmp/maple-gear-zips/02.zip
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825170/MapleForest_Gear_03_of_06.zip' -o /tmp/maple-gear-zips/03.zip
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825163/MapleForest_Gear_04_of_06.zip' -o /tmp/maple-gear-zips/04.zip
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825173/MapleForest_Gear_05_of_06.zip' -o /tmp/maple-gear-zips/05.zip
-          curl -fL --retry 3 'https://github.com/user-attachments/files/36825192/MapleForest_Gear_06_of_06.zip' -o /tmp/maple-gear-zips/06.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825178/MapleForest_Gear_01_of_06.zip' -o /tmp/maple-gear-zips/01.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825199/MapleForest_Gear_02_of_06.zip' -o /tmp/maple-gear-zips/02.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825170/MapleForest_Gear_03_of_06.zip' -o /tmp/maple-gear-zips/03.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825163/MapleForest_Gear_04_of_06.zip' -o /tmp/maple-gear-zips/04.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825173/MapleForest_Gear_05_of_06.zip' -o /tmp/maple-gear-zips/05.zip
+          curl -fLsS --retry 3 'https://github.com/user-attachments/files/36825192/MapleForest_Gear_06_of_06.zip' -o /tmp/maple-gear-zips/06.zip
           for f in /tmp/maple-gear-zips/*.zip; do unzip -t "$f" >/dev/null; done
 
-      - name: Merge only missing equipment pairs
+      - name: Print exact archive paths and file extensions
         run: |
           python3 - <<'PY'
-          import zipfile, pathlib, shutil, json
-          root = pathlib.Path('.')
-          zips = sorted(pathlib.Path('/tmp/maple-gear-zips').glob('*.zip'))
-          installed = skipped = pairs = data_added = 0
-
-          def normalized(name):
-              parts = pathlib.PurePosixPath(name).parts
-              for marker in ('gear', 'data'):
-                  if marker in parts:
-                      i = parts.index(marker)
-                      return '/'.join(parts[i:])
-              return None
-
-          for zpath in zips:
-              with zipfile.ZipFile(zpath) as z:
-                  entries = {}
-                  for raw in z.namelist():
-                      if raw.endswith('/'):
-                          continue
-                      rel = normalized(raw)
-                      if rel:
-                          entries[rel] = raw
-
-                  for rel, raw_json in list(entries.items()):
-                      p = pathlib.PurePosixPath(rel)
-                      if not rel.startswith('gear/') or p.suffix.lower() != '.json':
-                          continue
-                      png_rel = str(p.with_suffix('.png'))
-                      if png_rel not in entries:
-                          continue
-                      pairs += 1
-                      raw_png = entries[png_rel]
-                      dst_json, dst_png = root / rel, root / png_rel
-                      if dst_json.exists() or dst_png.exists():
-                          skipped += 1
-                          continue
-                      dst_json.parent.mkdir(parents=True, exist_ok=True)
-                      dst_png.parent.mkdir(parents=True, exist_ok=True)
-                      with z.open(raw_json) as src, dst_json.open('wb') as out:
-                          shutil.copyfileobj(src, out)
-                      with z.open(raw_png) as src, dst_png.open('wb') as out:
-                          shutil.copyfileobj(src, out)
-                      installed += 1
-
-                  for rel, raw in entries.items():
-                      if rel.startswith('data/'):
-                          dest = root / rel
-                          if not dest.exists():
-                              dest.parent.mkdir(parents=True, exist_ok=True)
-                              with z.open(raw) as src, dest.open('wb') as out:
-                                  shutil.copyfileobj(src, out)
-                              data_added += 1
-
-          print(f'Paired assets found: {pairs}; installed: {installed}; preserved existing pairs: {skipped}; new data files: {data_added}')
-          if pairs == 0:
-              raise SystemExit('No paired gear assets detected; refusing to commit.')
-          if installed == 0 and data_added == 0:
-              raise SystemExit('No new files to install; refusing empty commit.')
-          pathlib.Path('/tmp/equipment-install-summary.json').write_text(json.dumps({
-              'paired_assets_found': pairs, 'installed_pairs': installed,
-              'preserved_existing_pairs': skipped, 'new_data_files': data_added
-          }, indent=2))
+          import zipfile, pathlib, collections
+          for zp in sorted(pathlib.Path('/tmp/maple-gear-zips').glob('*.zip')):
+              with zipfile.ZipFile(zp) as z:
+                  names=[n for n in z.namelist() if not n.endswith('/')]
+                  print(f'\n===== {zp.name}: {len(names)} files =====')
+                  print('FIRST 50 PATHS:')
+                  for n in names[:50]: print(repr(n))
+                  ext=collections.Counter(pathlib.PurePosixPath(n).suffix.lower() for n in names)
+                  print('EXTENSIONS:', dict(ext))
+                  print('PATH PREFIXES:', dict(collections.Counter('/'.join(pathlib.PurePosixPath(n).parts[:3]) for n in names).most_common(20)))
           PY
-
-      - name: Commit equipment assets to target branch
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add gear data
-          if git diff --cached --quiet; then
-            echo 'No new files to commit.'
-            exit 1
-          fi
-          git commit -m 'Add supplemental ordinary equipment assets'
-          git push origin HEAD:equipment-system-fixed-v1
