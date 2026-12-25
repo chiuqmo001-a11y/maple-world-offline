@@ -3856,7 +3856,7 @@ function worldMobGroundAt(targetX){
  return best||{x:targetX,y};
 }
 let selectedWorldMob=null,worldMobAttackCooldown=0,worldMobInvulnerableUntil=0,worldPlayerDead=false,worldPlayerDeathStartedAt=0,worldPlayerDeadPoseApplied=false,worldMobNotice='點選地圖上的怪物，再按「攻擊」';
-let worldMobAttackMode='nearby';
+let worldMobAttackMode='manual';
 function worldMobSamePlatform(mob){return !!mob&&!mob.dead&&Math.abs(Number(mob.y)-Number(y))<=105;}
 function worldMobNearbyTargets(){return worldMobInstances.filter(worldMobSamePlatform).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));}
 function worldMobTargetForAttack(){if(worldMobAttackMode==='manual')return worldMobInstances.find(v=>v.uid===selectedWorldMob&&worldMobSamePlatform(v))||null;return worldMobNearbyTargets()[0]||null;}
@@ -3877,12 +3877,7 @@ function scheduleWorldMobRespawn(mob){if(!mob||mob.respawnScheduled)return;mob.r
 function ensureWorldMobAttackPanel(){
  if(document.getElementById('worldMobAttackPanel'))return;
  const panel=document.createElement('div');panel.id='worldMobAttackPanel';panel.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(94vw,760px);max-height:34vh;overflow:auto;padding:10px 12px;border:1px solid #8da77e;border-radius:10px;background:rgba(12,25,18,.94);color:#fff;font:13px system-ui;box-shadow:0 4px 18px #0009;';
- const label=document.createElement('span');label.id='worldMobTargetLabel';label.textContent=worldMobNotice;
- const hpLabel=document.createElement('span');hpLabel.id='worldPlayerHpLabel';hpLabel.style.cssText='color:#ffcf87;font-weight:700';hpLabel.textContent='玩家 HP';
  const partsLabel=document.createElement('span');partsLabel.id='worldZakumPartsLabel';partsLabel.style.cssText='flex-basis:100%;line-height:1.55;color:#d9e8d4;font-size:12px';partsLabel.textContent='炎魔部位血量載入中';
- const modeBar=document.createElement('div');modeBar.id='worldMobAttackModeBar';modeBar.style.cssText='display:flex;gap:6px;flex-basis:100%;';
- const nearbyMode=document.createElement('button');nearbyMode.id='worldMobNearbyMode';nearbyMode.type='button';nearbyMode.textContent='自動攻擊附近';nearbyMode.style.cssText='padding:7px 10px;font-size:12px;';nearbyMode.addEventListener('click',()=>{worldMobAttackMode='nearby';selectedWorldMob=null;worldMobNotice='已切換：自動攻擊目前平台附近怪物';updateWorldMobTargetLabel();});
- const manualMode=document.createElement('button');manualMode.id='worldMobManualMode';manualMode.type='button';manualMode.textContent='手動選擇怪物';manualMode.style.cssText='padding:7px 10px;font-size:12px;';manualMode.addEventListener('click',()=>{worldMobAttackMode='manual';worldMobNotice='請從下方怪物小格選擇目標';updateWorldMobTargetLabel();});modeBar.append(nearbyMode,manualMode);
  const attack=document.createElement('button');attack.id='worldMobAttackButton';attack.type='button';attack.textContent='攻擊';attack.style.cssText='padding:8px 16px;border:0;border-radius:8px;background:#d97726;color:white;font-weight:700;';attack.disabled=true;attack.addEventListener('click',attackSelectedWorldMob);
  const revive=document.createElement('button');revive.id='worldMobRespawnButton';revive.type='button';revive.textContent='復活';revive.style.cssText='display:none;padding:8px 16px;border:0;border-radius:8px;background:#4f8b62;color:white;font-weight:700;';
  revive.addEventListener('click',()=>{
@@ -3906,7 +3901,7 @@ function ensureWorldMobAttackPanel(){
   selectBar.append(btn);
  }
  const mobSelectBar=document.createElement('div');mobSelectBar.id='worldMobSelectBar';mobSelectBar.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex-basis:100%;margin-top:4px;';
- panel.append(label,hpLabel,modeBar,attack,revive,partsLabel,selectBar,mobSelectBar);
+ panel.append(attack,revive,partsLabel,selectBar,mobSelectBar);
  const controls=document.getElementById('worldTouchControls');
  if(controls&&controls.parentNode){controls.parentNode.insertBefore(panel,controls.nextSibling);}
  else{document.body.append(panel);}
@@ -3937,7 +3932,6 @@ function updateWorldMobTargetLabel(){
  const mob=worldMobInstances.find(v=>v.uid===selectedWorldMob&&!v.dead);
  const platformTargets=worldMobNearbyTargets();
  if(mobBar){mobBar.replaceChildren();const listed=platformTargets.slice().sort((a,b)=>(Number(a.level)||0)-(Number(b.level)||0)||a.name.localeCompare(b.name,'zh-Hant'));for(const v of listed){const tile=document.createElement('button');tile.type='button';tile.className='world-mob-tile';tile.style.cssText='min-width:0;min-height:48px;padding:4px 2px;border:1px solid '+(v.uid===selectedWorldMob?'#ffe17a':'#6c8469')+';border-radius:7px;background:'+(v.uid===selectedWorldMob?'#80602b':'#203a2b')+';color:#fff;font-size:10px;line-height:1.2;overflow:hidden;';tile.innerHTML='<b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+String(v.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</b><span>Lv.'+(Number(v.level)||'?')+'</span><br><span>HP '+Math.ceil(v.hp)+'/'+v.maxHp+'</span>';tile.addEventListener('click',()=>{selectedWorldMob=v.uid;worldMobAttackMode='manual';worldMobNotice='已選取 '+v.name+'（Lv.'+(v.level||'?')+'）';updateWorldMobTargetLabel();});mobBar.append(tile);}if(!listed.length){const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;color:#d9e8d4;padding:7px;font-size:12px;';empty.textContent=worldAutoMode?'目前平台沒有怪物，原地等待重生…':'目前平台沒有怪物';mobBar.append(empty);}}
- const nearbyBtn=document.getElementById('worldMobNearbyMode'),manualBtn=document.getElementById('worldMobManualMode');if(nearbyBtn){nearbyBtn.style.background=worldMobAttackMode==='nearby'?'#b76a2b':'#354a39';nearbyBtn.style.borderColor=worldMobAttackMode==='nearby'?'#ffe17a':'#8b9a78';}if(manualBtn){manualBtn.style.background=worldMobAttackMode==='manual'?'#b76a2b':'#354a39';manualBtn.style.borderColor=worldMobAttackMode==='manual'?'#ffe17a':'#8b9a78';}
  if(label)label.textContent=mob?`${mob.name}｜HP ${Math.max(0,Math.ceil(mob.hp))}/${mob.maxHp}`:worldMobNotice;
  const hp=bridgeVitalsHp();
  const target=worldMobTargetForAttack();if(button)button.disabled=worldPlayerDead||!target||worldMobAttackCooldown>0;
