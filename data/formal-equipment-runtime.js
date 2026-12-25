@@ -75,8 +75,8 @@ function renderBag(){
  }
 }
 function render(){renderGear();renderBag();}
-function importAll(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}let n=0;for(const item of equipment){if(item.type!=="equipment")continue;if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}notify("已匯入普通裝備 "+n+" 件；時裝未混入。");window.MapleForestUnifiedBag?.refresh?.();render();}
-function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}let n=0;for(const slot of slots){const item=equipment.find(x=>slotOf(x)?.id===slot.id);if(item&&inv.addItem(item.id,1,"六格穿戴測試").ok)n++;}notify("已加入六格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
+function importAll(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}const rows=equipment.filter(item=>item.type==="equipment");let n=0;if(typeof inv.addItems==="function"){n=Number(inv.addItems(rows.map(item=>item.id),"普通裝備資料匯入").added)||0;}else{for(const item of rows){if(inv.addItem(item.id,1,"普通裝備資料匯入").ok)n++;}}notify("已匯入普通裝備 "+n+" 件；時裝未混入。");window.MapleForestUnifiedBag?.refresh?.();render();}
+function addDemo(){const inv=window.MapleForestInventory;if(!inv?.addItem){notify("共用背包尚未就緒。");return;}const rows=slots.map(slot=>equipment.find(x=>slotOf(x)?.id===slot.id)).filter(Boolean);let n=0;if(typeof inv.addItems==="function"){n=Number(inv.addItems(rows.map(item=>item.id),"六格穿戴測試").added)||0;}else{for(const item of rows){if(inv.addItem(item.id,1,"六格穿戴測試").ok)n++;}}notify("已加入六格測試裝備 "+n+" 件。");window.MapleForestUnifiedBag?.refresh?.();render();}
 function init(){
  $("importAllOrdinary")?.addEventListener("click",importAll);
  window.addEventListener("mapleforest:catalog-ready",render);
