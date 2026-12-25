@@ -76,6 +76,7 @@ function renderSlots(){
 function renderLists(){
  const list=$("fashionCatalogList"),owned=$("fashionOwnedList");if(!list||!owned)return;
  const filtered=catalog.filter(x=>{
+  if(!x.slot)return false;
   const c=String(x.wzCategory||"");if(category!=="all"&&c!==category)return false;
   const q=query.toLowerCase();return !q||x.name.toLowerCase().includes(q)||x.wzId.includes(q);
  });
@@ -86,7 +87,8 @@ function renderLists(){
   if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
  }
- $("fashionCatalogCount").textContent="目錄 "+catalog.length+" 筆｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
+ $("fashionCatalogCount").textContent="可穿戴時裝 "+catalog.filter(x=>!!x.slot).length+" 筆｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
+ const pager=$("fashionCatalogPager");if(pager){pager.textContent="";const prev=el("button","","上一頁");prev.type="button";prev.disabled=page<=0;prev.onclick=()=>{page=Math.max(0,page-1);renderLists();};const pageLabel=el("span","muted","第 "+(page+1)+" / "+pages+" 頁");const next=el("button","","下一頁");next.type="button";next.disabled=page>=pages-1;next.onclick=()=>{page=Math.min(pages-1,page+1);renderLists();};pager.append(prev,pageLabel,next);}
  owned.textContent="";
  const ownedItems=state.owned.map(itemById).filter(Boolean);
  for(const item of ownedItems){const card=el("div","item");card.append(el("b","",item.name),el("small","",item.wzCategory+"｜"+(SLOT_DEFS.find(s=>s.id===item.slot)?.label||"未分類")));
@@ -107,6 +109,7 @@ function createUI(){
  const select=el("select");select.id="fashionCategory";for(const [v,t] of [["all","全部可穿戴時裝"],["Cap","帽子"],["Coat","上衣"],["Longcoat","套服"],["Pants","褲子"],["Shoes","鞋子"],["Glove","手套"],["Cape","披風"],["Shield","盾牌"],["Accessory","飾品"],["Ring","戒指"],["Weapon","武器"],["TamingMob","坐騎"]]){const o=el("option","",t);o.value=v;select.append(o);}select.onchange=()=>{category=select.value;page=0;renderLists();};
  toolbar.append(search,select);panel.append(el("h3","","時裝資料圖鑑"),toolbar);
  const count=el("div","muted");count.id="fashionCatalogCount";panel.append(count);
+ const pager=el("div","toolbar");pager.id="fashionCatalogPager";panel.append(pager);
  const catalogList=el("div","list");catalogList.id="fashionCatalogList";panel.append(catalogList);
  panel.append(el("h3","","我的時裝衣櫃"));const owned=el("div","list");owned.id="fashionOwnedList";panel.append(owned);
  const status=el("div","status");status.id="fashionStatus";panel.append(status);
