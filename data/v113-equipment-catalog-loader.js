@@ -42,6 +42,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
 
  const getJson=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error(path+" HTTP "+r.status);return r.json();};
  const catalog=await getJson("data/v113-ordinary-equipment.json");
+ window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG=Array.isArray(catalog.ordinary)?catalog.ordinary:[];
  const gearSourceIndex=await getJson("data/v113-character-gear-source-index.json");
  // Load the original v113 layer order table for the live character renderer.
  // If unavailable, the renderer keeps its existing safe fallback ordering.
