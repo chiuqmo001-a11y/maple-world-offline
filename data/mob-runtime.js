@@ -218,10 +218,10 @@ $('createCharacterBtn').onclick=()=>{
  }
  state.starterKitClaimed=true;
  save();
- window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{equipped:{...state.equipped}}}));
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
+ window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{equipped:{...state.equipped}}}));
  requestAnimationFrame(()=>{render();drawAvatar('avatar',true);drawCreatorAvatar();});
  status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
 };
