@@ -5,7 +5,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const PAGE_SIZE=50;
-const state={query:"",page:0};
+const state={query:"",page:0,slot:"all"};
 const slotLabels={hat:"帽子",top:"上衣",overall:"套服",pants:"褲子",shoes:"鞋子",gloves:"手套",cape:"披風",shield:"盾牌",accessory:"飾品",ring:"戒指",weapon:"武器"};
 function resolveItem(src){
  const root=window.MAPLE_REBUILD_DATA||{};
@@ -31,21 +31,28 @@ function equipFromCatalog(src){
  window.MapleForestUnifiedBag?.refresh?.();
  controller.refresh?.();
 }
+function ensureSlotFilter(list){
+ let bar=$("catalogSlotFilterBar");
+ if(!bar){bar=document.createElement("div");bar.id="catalogSlotFilterBar";bar.className="toolbar";const label=document.createElement("label");label.textContent="裝備部位：";const select=document.createElement("select");select.id="catalogSlotFilter";select.style.cssText="min-width:150px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px";const all=document.createElement("option");all.value="all";all.textContent="全部 11 個部位";select.appendChild(all);for(const [value,name] of Object.entries(slotLabels)){const option=document.createElement("option");option.value=value;option.textContent=name;select.appendChild(option);}select.value=state.slot;select.addEventListener("change",()=>{state.slot=select.value;state.page=0;render();});bar.append(label,select);list.parentNode.insertBefore(bar,list);}else{const select=$("catalogSlotFilter");if(select)select.value=state.slot;}
+ }
 function render(){
  const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");
  if(!list)return;
+ ensureSlotFilter(list);
  const catalog=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
  if(!Array.isArray(catalog)){list.textContent="裝備圖鑑載入中…";return;}
  const query=state.query.trim().toLowerCase();
+ const groupOrder=Object.keys(slotLabels);
  const filtered=catalog.filter(src=>{
+  if(state.slot!=="all"&&String(src.slot_group||"")!==state.slot)return false;
   const item=resolveItem(src),name=String(src.name||item?.name||"").toLowerCase();
   return !query||name.includes(query)||String(src.wz_id||"").includes(query)||String(src.category||"").toLowerCase().includes(query)||String(src.slot_group||"").toLowerCase().includes(query);
- });
+ }).sort((a,b)=>groupOrder.indexOf(String(a.slot_group||""))-groupOrder.indexOf(String(b.slot_group||"")));
  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
  state.page=Math.max(0,Math.min(state.page,pages-1));
  const visible=filtered.slice(state.page*PAGE_SIZE,(state.page+1)*PAGE_SIZE);
  list.textContent="";
- if(counts){counts.textContent="";const card=document.createElement("div");card.className="stat";card.textContent="普通裝備圖鑑："+catalog.length.toLocaleString()+" 件";counts.append(card);const current=document.createElement("div");current.className="stat";current.textContent="符合搜尋："+filtered.length.toLocaleString()+" 件";counts.append(current);}
+ if(counts){counts.textContent="";const card=document.createElement("div");card.className="stat";card.textContent="普通裝備圖鑑："+catalog.length.toLocaleString()+" 件";counts.append(card);const current=document.createElement("div");current.className="stat";current.textContent="符合條件："+filtered.length.toLocaleString()+" 件"+(state.slot==="all"?"":"｜"+slotLabels[state.slot]);counts.append(current);}
  if(!visible.length){list.textContent="沒有符合條件的圖鑑裝備。";if(status)status.textContent="請調整搜尋關鍵字。";return;}
  for(const src of visible){
   const item=resolveItem(src),card=document.createElement("div");card.className="item";
