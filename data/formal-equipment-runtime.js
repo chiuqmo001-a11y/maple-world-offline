@@ -43,7 +43,14 @@ const find=id=>{
  const lists=[equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
  return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||"").replace(/^0+(?=\\d)/,"")===normalized&&x.type==="equipment")).find(Boolean)||null;
 };
-function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||""))||s.aliases.includes(String(item?.slotGroup||"")+"Id"))||null;}
+function slotOf(item){
+ const group=String(item?.slotGroup||"");
+ const groupMap={hat:"hat",top:"top",overall:"overall",pants:"pants",shoes:"shoes",gloves:"gloves",cape:"cape",shield:"shield",accessory:"accessory",ring:"ring",weapon:"weapon"};
+ if(groupMap[group])return slots.find(s=>s.id===groupMap[group])||null;
+ const raw=String(item?.slot||"");
+ if(raw==="coatId"&&String(item?.wzCategory||"")==="Longcoat")return slots.find(s=>s.id==="overall")||null;
+ return slots.find(s=>s.aliases.includes(raw))||null;
+}
 function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
 function itemLabel(id){const x=find(id);return x?.name||String(id||"");}
 function notify(msg){const el=$("gearStatus");if(el)el.textContent=msg;const b=$("bagStatus");if(b)b.textContent=msg;}
