@@ -42,6 +42,7 @@ function render(){
 }
 function init(){
  $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;render();});
+ window.addEventListener("mapleforest:catalog-ready",render);
  $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;render();});
  for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated"]){window.addEventListener(name,render);}
  const add=window.MapleForestInventory?.addItem;
