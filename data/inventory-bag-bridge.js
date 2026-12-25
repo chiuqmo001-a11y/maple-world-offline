@@ -9,6 +9,9 @@ const state={query:"",filter:"all",page:0,pageSize:60};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=Array.isArray(data.items)?data.items:[];
 const find=id=>items.find(x=>String(x.id)===String(id))||null;
+const wearableGroups=new Set(["hat","top","overall","pants","shoes","gloves","cape","shield","accessory","ring","weapon"]);
+const wearableSlots=new Set(["capId","hatId","coatId","topId","longcoatId","overallId","pantsId","bottomId","shoesId","shoeId","gloveId","glovesId","capeId","shieldId","accessoryId","ringId","weaponId"]);
+const isWearable=item=>item?.type==="equipment"&&(wearableGroups.has(String(item.slotGroup||""))||wearableSlots.has(String(item.slot||"")));
 function render(){
  const list=$("bagList"),status=$("bagStatus");
  if(!list)return;
@@ -16,7 +19,7 @@ function render(){
  const rows=inventory?.getItems?.()||[];
  list.textContent="";
  const filtered=rows.filter(row=>{
-  const item=find(row.itemId),type=item?.type==="equipment"?"equipment":item?.type==="consumable"?"consumable":"item";
+  const item=find(row.itemId),type=isWearable(item)?"equipment":item?.type==="consumable"?"consumable":"item";
   if(state.filter==="equipment"&&type!=="equipment")return false;
   if(state.filter==="item"&&type==="equipment")return false;
   const q=state.query.toLowerCase();
@@ -33,7 +36,7 @@ function render(){
    const use=document.createElement("button");use.type="button";use.textContent="使用";
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message|| (result.ok?"使用成功":"使用失敗");render();});
    entry.appendChild(use);
-  }else if(item?.type==="equipment"){
+  }else if(isWearable(item)){
    const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
   }
   list.appendChild(entry);
