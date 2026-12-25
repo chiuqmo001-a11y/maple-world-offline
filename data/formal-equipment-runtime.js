@@ -54,7 +54,14 @@ function slotOf(item){
 function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
 function itemLabel(id){const x=find(id);return x?.name||String(id||"");}
 function notify(msg){const el=$("gearStatus");if(el)el.textContent=msg;const test=$("gear11TestStatus");if(test)test.textContent=msg;const b=$("bagStatus");if(b)b.textContent=msg;}
+function legacySnapshot(){
+ const out={};
+ for(const slot of slots){const alias=slot.aliases[0],id=state.equipped[slot.id];if(alias&&id)out[alias]=String(id);}
+ return out;
+}
+function syncCharacter(){window.MapleForestCharacterState?.syncEquipped?.(legacySnapshot());}
 function publish(slotId,itemId,previousId){
+ syncCharacter();
  window.dispatchEvent(new CustomEvent("mapleforest:equipment-changed",{detail:{slot:slotId,itemId,previousId,slots:JSON.parse(JSON.stringify(state.equipped))}}));
  window.dispatchEvent(new CustomEvent("mapleforest:character-equipment-changed",{detail:{equipped:JSON.parse(JSON.stringify(state.equipped))}}));
 }
@@ -111,6 +118,8 @@ function init(){
   save();render();publish("character-created",null,null);
  });
  window.addEventListener("mapleforest:bag-rendered",renderBag);
+ // 以 11 格正式資料為準，在頁面載入時同步人物 Canvas／戰鬥端的相容資料。
+ syncCharacter();
  render();
 }
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label,aliases:s.aliases.slice()}))};
