@@ -35,6 +35,19 @@ function ensureSlotFilter(list){
  let bar=$("catalogSlotFilterBar");
  if(!bar){bar=document.createElement("div");bar.id="catalogSlotFilterBar";bar.className="toolbar";const label=document.createElement("label");label.textContent="裝備部位：";const select=document.createElement("select");select.id="catalogSlotFilter";select.style.cssText="min-width:150px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px";const all=document.createElement("option");all.value="all";all.textContent="全部 11 個部位";select.appendChild(all);for(const [value,name] of Object.entries(slotLabels)){const option=document.createElement("option");option.value=value;option.textContent=name;select.appendChild(option);}select.value=state.slot;select.addEventListener("change",()=>{state.slot=select.value;state.page=0;render();});bar.append(label,select);list.parentNode.insertBefore(bar,list);}else{const select=$("catalogSlotFilter");if(select)select.value=state.slot;}
  }
+const catalogIconPromises=new Map();
+function loadCatalogIcon(src,host){
+ const id=String(src?.wz_id||"").padStart(8,"0"),category=String(src?.category||"");
+ if(!id||!category){host.textContent="缺圖";return;}
+ const path="gear/"+category+"/items/"+id+".json";
+ if(!catalogIconPromises.has(path))catalogIconPromises.set(path,fetch(path,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}));
+ catalogIconPromises.get(path).then(data=>{
+  const icon=data?.icons?.icon||data?.icons?.iconRaw,atlas=data?.atlas||{},rect=icon?.srcRect;
+  if(!icon?.url||!rect||String(data.itemId||"").replace(/^0+/,"")!==String(src.wz_id||"").replace(/^0+/,""))throw new Error("裝備圖示 ID 或圖集資料不符");
+  host.textContent="";host.style.backgroundImage="url(\""+icon.url+"\")";host.style.backgroundSize=(Number(atlas.width)||128)+"px "+(Number(atlas.height)||128)+"px";host.style.backgroundPosition="-"+(Number(rect.x)||0)+"px -"+(Number(rect.y)||0)+"px";host.style.backgroundRepeat="no-repeat";host.style.backgroundColor="transparent";
+  host.style.width=(Number(icon.w)||32)+"px";host.style.height=(Number(icon.h)||32)+"px";host.style.flex="0 0 "+(Number(icon.w)||32)+"px";
+ }).catch(error=>{host.textContent="缺圖";host.title=String(error.message||error);});
+}
 function render(){
  const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");
  if(!list)return;
@@ -55,14 +68,16 @@ function render(){
  if(counts){counts.textContent="";const card=document.createElement("div");card.className="stat";card.textContent="普通裝備圖鑑："+catalog.length.toLocaleString()+" 件";counts.append(card);const current=document.createElement("div");current.className="stat";current.textContent="符合條件："+filtered.length.toLocaleString()+" 件"+(state.slot==="all"?"":"｜"+slotLabels[state.slot]);counts.append(current);}
  if(!visible.length){list.textContent="沒有符合條件的圖鑑裝備。";if(status)status.textContent="請調整搜尋關鍵字。";return;}
  for(const src of visible){
-  const item=resolveItem(src),card=document.createElement("div");card.className="item";
+  const item=resolveItem(src),card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
+  const icon=document.createElement("div");icon.className="catalog-equipment-icon";icon.style.cssText="width:44px;height:38px;flex:0 0 44px;border:1px solid #536b5c;border-radius:7px;background:#101b17 center center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#9ca99f;font-size:10px";icon.textContent="讀取";
+  const content=document.createElement("div");content.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px";
   const title=document.createElement("b");title.textContent=String(src.name||item?.name||("WZ "+src.wz_id));
   const meta=document.createElement("small");meta.textContent=(slotLabels[String(src.slot_group||"")]||String(src.slot_group||"未分類"))+"｜Lv."+String(src.reqLevel??item?.reqLevel??0)+"｜WZ "+String(src.wz_id);
   const detail=document.createElement("small");detail.textContent="來源：Character.wz v113｜"+String(src.category||"普通裝備");
-  card.append(title,meta,detail);
-  const button=document.createElement("button");button.type="button";button.textContent="穿戴此裝備";button.disabled=!item||item.type!=="equipment"||!slotLabels[String(item.slotGroup||"")];button.addEventListener("click",()=>equipFromCatalog(src));card.append(button);
-  if(button.disabled){const unavailable=document.createElement("small");unavailable.textContent="尚未對應到可穿戴裝備資料";card.append(unavailable);}
-  list.append(card);
+  content.append(title,meta,detail);card.append(icon,content);
+  const button=document.createElement("button");button.type="button";button.textContent="穿戴此裝備";button.disabled=!item||item.type!=="equipment"||!slotLabels[String(item.slotGroup||"")];button.addEventListener("click",()=>equipFromCatalog(src));content.append(button);
+  if(button.disabled){const unavailable=document.createElement("small");unavailable.textContent="尚未對應到可穿戴裝備資料";content.append(unavailable);}
+  list.append(card);loadCatalogIcon(src,icon);
  }
  if(filtered.length>PAGE_SIZE){
   const bar=document.createElement("div");bar.className="toolbar";
