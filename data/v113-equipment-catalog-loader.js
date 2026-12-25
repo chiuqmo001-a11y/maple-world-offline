@@ -130,7 +130,30 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  for(const src of catalog.ordinary||[]){
   const id="v113-wz-"+String(src.wz_id);
   const sourcePath=gearSourcePath(src.category,src.wz_id);
-  if(existing.has(id)){const prior=[...resources.items,...resources.equipment,...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])].find(x=>String(x.id)===id);if(prior){if(!resources.items.includes(prior))resources.items.push(prior);if(!resources.equipment.includes(prior))resources.equipment.push(prior);}continue;}
+  if(existing.has(id)){
+   const prior=[...resources.items,...resources.equipment,...(Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[])].find(x=>String(x.id)===id);
+   if(prior){
+    // Canonical WZ equipment data is authoritative when a matching ID was
+    // previously loaded as a generic item from the base resource pack.
+    const verifiedSlot=ordinaryFormalSlots[String(src.slot_group||"")];
+    if(verifiedSlot){
+     prior.type="equipment";
+     prior.category="原版普通裝備";
+     prior.slot=verifiedSlot;
+     prior.slotGroup=String(src.slot_group||"");
+     prior.wzCategory=String(src.category||"");
+     prior.sourceId=String(src.wz_id).padStart(8,"0");
+     prior.wzId=String(src.wz_id);
+     prior.spriteJsonPath=sourcePath;
+     prior.spriteStatus=sourcePath?"available":"catalog-only";
+     prior.cash=0;
+     prior.isCash=false;
+    }
+    if(!resources.items.includes(prior))resources.items.push(prior);
+    if(!resources.equipment.includes(prior))resources.equipment.push(prior);
+   }
+   continue;
+  }
   const sprite=spriteById.get(String(src.wz_id).replace(/^0+/,""));
   const hasSourceName=!!(src.name&&String(src.name).trim());
   const sourceDescription=String(src.description||src.desc||"");
