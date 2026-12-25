@@ -8,7 +8,11 @@ const state={name:'冒險者',level:1,exp:0,gold:50000,hp:100,maxHp:100,mp:100,m
 const storage='mapleForestFormalGearTestAlpha8',images=new Map();
 let bagPage=0,catalogPage=0;const PAGE_SIZE=60;
 function addPager(host,page,total,setPage){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(pages<=1)return;const bar=document.createElement('div');bar.className='toolbar';bar.style.cssText='display:flex;justify-content:center;align-items:center;gap:10px;padding:10px';const prev=document.createElement('button'),label=document.createElement('span'),next=document.createElement('button');prev.textContent='上一頁';next.textContent='下一頁';prev.disabled=page<=0;next.disabled=page>=pages-1;label.textContent=(page+1)+' / '+pages+' 頁（共 '+total+' 件）';prev.onclick=()=>setPage(page-1);next.onclick=()=>setPage(page+1);bar.append(prev,label,next);host.append(bar);}
-const findItem=id=>byId.get(String(id))||wzById.get(String(id))||(R.equipment||[]).find(x=>String(x.id)===String(id))||(R.items||[]).find(x=>String(x.id)===String(id))||(D.ordinaryEquipment||[]).find(x=>String(x.id)===String(id))||null;
+const findItem=id=>{
+ const key=String(id),normalized=key.replace(/^0+(?=\d)/,'');
+ const lists=[R.equipment||[],R.items||[],D.ordinaryEquipment||[],D.wzAppearance?.catalog||[]];
+ return byId.get(key)||wzById.get(key)||lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||'').replace(/^0+(?=\d)/,'')===normalized)).find(Boolean)||null;
+};
 // Alpha8 PaperDollAdapter: only bind an ordinary item when name + slot match exactly
 // and the source record is unique. Never infer a sprite from an icon or a similar name.
 const ordinaryAppearanceById=new Map();
