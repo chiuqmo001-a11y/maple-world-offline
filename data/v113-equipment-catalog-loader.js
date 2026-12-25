@@ -35,7 +35,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Load the original v113 layer order table for the live character renderer.
  // If unavailable, the renderer keeps its existing safe fallback ordering.
  try{const zmap=await getJson("gear/zmap-order.json");const standard=zmap.standard||{};const overrides=Object.fromEntries(Object.entries(zmap.overrides||{}).map(([key,value])=>[key,Number(value?.order)]).filter(([,value])=>Number.isFinite(value)));window.MAPLE_WZ_ZMAP_ORDER={...standard,...overrides};}catch(error){console.warn("WZ zmap order unavailable; using renderer fallback:",error.message);}
- const availableSpriteCategories=new Set(["Cap","Accessory","Coat","Longcoat","Pants","Shoes","Glove"]);
+ const availableSpriteCategories=new Set(["Cap","Accessory","Coat","Longcoat","Pants","Shoes","Glove","Cape","Ring","Shield","Weapon"]);
  const gearSourceSets=Object.fromEntries(Object.entries(gearSourceIndex.categories||{}).filter(([category])=>availableSpriteCategories.has(category)).map(([category,ids])=>[category,new Set((ids||[]).map(String))]));
  // The live character renderer resolves WZ IDs through this keyed index.
  // The source file stores category -> ID arrays, so expose both padded and
