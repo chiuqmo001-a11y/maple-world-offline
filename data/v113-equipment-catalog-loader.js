@@ -170,7 +170,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Existing v113 ordinary records keep their original numeric IDs and sprite data;
  // new WZ-only slots use the numeric WZ ID too. Never expose a parallel v113-wz-* item ID.
  const canonicalSlotAliases={hat:"capId",top:"coatId",overall:"longcoatId",pants:"pantsId",shoes:"shoesId",gloves:"gloveId",cape:"capeId",shield:"shieldId",accessory:"accessoryId",ring:"ringId",weapon:"weaponId"};
- const normalizeWzId=value=>String(value??"").replace(/^0+(?=\\d)/,"");
+ const normalizeWzId=value=>String(value??"").replace(/^0+(?=\d)/,"");
  const originalRows=Array.isArray(root.ordinaryEquipment)?root.ordinaryEquipment:[];
  const canonicalEquipment=[];
  for(const src of catalog.ordinary||[]){
