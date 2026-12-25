@@ -88,7 +88,7 @@ function init(){
   save();render();
  });
  $("addDemo")?.addEventListener("click",addDemo);
- const bag=$("bagList");if(bag){new MutationObserver(renderBag).observe(bag,{childList:true});}
+ window.addEventListener("mapleforest:bag-rendered",renderBag);
  render();
 }
 window.MapleForestEquipment={equip,unequip,getState:()=>JSON.parse(JSON.stringify(state)),getTotals:totals,refresh:render,slots:slots.map(s=>({id:s.id,label:s.label}))};
