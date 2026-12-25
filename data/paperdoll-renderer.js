@@ -7,8 +7,8 @@
 const DATA=window.MAPLE_REBUILD_DATA||{};
 const BASE=DATA.wzBasePose||{};
 const cache=new Map(),failed=new Set();
-// Keep the live map avatar on the original mob-runtime renderer. This paper-doll renderer is preview-only.
-const canvases=["creatorAvatar"];
+// Render both the creator preview and the actual character canvas. The map scene reuses #avatar as its player sprite.
+const canvases=["creatorAvatar","avatar"];
 let started=false,rendering=false,queued=false,lastRender={state:"not-rendered"};
 const defaultHair="30310",defaultFace="20005";
 function image(url){
