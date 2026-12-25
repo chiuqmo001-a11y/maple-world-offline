@@ -78,5 +78,6 @@ function init(){
  }else render();
  window.addEventListener("mapleforest:catalog-ready",render);
 }
+window.MapleForestCatalogBridge={refresh:render};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
