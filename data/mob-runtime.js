@@ -217,12 +217,12 @@ $('createCharacterBtn').onclick=()=>{
    return;
  }
  state.starterKitClaimed=true;
- save();render();
+ save();
  window.dispatchEvent(new CustomEvent('mapleforest:character-created',{detail:{equipped:{...state.equipped}}}));
  $('charName').value=state.name;
  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='home'));
- requestAnimationFrame(()=>{drawAvatar('avatar',true);drawCreatorAvatar();});
+ requestAnimationFrame(()=>{render();drawAvatar('avatar',true);drawCreatorAvatar();});
  status('homeStatus','新角色「'+state.name+'」已建立（'+(state.gender==='female'?'女':'男')+'性）；新背包已初始化，已自動穿戴白棉T恤、粉紅棉內褲與舊戰劍。');
 };
 $('randomAppearanceBtn').onclick=()=>{state.face=String(C.faces[Math.floor(Math.random()*C.faces.length)].id);state.hair=String(C.hair[Math.floor(Math.random()*C.hair.length)].id);renderCreatorOptions();requestAnimationFrame(drawCreatorAvatar);status('creatorStatus','已隨機選擇臉型與髮型。');};$('creatorName').oninput=()=>{const v=$('creatorName').value;if(v.length<=12)state.name=v||'冒險者';};
