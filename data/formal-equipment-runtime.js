@@ -25,7 +25,11 @@ const runtimeToFormal={capId:"hat",coatId:"top",pantsId:"pants",shoesId:"shoes",
 let seededFromRuntime=false;
 for(const [runtimeSlot,formalSlot] of Object.entries(runtimeToFormal)){if(!state.equipped[formalSlot]&&runtimeEquipped[runtimeSlot]){state.equipped[formalSlot]=String(runtimeEquipped[runtimeSlot]);seededFromRuntime=true;}}
 if(seededFromRuntime)save();
-const find=id=>equipment.find(x=>String(x.id)===String(id))||items.find(x=>String(x.id)===String(id)&&x.type==="equipment")||null;
+const find=id=>{
+ const key=String(id),normalized=key.replace(/^0+(?=\d)/,'');
+ const lists=[equipment,items,window.MAPLE_REBUILD_DATA?.ordinaryEquipment||[],window.MAPLE_REBUILD_DATA?.wzAppearance?.catalog||[]];
+ return lists.map(list=>list.find(x=>String(x.id)===key)).find(Boolean)||lists.map(list=>list.find(x=>String(x.wzId||x.sourceId||'').replace(/^0+(?=\d)/,'')===normalized&&x.type==="equipment")).find(Boolean)||null;
+};
 function slotOf(item){return slots.find(s=>s.aliases.includes(String(item?.slot||"")))||null;}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function amount(id){return Number(window.MapleForestInventory?.getItem?.(id)?.amount)||0;}
