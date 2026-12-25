@@ -55,7 +55,7 @@ function loadWzGearAnimation(gearId,equippedItemRef=null){
  const relativePath=itemPath||('gear/'+category+'/items/'+fileId+'.json');
  const task=fetch(relativePath,{cache:'default'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status+'：'+relativePath);return r.json();}).then(data=>{
   if(!data||!data.actions||typeof data.actions!=='object')throw new Error('JSON 缺少 actions：'+relativePath);
-  if(String(data.itemId||'').replace(/^0+(?=\\d)/,'')!==sourceId)throw new Error('WZ 裝備 ID 不符，拒絕錯誤素材：'+relativePath);
+  if(String(data.itemId||'').replace(/^0+(?=\d)/,'')!==sourceId)throw new Error('WZ 裝備 ID 不符，拒絕錯誤素材：'+relativePath);
   if(String(data.category||'')!==String(category))throw new Error('WZ 裝備分類不符，拒絕錯誤素材：'+relativePath);
   const expectedAtlas='gear/'+category+'/atlas/'+fileId+'.png';
   const bank={};let layerCount=0;
