@@ -3834,7 +3834,7 @@ const worldMobImageCache=new Map();
 let worldMobInstances=[];
 function getWorldMobImage(key){
  let im=worldMobImageCache.get(key);
- if(!im){const url=window.getMapleMobEmbeddedFrameURL?.(key);if(!url)return null;im=new Image();im.src=url;worldMobImageCache.set(key,im);}
+ if(!im){const url=window.getMapleMobEmbeddedFrameURL?.(key)||window.MAPLE_MOB_STATIC_FRAMES?.[key];if(!url)return null;im=new Image();im.src=url;worldMobImageCache.set(key,im);}
  return im.complete&&im.naturalWidth?im:null;
 }
 let current=null, selectedRecord=null, bounds=null, footholds=[], x=0,y=0,vx=0,vy=0,grounded=false,face=1;
