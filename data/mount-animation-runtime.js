@@ -24,19 +24,28 @@ function create(canvas,options={}){
  function getBounds(){let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const list of [groups,saddleGroups])for(const g of list)for(const f of g.parts){const x=-Number(f.origin.x),y=-Number(f.origin.y),w=Number(f.rect.w),h=Number(f.rect.h);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);}return Number.isFinite(minX)?{minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY}:null;}
  function getStableBounds(){const wanted=new Set(['stand1','walk1','jump']);const mountFrames=rows().filter(f=>wanted.has(f.action));const sm=saddleId&&saddleManifest?.saddles?.[saddleId];const saddleFrames=sm?sm.frames.filter(f=>String(f.mountItemId)===mountItemId&&wanted.has(f.action)):[];let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const f of [...mountFrames,...saddleFrames]){const x=-Number(f.origin.x),y=-Number(f.origin.y),w=Number(f.rect.w),h=Number(f.rect.h);if(![x,y,w,h].every(Number.isFinite))continue;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);}return Number.isFinite(minX)?{minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY}:getBounds();}
  function getActionBounds(action){const mountFrames=rows().filter(f=>f.action===action);const sm=saddleId&&saddleManifest?.saddles?.[saddleId];const saddleFrames=sm?sm.frames.filter(f=>String(f.mountItemId)===mountItemId&&f.action===action):[];let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const f of [...mountFrames,...saddleFrames]){const x=-Number(f.origin.x),y=-Number(f.origin.y),w=Number(f.rect.w),h=Number(f.rect.h);if(![x,y,w,h].every(Number.isFinite))continue;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);}return Number.isFinite(minX)?{minX,minY,maxX,maxY,width:maxX-minX,height:maxY-minY}:getStableBounds();}
- function getSeatAnchor(face=1){const g=groups[index];const front=g?.parts?.find(f=>f.z==='tamingMobFront')||g?.parts?.find(f=>String(f.imageFrame)==='0');const n=front?.navel;const valid=p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y));if(valid(n)){/* MapleNecrocer TamingMob.cs: sit action uses navel offset (0,17); avatar layers subtract TamingMob.Navel. */const navelX=face<0?Number(n.x):-Number(n.x)-4;const navelY=-Number(n.y)-17;return {x:-navelX,y:-navelY};}const calibrated=seatCalibration?.mounts?.find(m=>m.mountSpriteId===mountId);const actionData=calibrated?.actions?.[action]?.median;if(valid(actionData))return {x:Number(actionData.x),y:Number(actionData.y)};if(valid(calibrated?.standReference))return {x:Number(calibrated.standReference.x),y:Number(calibrated.standReference.y)};return {x:0,y:0};}
+ function getSeatAnchor(face=1){if(mountId==='01902002'&&saddleId==='01912000'){/* MapleNecrocer TamingMob.cs fixed-ID path: Red Draco resets shared rider navel to (0,50) after applying each part's own WZ map/navel offset. */return {x:0,y:-50};}const calibrated=seatCalibration?.mounts?.find(m=>m.mountSpriteId===mountId);const actionData=calibrated?.actions?.[action]?.median;const valid=p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.y));if(valid(actionData))return {x:Number(actionData.x),y:Number(actionData.y)};if(valid(calibrated?.standReference))return {x:Number(calibrated.standReference.x),y:Number(calibrated.standReference.y)};return {x:0,y:0};}
  function drawAt(targetCtx,x,y,scale=1,face=1,phase='all'){
  const g=groups[index];if(!g||!image?.complete||!image.naturalWidth)return false;
- const sg=saddleGroups.find(v=>v.frame===g.frame);
- targetCtx.save();targetCtx.translate(x,y);if(face<0)targetCtx.scale(-1,1);targetCtx.imageSmoothingEnabled=false;
+ const sg=saddleGroups.find(v=>v.frame===g.frame),isRedDraco=mountId==='01902002'&&saddleId==='01912000';
+ targetCtx.save();targetCtx.imageSmoothingEnabled=false;
+ if(!isRedDraco){targetCtx.translate(x,y);if(face<0)targetCtx.scale(-1,1);}
  for(const layer of combinedParts(g.parts,sg?.parts)){
-  const isBack=layer.rank>=ZMAP.saddleRear;
-  const isFront=layer.rank<ZMAP.characterStart;
-  if(phase==='back'&&!isBack)continue;
-  if(phase==='front'&&!isFront)continue;
+  const isBack=layer.rank>=ZMAP.saddleRear,isFront=layer.rank<ZMAP.characterStart;
+  if(phase==='back'&&!isBack)continue;if(phase==='front'&&!isFront)continue;
   const f=layer.part,r=f.rect,im=layer.kind==='mount'?image:saddleImage;
   if(!im?.complete||!im.naturalWidth)continue;
-  targetCtx.drawImage(im,Number(r.x),Number(r.y),Number(r.w),Number(r.h),-Number(f.origin.x)*scale,-Number(f.origin.y)*scale,Number(r.w)*scale,Number(r.h)*scale);
+  const w=Number(r.w),h=Number(r.h),ox=Number(f.origin.x),oy=Number(f.origin.y);
+  if(isRedDraco&&f.navel&&Number.isFinite(Number(f.navel.x))&&Number.isFinite(Number(f.navel.y))){
+   /* Port of MapleNecrocer TamingMob.cs: each WZ part uses its own map/navel, origin, facing and fixed-ID -50 rider baseline. */
+   const nx=face<0?Number(f.navel.x):-Number(f.navel.x)-4,ny=-Number(f.navel.y)-17;
+   const dx=face<0?ox-w+nx:-ox+nx,dy=-oy+ny-50;
+   if(face<0){targetCtx.save();targetCtx.translate(x+scale+dx*scale+w*scale,y+dy*scale);targetCtx.scale(-1,1);targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,0,0,w*scale,h*scale);targetCtx.restore();}
+   else targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,x+dx*scale,y+dy*scale,w*scale,h*scale);
+  }else{
+   if(isRedDraco)targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,x-ox*scale,y-oy*scale,w*scale,h*scale);
+   else targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,-ox*scale,-oy*scale,w*scale,h*scale);
+  }
  }
  targetCtx.restore();return true;
 }
