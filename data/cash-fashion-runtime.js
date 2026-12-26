@@ -123,7 +123,7 @@ function createMountPreview(){
    runtime.setAction(action);
    const stableBounds=runtime.getStableBounds?.()||runtime.getBounds();if(!stableBounds)return null;
    // 攀爬姿勢的原始 WZ 外框可能遠高於站立姿勢；僅在梯子／繩索動作使用該動作完整外框計算縮放，避免坐騎被畫布邊界裁切。一般動作仍維持穩定比例。
-   const bounds=(action==="ladder"||action==="rope")?(runtime.getBounds()||stableBounds):stableBounds;
+   const bounds=(action==="ladder"||action==="rope")?(runtime.getActionBounds?.(action)||stableBounds):stableBounds;
    const scale=Math.min(1.8,100/Math.max(1,bounds.height));
    const drawn=runtime.drawAt(ctx,x,y,scale,face);
    if(!drawn)return null;
