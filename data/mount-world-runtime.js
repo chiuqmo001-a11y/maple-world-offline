@@ -75,7 +75,8 @@ function draw(ctx,x,y,face=1,action='stand1'){
  if(action!==currentAction){runtime.setAction(action);currentAction=action;}
  const bounds=runtime.getStableBounds()||runtime.getBounds();
  const calibratedScaleIds=new Set(['01902005','01902006','01902019','01902020','01902014','01902023','01902022','01902038','01902039','01902036','01902015','01902016','01902017','01902018']);
- const scale=calibratedScaleIds.has(mountMeta.spriteId)?1:(bounds&&bounds.height>0?Math.min(2.4,108/bounds.height):1);
+ const seatConfig={'01902005':{mountScale:1.7}}[mountMeta.spriteId];
+ const scale=seatConfig?seatConfig.mountScale:(calibratedScaleIds.has(mountMeta.spriteId)?1:(bounds&&bounds.height>0?Math.min(2.4,108/bounds.height):1));
  runtime.drawAt(ctx,x,y,scale,face,'back');
  const anchor=runtime.getSeatAnchor(face)||{x:0,y:0};
  return {x:anchor.x*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx,ty,scale,direction,'front')};
