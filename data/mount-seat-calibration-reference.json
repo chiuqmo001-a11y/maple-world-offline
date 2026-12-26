@@ -5292,5 +5292,7 @@
       "xDrift": 9,
       "yDrift": 10
     }
-  ]
+  ],
+  "runtimeAnchorPolicy": "The runtime now computes the median X and Y candidate across all actionFrame groups for the currently selected action, rather than following the current animation frame. This removes per-frame seat jitter while retaining distinct median offsets between stand, walk, jump, ladder, and rope.",
+  "runtimeChangeCommit": "05056e02b5734d1235a61b0d4edb0145a9b04e3b"
 }
