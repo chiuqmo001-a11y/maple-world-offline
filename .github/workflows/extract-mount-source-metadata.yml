@@ -38,11 +38,18 @@ jobs:
               elif isinstance(value, list):
                   for i,v in enumerate(value[:5000]):
                       walk(v, counts, examples, path+"["+str(i)+"]")
-          report={"archive":archive.name,"entries":[],"jsonFiles":[]}
+          report={"archive":archive.name,"entries":[],"jsonFiles":[],"saddlePngs":[]}
           with zipfile.ZipFile(archive) as z:
               for info in z.infolist():
                   name=info.filename
                   report["entries"].append({"name":name,"size":info.file_size})
+                  parts=pathlib.PurePosixPath(name).parts
+                  if len(parts)>=6 and parts[1].startswith("01912") and name.lower().endswith(".png") and not info.is_dir():
+                      rel=pathlib.PurePosixPath(*parts[1:])
+                      dest=pathlib.Path("assets/mounts/saddles") / rel
+                      dest.parent.mkdir(parents=True,exist_ok=True)
+                      dest.write_bytes(z.read(name))
+                      report["saddlePngs"].append({"path":str(dest),"source":name,"size":info.file_size})
                   if not name.lower().endswith(".json") or info.is_dir():
                       continue
                   raw=z.read(name)
@@ -60,7 +67,7 @@ jobs:
           report["entryCount"]=len(report["entries"])
           report["jsonCount"]=len(report["jsonFiles"])
           pathlib.Path("data/mount-source-archive-index.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-          print("Archive entries:",report["entryCount"],"JSON files:",report["jsonCount"])
+          print("Archive entries:",report["entryCount"],"JSON files:",report["jsonCount"],"saddle PNGs:",len(report["saddlePngs"]))
           for item in report["jsonFiles"]:
               print(item["name"],"keys=",item.get("topKeys"),"anchors=",item.get("keyCounts"))
           PY
@@ -68,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/mount-source-archive-index.json data/mount-source-metadata
+          git add data/mount-source-archive-index.json data/mount-source-metadata assets/mounts/saddles
           if git diff --cached --quiet; then
             echo "No new source metadata."
             exit 0
