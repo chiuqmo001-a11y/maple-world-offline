@@ -71,7 +71,7 @@ function renderSlots(){
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
   if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
-  if(s.id==="mount"&&!item)card.append(el("small","","坐騎動畫與原版對應馬鞍已接入角色預覽；地圖騎乘仍待整合。"));
+  if(s.id==="mount"&&!item)card.append(el("small","","坐騎與原版馬鞍已接入角色及地圖騎乘預覽。"));
   grid.append(card);
  }
 }
@@ -114,6 +114,18 @@ function createMountPreview(){
   if(!item||item.mountKind!=="mount"||!item.mountSpriteId){runtime.pause();const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);return;}
   const mountItemId=String(item.wzId||"").replace(/^0+/,"");const saddle=mountRows.find(x=>x.kind==="saddle"&&(x.actions||[]).includes(mountItemId));runtime.setMount(item.mountSpriteId,mountItemId);runtime.setSaddle(saddle?.spriteId||"");runtime.setAction("stand1");runtime.play();
  }};
+ window.MapleForestMapMount={
+  isEquipped(){const equipped=window.MapleForestFashion?.getState?.()?.equipped||{};const item=equipped.mount?window.MapleForestFashion?.getItem?.(equipped.mount):null;return !!(item&&item.mountKind==="mount"&&item.mountSpriteId);},
+  draw(ctx,x,y,face=1,action="stand1"){
+   if(!this.isEquipped())return null;
+   runtime.setAction(action);
+   const bounds=runtime.getBounds();if(!bounds)return null;
+   const scale=Math.min(1.8,100/Math.max(1,bounds.height));
+   runtime.drawAt(ctx,x,y,scale,face);
+   const seat=runtime.getSeatAnchor();
+   return {x:seat.x*scale,y:seat.y*scale,scale};
+  }
+ };
  runtime.init().then(()=>window.MapleForestMountPreview.sync()).catch(e=>console.warn("[MountPreview] init failed",e));
 }
 function createUI(){
