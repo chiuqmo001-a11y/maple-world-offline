@@ -123,7 +123,7 @@ function createMountPreview(){
    const scale=Math.min(1.8,100/Math.max(1,bounds.height));
    runtime.drawAt(ctx,x,y,scale,face);
    const seat=runtime.getSeatAnchor();
-   return {x:seat.x*scale,y:seat.y*scale,scale};
+   return {x:(face<0?-seat.x:seat.x)*scale,y:seat.y*scale,scale};
   }
  };
  runtime.init().then(()=>window.MapleForestMountPreview.sync()).catch(e=>console.warn("[MountPreview] init failed",e));
