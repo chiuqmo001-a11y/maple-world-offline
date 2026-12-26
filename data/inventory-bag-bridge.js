@@ -50,6 +50,13 @@ function render(){
    const note=document.createElement("small");note.textContent="V113 原版坐騎配件｜不佔用正式裝備格";entry.appendChild(note);
   }else if(isWearable(item)){
    const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
+  }else if(item?.type==="mount"){
+   const mountApi=window.MapleForestMapMount,current=mountApi?.getEquipped?.(),active=String(current?.itemId||"")===String(item.id);
+   const note=document.createElement("small");note.textContent="V113 原版坐騎｜獨立騎乘欄位，不佔正式裝備與時裝格";entry.appendChild(note);
+   const btn=document.createElement("button");btn.type="button";btn.textContent=active?"下坐騎":"騎乘";
+   btn.disabled=!mountApi?.ready?.();
+   btn.addEventListener("click",()=>{const result=active?mountApi.unequip():mountApi.equip(item.id);if(status)status.textContent=result.message||(result.ok?"坐騎狀態已更新":"坐騎操作失敗");render();});
+   entry.appendChild(btn);
   }
   list.appendChild(entry);
  }
@@ -70,7 +77,7 @@ function render(){
 function init(){
  $("bagSearch")?.addEventListener("input",e=>{state.query=e.target.value;state.page=0;render();});
  $("bagFilter")?.addEventListener("change",e=>{state.filter=e.target.value;state.page=0;render();});
- for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:inventory-changed","mapleforest:catalog-ready"]){window.addEventListener(name,render);}
+ for(const name of ["mapleforest:quest-reward-granted","mapleforest:monster-defeated","mapleforest:inventory-changed","mapleforest:catalog-ready","mapleforest:mount-changed"]){window.addEventListener(name,render);}
  render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
