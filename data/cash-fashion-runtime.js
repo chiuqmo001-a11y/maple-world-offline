@@ -76,13 +76,13 @@ function renderSlots(){
 function renderLists(){
  const list=$("fashionCatalogList"),owned=$("fashionOwnedList");if(!list||!owned)return;
  const filtered=catalog.filter(x=>{
-  if(!x.slot)return false;
+  if(!x.slot&&x.mountKind!=="saddle")return false;
   const c=String(x.wzCategory||"");if(category!=="all"&&c!==category)return false;
   const q=query.toLowerCase();return !q||x.name.toLowerCase().includes(q)||x.wzId.includes(q);
  });
  const pageSize=60,pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);list.textContent="";
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
-  const card=el("div","item");if(item.mountKind==="mount"){const preview=el("div","mount-catalog-preview","坐騎素材已匯出");preview.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:34px;margin:0 0 6px;padding:4px 8px;border:1px solid #52685a;border-radius:6px;font-size:11px;color:#a9c8ae";card.append(preview);}card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.mountKind==="saddle"?"馬鞍／坐騎配件":item.slot||item.fashionRole)));
+  const card=el("div","item");if(item.mountKind==="mount"){const preview=el("div","mount-catalog-preview",item.mountKind==="saddle"?"馬鞍／專屬配件":"原版坐騎資料");preview.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:34px;margin:0 0 6px;padding:4px 8px;border:1px solid #52685a;border-radius:6px;font-size:11px;color:#a9c8ae";card.append(preview);}card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.mountKind==="saddle"?"馬鞍／坐騎配件":item.slot||item.fashionRole)));
   const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||!item.spriteJsonPath;
   if(item.mountKind==="saddle"){b.textContent="坐騎配件資料";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(!item.spriteJsonPath){b.textContent=item.mountKind==="mount"?"騎乘動畫接入中":"外觀素材待補";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
