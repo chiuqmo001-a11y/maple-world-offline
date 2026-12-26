@@ -71,7 +71,7 @@ function renderSlots(){
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
   if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
-  if(s.id==="mount"&&!item)card.append(el("small","","已整理 v113 原版坐騎目錄；騎乘動畫與角色組合尚在接入。"));
+  if(s.id==="mount"&&!item)card.append(el("small","","已接入角色外觀坐騎預覽；地圖騎乘與馬鞍合成仍待整合。"));
   grid.append(card);
  }
 }
