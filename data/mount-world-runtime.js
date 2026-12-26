@@ -14,6 +14,7 @@ function saddleFor(itemId){
  return '';
 }
 function selectedMeta(itemId){return catalog.find(x=>x.kind==='mount'&&String(x.itemId)===String(itemId))||null;}
+function saddleItemFor(itemId){const sprite=saddleFor(itemId);return sprite?String(sprite).replace(/^0+/, ''):'';}
 function refreshSelect(){
  const select=$('mountWorldSelect');if(!select)return;
  const old=select.value;select.replaceChildren();
@@ -32,13 +33,21 @@ function mountItem(itemId){
   currentAction='';
   runtime.setAction('stand1');
   runtime.play();
-  equipped=String(meta.itemId);mountMeta={...meta,saddleSpriteId:saddle};
+  equipped=String(meta.itemId);mountMeta={...meta,saddleSpriteId:saddle,saddleItemId:saddleItemFor(meta.itemId)};
   try{localStorage.setItem(KEY,equipped);}catch(e){}
   refreshSelect();
   status('已騎乘：'+meta.name+'｜坐騎 '+meta.spriteId+'｜原始馬鞍 '+saddle+'。地圖中會依坐騎動作同步。');
   window.dispatchEvent(new CustomEvent('mapleforest:mount-changed',{detail:{itemId:equipped,spriteId:meta.spriteId,saddleSpriteId:saddle}}));
   return {ok:true,message:'已騎乘：'+meta.name};
  }catch(error){status('坐騎載入失敗：'+error.message);return {ok:false,message:error.message};}
+}
+function equipOwned(itemId){
+ const inventory=window.MapleForestInventory,meta=selectedMeta(itemId),saddleItemId=saddleItemFor(itemId);
+ if(!meta)return {ok:false,message:'找不到這個 V113 坐騎資料。'};
+ if(!inventory?.getItem)return {ok:false,message:'共用背包尚未就緒。'};
+ if(!inventory.getItem(itemId))return {ok:false,message:'背包中沒有這隻坐騎。'};
+ if(!saddleItemId||!inventory.getItem(saddleItemId))return {ok:false,message:'缺少配對馬鞍：'+(saddleItemId||'未知')+'。'};
+ return mountItem(itemId);
 }
 function unequip(){
  if(runtime)runtime.pause();
@@ -68,7 +77,7 @@ async function init(){
    fetch('data/saddle-atlas-manifest.json').then(r=>{if(!r.ok)throw Error('馬鞍資料 HTTP '+r.status);return r.json();})
   ]);
   const runtimeData=await runtime.init();
-  catalog=runtimeData.catalog||data.items||[];saddleManifest=saddles;ready=true;runtime.pause();refreshSelect();
+  catalog=runtimeData.catalog||data.items||[];saddleManifest=saddles;window.MAPLE_V113_MOUNT_ITEMS=[...catalog.filter(x=>x.kind==='mount').map(x=>({id:String(x.itemId),sourceId:String(x.itemId),name:x.name||String(x.itemId),type:'mount',kind:'mount',category:'坐騎',mountSpriteId:x.spriteId,saddleItemId:saddleItemFor(x.itemId),description:'EMS V113 原版坐騎'})),...catalog.filter(x=>x.kind==='saddle').map(x=>({id:String(x.itemId),sourceId:String(x.itemId),name:x.name||String(x.itemId),type:'mount-saddle',kind:'saddle',category:'坐騎配件',description:'EMS V113 原版馬鞍'}))];ready=true;runtime.pause();refreshSelect();window.dispatchEvent(new CustomEvent('mapleforest:catalog-ready'));
   let saved='';try{saved=localStorage.getItem(KEY)||'';}catch(e){}
   if(saved&&selectedMeta(saved)){mountItem(saved);select.value=saved;}else status('V113 原版坐騎資料已載入，共 '+catalog.filter(x=>x.kind==='mount').length+' 種坐騎。選擇後可在地圖中試騎。');
   select.addEventListener('change',()=>{if(select.value)status('已選擇 '+(selectedMeta(select.value)?.name||select.value)+'，按「騎乘」後才會套用到地圖。');});
@@ -76,6 +85,6 @@ async function init(){
   offButton.addEventListener('click',unequip);
  }catch(error){status('坐騎系統初始化失敗：'+error.message);console.error('[MountWorld]',error);}
 }
-window.MapleForestMapMount={draw,isEquipped:()=>!!equipped,getEquipped:()=>mountMeta?{...mountMeta}:null,equip:mountItem,unequip,ready:()=>ready};
+window.MapleForestMapMount={draw,isEquipped:()=>!!equipped,getEquipped:()=>mountMeta?{...mountMeta}:null,equip:mountItem,equipOwned,unequip,ready:()=>ready};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
