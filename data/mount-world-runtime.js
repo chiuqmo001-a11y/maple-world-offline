@@ -50,6 +50,18 @@ function equipOwned(itemId){
  return mountItem(itemId,KEY);
 }
 function equipTest(itemId){return mountItem(itemId,PREVIEW_KEY);}
+function syncFashionMount(){
+ if(!ready)return;
+ const fashion=window.MapleForestFashion;
+ const state=fashion?.getState?.();
+ const fashionItem=state?.equipped?.mount?fashion?.getItem?.(state.equipped.mount):null;
+ if(fashionItem?.mountKind==='mount'&&fashionItem.mountSpriteId){
+  const itemId=String(fashionItem.wzId||fashionItem.sourceId||'').replace(/^0+/,'');
+  if(itemId&&(!mountMeta||String(mountMeta.itemId)!==itemId||activeStorageKey!==KEY))mountItem(itemId,KEY);
+  return;
+ }
+ if(activeStorageKey===KEY&&equipped)unequip();
+}
 function unequip(){
  if(runtime)runtime.pause();
  equipped=null;mountMeta=null;currentAction='';
@@ -82,11 +94,13 @@ async function init(){
   let saved='';try{saved=localStorage.getItem(KEY)||'';}catch(e){}
   const inventory=window.MapleForestInventory,hasSavedMount=!!(saved&&selectedMeta(saved)&&inventory?.getItem?.(saved)&&inventory?.getItem?.(saddleItemFor(saved)));
   if(hasSavedMount){mountItem(saved,KEY);select.value=saved;}else{try{localStorage.removeItem(KEY);}catch(e){}status('V113 原版坐騎資料已載入，共 '+catalog.filter(x=>x.kind==='mount').length+' 種坐騎。正式騎乘需從背包持有坐騎與配對馬鞍；此選擇器只供素材測試。');}
+  syncFashionMount();
   select.addEventListener('change',()=>{if(select.value)status('已選擇 '+(selectedMeta(select.value)?.name||select.value)+'，按「騎乘」後才會套用到地圖。');});
   equipButton.addEventListener('click',()=>{if(!select.value){status('請先選擇坐騎。');return;}const result=equipTest(select.value);if(!result.ok)status(result.message);});
   offButton.addEventListener('click',unequip);
  }catch(error){status('坐騎系統初始化失敗：'+error.message);console.error('[MountWorld]',error);}
 }
+window.addEventListener('mapleforest:fashion-changed',syncFashionMount);
 window.MapleForestMapMount={draw,isEquipped:()=>!!equipped,getEquipped:()=>mountMeta?{...mountMeta}:null,equip:equipTest,equipOwned,unequip,ready:()=>ready};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
