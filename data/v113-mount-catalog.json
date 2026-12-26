@@ -5,7 +5,7 @@
   "saddleCount": 20,
   "source": "Character.wz / TamingMob.wz / Item.wz / String.wz; original WZ extraction",
   "assetsExported": true,
-  "assetsInRepository": false,
+  "assetsInRepository": true,
   "animationStatus": "exported-to-download-archive; not yet deployed to repository or runtime",
   "items": [
     {
@@ -27,7 +27,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902001",
@@ -48,7 +55,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 24,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912000",
@@ -62,7 +76,9 @@
         "1902000",
         "1902001",
         "1902002"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902002",
@@ -83,7 +99,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 48,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902008",
@@ -104,7 +127,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 72,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902009",
@@ -125,7 +155,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 96,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912003",
@@ -137,7 +174,9 @@
       "actions": [
         "info",
         "1902008"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912004",
@@ -149,7 +188,9 @@
       "actions": [
         "info",
         "1902009"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902011",
@@ -170,7 +211,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 120,
+        "y": 0,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912007",
@@ -182,7 +230,9 @@
       "actions": [
         "info",
         "1902011"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902005",
@@ -203,7 +253,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 0,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902006",
@@ -224,7 +281,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 24,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902007",
@@ -245,7 +309,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 48,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902010",
@@ -266,7 +337,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 72,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912005",
@@ -280,7 +358,9 @@
         "1902006",
         "1902005",
         "1902007"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912006",
@@ -292,7 +372,9 @@
       "actions": [
         "info",
         "1902010"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902012",
@@ -313,7 +395,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 96,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912008",
@@ -325,7 +414,9 @@
       "actions": [
         "info",
         "1902012"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902019",
@@ -346,7 +437,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 120,
+        "y": 24,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912012",
@@ -358,7 +456,9 @@
       "actions": [
         "info",
         "1902019"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902020",
@@ -379,7 +479,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 0,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902021",
@@ -400,7 +507,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 24,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912013",
@@ -412,7 +526,9 @@
       "actions": [
         "info",
         "1902020"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912014",
@@ -424,7 +540,9 @@
       "actions": [
         "info",
         "1902021"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902004",
@@ -445,7 +563,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 48,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912002",
@@ -457,7 +582,9 @@
       "actions": [
         "info",
         "1902004"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902013",
@@ -478,7 +605,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 72,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912009",
@@ -490,7 +624,9 @@
       "actions": [
         "info",
         "1902013"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902014",
@@ -511,7 +647,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 96,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912010",
@@ -523,7 +666,9 @@
       "actions": [
         "info",
         "1902014"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902023",
@@ -544,7 +689,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 120,
+        "y": 48,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912016",
@@ -556,7 +708,9 @@
       "actions": [
         "info",
         "1902023"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902022",
@@ -577,7 +731,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 0,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912015",
@@ -589,7 +750,9 @@
       "actions": [
         "info",
         "1902022"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912031",
@@ -601,7 +764,9 @@
       "actions": [
         "info",
         "1902038"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912032",
@@ -613,7 +778,9 @@
       "actions": [
         "info",
         "1902039"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902038",
@@ -634,7 +801,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 24,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902039",
@@ -655,7 +829,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 48,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902015",
@@ -676,7 +857,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 72,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902016",
@@ -697,7 +885,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 96,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902017",
@@ -718,7 +913,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 120,
+        "y": 72,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1902018",
@@ -739,7 +941,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 0,
+        "y": 96,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912011",
@@ -754,7 +963,9 @@
         "1902016",
         "1902017",
         "1902018"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902036",
@@ -775,7 +986,14 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 24,
+        "y": 96,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     },
     {
       "itemId": "1912029",
@@ -787,7 +1005,9 @@
       "actions": [
         "info",
         "1902036"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1912038",
@@ -799,7 +1019,9 @@
       "actions": [
         "info",
         "1902045"
-      ]
+      ],
+      "iconPath": null,
+      "iconRect": null
     },
     {
       "itemId": "1902045",
@@ -820,7 +1042,21 @@
         "ladder",
         "rope",
         "fly"
-      ]
+      ],
+      "iconRect": {
+        "x": 48,
+        "y": 96,
+        "width": 24,
+        "height": 24
+      },
+      "iconPath": "assets/mounts/v113-mount-icons.png"
     }
-  ]
+  ],
+  "iconAtlas": "assets/mounts/v113-mount-icons.png",
+  "iconAtlasCell": {
+    "width": 24,
+    "height": 24,
+    "columns": 6,
+    "rows": 5
+  }
 }
