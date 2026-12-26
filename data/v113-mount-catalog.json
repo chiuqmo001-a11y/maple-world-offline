@@ -6,7 +6,7 @@
   "source": "Character.wz / TamingMob.wz / Item.wz / String.wz; original WZ extraction",
   "assetsExported": true,
   "assetsInRepository": true,
-  "animationStatus": "exported-to-download-archive; not yet deployed to repository or runtime",
+  "animationStatus": "installed-in-repository; runtime-integration-pending",
   "items": [
     {
       "itemId": "1902000",
@@ -14,7 +14,7 @@
       "kind": "mount",
       "spriteId": "01902000",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902000.png",
       "actions": [
         "info",
         "walk1",
@@ -42,7 +42,7 @@
       "kind": "mount",
       "spriteId": "01902001",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902001.png",
       "actions": [
         "info",
         "walk1",
@@ -86,7 +86,7 @@
       "kind": "mount",
       "spriteId": "01902002",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902002.png",
       "actions": [
         "info",
         "walk1",
@@ -114,7 +114,7 @@
       "kind": "mount",
       "spriteId": "01902008",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902008.png",
       "actions": [
         "info",
         "walk1",
@@ -142,7 +142,7 @@
       "kind": "mount",
       "spriteId": "01902009",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902009.png",
       "actions": [
         "info",
         "walk1",
@@ -198,7 +198,7 @@
       "kind": "mount",
       "spriteId": "01902011",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902011.png",
       "actions": [
         "info",
         "walk1",
@@ -240,7 +240,7 @@
       "kind": "mount",
       "spriteId": "01902005",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902005.png",
       "actions": [
         "info",
         "walk1",
@@ -268,7 +268,7 @@
       "kind": "mount",
       "spriteId": "01902006",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902006.png",
       "actions": [
         "info",
         "walk1",
@@ -296,7 +296,7 @@
       "kind": "mount",
       "spriteId": "01902007",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902007.png",
       "actions": [
         "info",
         "walk1",
@@ -324,7 +324,7 @@
       "kind": "mount",
       "spriteId": "01902010",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902010.png",
       "actions": [
         "info",
         "walk1",
@@ -382,7 +382,7 @@
       "kind": "mount",
       "spriteId": "01902012",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902012.png",
       "actions": [
         "info",
         "walk1",
@@ -424,7 +424,7 @@
       "kind": "mount",
       "spriteId": "01902019",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902019.png",
       "actions": [
         "info",
         "walk1",
@@ -466,7 +466,7 @@
       "kind": "mount",
       "spriteId": "01902020",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902020.png",
       "actions": [
         "info",
         "walk1",
@@ -494,7 +494,7 @@
       "kind": "mount",
       "spriteId": "01902021",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902021.png",
       "actions": [
         "info",
         "walk1",
@@ -550,7 +550,7 @@
       "kind": "mount",
       "spriteId": "01902004",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902004.png",
       "actions": [
         "info",
         "walk1",
@@ -592,7 +592,7 @@
       "kind": "mount",
       "spriteId": "01902013",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902013.png",
       "actions": [
         "info",
         "walk1",
@@ -634,7 +634,7 @@
       "kind": "mount",
       "spriteId": "01902014",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902014.png",
       "actions": [
         "info",
         "walk1",
@@ -676,7 +676,7 @@
       "kind": "mount",
       "spriteId": "01902023",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902023.png",
       "actions": [
         "info",
         "walk1",
@@ -718,7 +718,7 @@
       "kind": "mount",
       "spriteId": "01902022",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902022.png",
       "actions": [
         "info",
         "walk1",
@@ -788,7 +788,7 @@
       "kind": "mount",
       "spriteId": "01902038",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902038.png",
       "actions": [
         "info",
         "walk1",
@@ -816,7 +816,7 @@
       "kind": "mount",
       "spriteId": "01902039",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902039.png",
       "actions": [
         "info",
         "walk1",
@@ -844,7 +844,7 @@
       "kind": "mount",
       "spriteId": "01902015",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902015.png",
       "actions": [
         "info",
         "walk1",
@@ -872,7 +872,7 @@
       "kind": "mount",
       "spriteId": "01902016",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902016.png",
       "actions": [
         "info",
         "walk1",
@@ -900,7 +900,7 @@
       "kind": "mount",
       "spriteId": "01902017",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902017.png",
       "actions": [
         "info",
         "walk1",
@@ -928,7 +928,7 @@
       "kind": "mount",
       "spriteId": "01902018",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902018.png",
       "actions": [
         "info",
         "walk1",
@@ -973,7 +973,7 @@
       "kind": "mount",
       "spriteId": "01902036",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902036.png",
       "actions": [
         "info",
         "walk1",
@@ -1029,7 +1029,7 @@
       "kind": "mount",
       "spriteId": "01902045",
       "hasExportedSprites": true,
-      "repositorySpritePath": null,
+      "repositorySpritePath": "assets/mounts/atlases/01902045.png",
       "actions": [
         "info",
         "walk1",
