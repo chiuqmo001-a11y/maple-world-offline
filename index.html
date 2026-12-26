@@ -4378,7 +4378,7 @@ function drawScene(){
  ctx.restore();
  // 角色在地圖世界座標系繪製，沿用場景相同鏡頭轉換；雙腳底部對齊玩家所在平台。
  if(avatar){
-  const sourceH=Math.max(1,Math.min(avatar.height,Number(avatar.dataset.mapSourceHeight)||avatar.height)),ph=100,pw=avatar.width/sourceH*ph;
+  const sourceH=Math.max(1,avatar.height),baseH=Math.max(1,Number(avatar.dataset.mapBaseSourceHeight)||sourceH),scale=100/baseH,ph=sourceH*scale,pw=avatar.width*scale;
   ctx.save();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
   const mountAction=worldPlayerClimbKind==='ladder'?'ladder':worldPlayerClimbKind==='rope'?'rope':vy< -40?'jump':!grounded?'fly':Math.abs(vx)>0.05?'walk1':'stand1';
   const ride=!worldPlayerDead?window.MapleForestMapMount?.draw?.(ctx,x,y,face,mountAction):null;
