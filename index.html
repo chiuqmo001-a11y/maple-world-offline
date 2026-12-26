@@ -3775,7 +3775,7 @@ function isWorldLandscape(){
 }
 /* 恢復原本依裝置方向設定的世界縮放；不可把所有地圖強制放大，否則地圖邊界、平台與鏡頭取景會失衡。 */
 /* 橫向以角色為中心；直向拉遠鏡頭以保留氣球時裝。 */
-function getWorldZoom(){return isWorldLandscape()?3.0:2.1;}
+function getWorldZoom(){return isWorldLandscape()?2.5:2.1;}
 function getWorldViewCenter(){return {x,y:y-50};}
 function fitWorldCanvasToLandscape(){
  const landscape=isWorldLandscape();
