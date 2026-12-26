@@ -57,7 +57,7 @@ body.map-auto-mode{overflow:hidden;background:#000!important} body.map-auto-mode
 <div class="muted" style="width:100%">依角色等級分區選擇練功地圖；城鎮、任務與特殊地圖另外分類。</div><div id="worldMapBandSelects" style="display:grid;grid-template-columns:minmax(112px,0.85fr) minmax(0,2fr);gap:8px;width:100%;align-items:end"></div><select id="worldMapSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
 </div>
 <div id="worldCanvasFrame" style="position:relative;display:flex;justify-content:center;align-items:center;width:100%;background:#101a16;border:1px solid #6b8067;border-radius:12px;overflow:hidden;margin-top:10px">
-<canvas id="worldCanvas" width="900" height="506" style="display:block;width:100%;aspect-ratio:16/9;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
+<canvas id="worldCanvas" width="900" height="620" style="display:block;width:100%;aspect-ratio:900/620;height:auto;image-rendering:pixelated;touch-action:none"></canvas><button id="worldAutoModeExit" type="button" style="display:none;position:absolute;z-index:20;top:8px;right:8px;padding:6px 10px;background:#26382e;border:1px solid #a9bd9e">退出自動練功</button>
 </div>
 <div id="worldVitalsHud" aria-live="polite"><div class="world-vital world-hp"><div class="world-vital-head"><b>HP</b><span id="worldHudHpText">100/100</span></div><div class="world-vital-track"><i id="worldHudHpBar"></i></div></div><div class="world-vital world-mp"><div class="world-vital-head"><b>MP</b><span id="worldHudMpText">100/100</span></div><div class="world-vital-track"><i id="worldHudMpBar"></i></div></div><div class="world-vital world-exp"><div class="world-vital-head"><b>EXP</b><span id="worldHudExpText">0/100</span></div><div class="world-vital-track"><i id="worldHudExpBar"></i></div></div></div>
 <div class="muted" style="margin:8px 0">地圖素材與操作說明：共 677 張地圖；角色可左右移動、跳躍，並可使用上下方向鍵攀爬繩索。素材缺漏狀態與原版小地圖核對資訊列於下方。</div>
@@ -3781,14 +3781,14 @@ function fitWorldCanvasToLandscape(){
  if(minimap)minimap.remove();
  if(landscape){
   /* 橫向改為 16:9，使用與原始畫布相同的 900×506 內部解析度。 */
-  if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
+  if(canvas.width!==900||canvas.height!==(landscape?506:620)){canvas.width=900;canvas.height=landscape?506:620;}
   const availableW=Math.max(240,window.innerWidth-32);
   const availableH=Math.max(180,window.innerHeight-(worldAutoMode?16:150));
   const cssW=Math.floor(Math.min(availableW,availableH*16/9));
   const cssH=Math.floor(cssW*9/16);
   canvas.style.setProperty('width',cssW+'px','important');
   canvas.style.setProperty('height',cssH+'px','important');
-  canvas.style.setProperty('aspect-ratio','16 / 9','important');
+  canvas.style.setProperty('aspect-ratio',landscape?'16 / 9':'900 / 620','important');
   canvas.style.setProperty('max-width','100%','important');
   if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
  }else{
