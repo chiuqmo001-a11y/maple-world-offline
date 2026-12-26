@@ -5294,5 +5294,7 @@
     }
   ],
   "runtimeAnchorPolicy": "The runtime now computes the median X and Y candidate across all actionFrame groups for the currently selected action, rather than following the current animation frame. This removes per-frame seat jitter while retaining distinct median offsets between stand, walk, jump, ladder, and rope.",
-  "runtimeChangeCommit": "05056e02b5734d1235a61b0d4edb0145a9b04e3b"
+  "runtimeChangeCommit": "05056e02b5734d1235a61b0d4edb0145a9b04e3b",
+  "actionTransitionPolicy": "The map renderer now eases the rider seat offset toward the current action's stable median anchor by 28% per rendered frame. This smooths discontinuities when switching between stand, walk, jump, ladder, and rope. The blend resets when the equipped mount item changes or is unequipped.",
+  "actionTransitionRuntimeCommit": "bb577ad16c7ab3316564ab3825713d65fa2d5e79"
 }
