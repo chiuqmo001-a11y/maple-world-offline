@@ -1,6 +1,7 @@
 
 
 (()=>{'use strict';
+var fashionLoadToken=0;
 const D=window.MAPLE_REBUILD_DATA,R=D.resources,C=D.creator,$=id=>document.getElementById(id);
 const SLOT=[['capId','帽子'],['coatId','上衣'],['longcoatId','套服'],['pantsId','褲子'],['shoesId','鞋子'],['gloveId','手套'],['capeId','披風'],['shieldId','盾牌'],['accessoryId','飾品'],['ringId','戒指'],['weaponId','武器']];
 const byId=new Map([...R.equipment,...(R.items||[]),...(D.ordinaryEquipment||[])].map(x=>[String(x.id),x])),wzById=new Map((D.wzAppearance?.catalog||[]).map(x=>[String(x.id),x]));
@@ -347,7 +348,6 @@ window.addEventListener('mapleforest:catalog-ready',()=>{
 
 
 // Load the selected fashion sprite JSON independently and refresh the live character.
-let fashionLoadToken=0;
 async function refreshFashionVisuals(){
  const token=++fashionLoadToken;
  const equipped=window.MapleForestFashion?.getState?.()?.equipped||{};
