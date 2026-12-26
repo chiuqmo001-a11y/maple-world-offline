@@ -71,7 +71,7 @@ function renderSlots(){
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
   if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
-  if(s.id==="mount"&&!item)card.append(el("small","","已接入角色外觀坐騎預覽；地圖騎乘與馬鞍合成仍待整合。"));
+  if(s.id==="mount"&&!item)card.append(el("small","","坐騎動畫與原版對應馬鞍已接入角色預覽；地圖騎乘仍待整合。"));
   grid.append(card);
  }
 }
@@ -86,7 +86,7 @@ function renderLists(){
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
   const card=el("div","item");if(item.mountKind==="mount"&&item.mountIconPath&&item.mountIconRect){const preview=el("div","mount-catalog-preview");const r=item.mountIconRect;preview.style.cssText="display:inline-block;width:32px;height:32px;margin:0 8px 6px 0;vertical-align:middle;background-image:url(\""+item.mountIconPath+"\");background-repeat:no-repeat;background-size:144px 120px;background-position:-"+r.x+"px -"+r.y+"px;image-rendering:pixelated";card.append(preview);}else if(item.mountKind==="saddle"){const preview=el("span","mount-catalog-preview","馬鞍／坐騎配件");preview.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-height:24px;margin:0 0 6px;padding:3px 8px;border:1px solid #52685a;border-radius:6px;font-size:11px;color:#a9c8ae";card.append(preview);}card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.mountKind==="saddle"?"馬鞍／坐騎配件":item.slot||item.fashionRole)));
   const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||(item.mountKind!=="mount"&&!item.spriteJsonPath);
-  if(item.mountKind==="saddle"){b.textContent="坐騎配件資料";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(item.mountKind!=="mount"&&!item.spriteJsonPath){b.textContent="外觀素材待補";b.disabled=true;}
+  if(item.mountKind==="saddle"){b.textContent="自動配對坐騎";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(item.mountKind!=="mount"&&!item.spriteJsonPath){b.textContent="外觀素材待補";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
  }
  $("fashionCatalogCount").textContent="可穿戴時裝 "+catalog.filter(x=>!!x.slot).length+" 筆｜原版坐騎 "+catalog.filter(x=>x.mountKind==="mount").length+" 種｜馬鞍／配件 "+catalog.filter(x=>x.mountKind==="saddle").length+" 件｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
