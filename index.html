@@ -19,7 +19,7 @@
  #world h2,#world .muted,#world #worldMapInfo,#world #worldStatus,#world #worldMapExtraInfo{display:none!important;}
  /* 直向強制縮小地圖，避免被 canvas 原始 width:100% 撐滿。 */
  #worldCanvasFrame{position:relative!important;width:100vw!important;max-width:100vw!important;min-height:0!important;margin-left:calc(50% - 50vw)!important;border-radius:0!important;justify-content:center!important;align-items:center!important;}
- #worldCanvas{display:block!important;width:100vw!important;height:auto!important;max-width:100vw!important;margin:0!important;aspect-ratio:16/9!important;}
+ #worldCanvas{display:block!important;width:100vw!important;height:auto!important;max-width:100vw!important;margin:0!important;aspect-ratio:15/14!important;}
  
 }
 /* 手機橫向使用 16:9 畫布與精簡介面。 */
@@ -3817,13 +3817,13 @@ function fitWorldCanvasToLandscape(){
    for(const p of ['position','inset','z-index','height','padding','border','overflow','background'])worldCanvasFrame.style.removeProperty(p);
   }
   for(const p of ['max-height','flex'])canvas.style.removeProperty(p);
-  /* 直向畫布加高至 900×700，鏡頭拉遠以完整顯示氣球時裝。 */
-  if(canvas.width!==900||canvas.height!==700){canvas.width=900;canvas.height=700;}
+  /* 直向只加高畫布至 900×840，保持原鏡頭縮放，增加上下可視空間。 */
+  if(canvas.width!==900||canvas.height!==840){canvas.width=900;canvas.height=840;}
   canvas.style.setProperty('width','100vw','important');
   canvas.style.setProperty('height','auto','important');
   canvas.style.setProperty('max-width','100vw','important');
   canvas.style.setProperty('margin','0','important');
-  canvas.style.setProperty('aspect-ratio','9 / 7','important');
+  canvas.style.setProperty('aspect-ratio','15 / 14','important');
   if(worldCanvasFrame){
    worldCanvasFrame.style.setProperty('width','100vw','important');
    worldCanvasFrame.style.setProperty('max-width','100vw','important');
