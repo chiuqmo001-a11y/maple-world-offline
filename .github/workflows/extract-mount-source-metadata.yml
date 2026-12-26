@@ -1,0 +1,77 @@
+name: Extract original mount source metadata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MapleWorld_v113_mount_assets_with_origin_metadata.zip"
+      - ".github/workflows/extract-mount-source-metadata.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Inspect and extract JSON metadata from original archive
+        run: |
+          python - <<'PY'
+          import json, zipfile, pathlib, collections
+          archive = pathlib.Path("MapleWorld_v113_mount_assets_with_origin_metadata.zip")
+          if not archive.exists():
+              raise SystemExit("Original mount asset archive is missing.")
+          out = pathlib.Path("data/mount-source-metadata")
+          out.mkdir(parents=True, exist_ok=True)
+          def walk(value, counts, examples, path="$"):
+              if isinstance(value, dict):
+                  for k, v in value.items():
+                      if k in {"map","origin","lt","rb","z","position","tamingMob","bodyRelMove","action","info"}:
+                          counts[k] += 1
+                          if len(examples[k]) < 8:
+                              examples[k].append({"path":path+"."+k,"sample":v if isinstance(v,(str,int,float,bool,type(None))) else (list(v)[:3] if isinstance(v,list) else list(v.keys())[:12] if isinstance(v,dict) else str(type(v)))})
+                      walk(v, counts, examples, path+"."+str(k))
+              elif isinstance(value, list):
+                  for i,v in enumerate(value[:5000]):
+                      walk(v, counts, examples, path+"["+str(i)+"]")
+          report={"archive":archive.name,"entries":[],"jsonFiles":[]}
+          with zipfile.ZipFile(archive) as z:
+              for info in z.infolist():
+                  name=info.filename
+                  report["entries"].append({"name":name,"size":info.file_size})
+                  if not name.lower().endswith(".json") or info.is_dir():
+                      continue
+                  raw=z.read(name)
+                  try:
+                      data=json.loads(raw.decode("utf-8-sig"))
+                  except Exception as e:
+                      report["jsonFiles"].append({"name":name,"size":info.file_size,"parseError":str(e)})
+                      continue
+                  counts=collections.Counter()
+                  examples=collections.defaultdict(list)
+                  walk(data,counts,examples)
+                  target=out / pathlib.PurePosixPath(name).name
+                  target.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+                  report["jsonFiles"].append({"name":name,"size":info.file_size,"output":str(target),"rootType":type(data).__name__,"topKeys":list(data.keys())[:80] if isinstance(data,dict) else [],"keyCounts":dict(counts),"examples":dict(examples)})
+          report["entryCount"]=len(report["entries"])
+          report["jsonCount"]=len(report["jsonFiles"])
+          pathlib.Path("data/mount-source-archive-index.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("Archive entries:",report["entryCount"],"JSON files:",report["jsonCount"])
+          for item in report["jsonFiles"]:
+              print(item["name"],"keys=",item.get("topKeys"),"anchors=",item.get("keyCounts"))
+          PY
+      - name: Commit extracted metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mount-source-archive-index.json data/mount-source-metadata
+          if git diff --cached --quiet; then
+            echo "No new source metadata."
+            exit 0
+          fi
+          git commit -m "Extract original v113 mount source metadata"
+          git push origin main
