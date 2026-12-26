@@ -50,7 +50,7 @@ function render(){
    const note=document.createElement("small");note.textContent="V113 原版坐騎配件｜不佔用正式裝備格";entry.appendChild(note);
   }else if(isWearable(item)){
    const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
-
+  }
   list.appendChild(entry);
  }
  if(filtered.length>state.pageSize){
