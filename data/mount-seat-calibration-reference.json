@@ -1,0 +1,5296 @@
+{
+  "version": 1,
+  "source": "MapleWorld v113 saddle-atlas-manifest.json",
+  "generatedAt": "2026-12-26",
+  "purpose": "Per-mount rider seat anchor reference and animation-frame drift audit. Coordinates are WZ-origin-derived candidates, not hand-tuned offsets.",
+  "method": "For each actionFrame choose the largest saddle part with rect width and height > 1; candidate rider-foot point is x=-origin.x+rect.w/2, y=-origin.y+4. Stand1 median is the per-mount reference; other action medians are compared against it. Runtime remains frame-aware and continues using the current frame anchor.",
+  "summary": {
+    "mountCount": 27,
+    "pairedSaddleCount": 27,
+    "actions": [
+      "stand1",
+      "walk1",
+      "jump",
+      "ladder",
+      "rope"
+    ],
+    "highDriftActionGroups": 11
+  },
+  "mounts": [
+    {
+      "itemId": "1902000",
+      "name": "野豬",
+      "mountSpriteId": "01902000",
+      "saddleSpriteId": "01912000",
+      "standReference": {
+        "x": 6.5,
+        "y": -52
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -51
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -52
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -53
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -54
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -53
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": 6.5,
+            "y": -52
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -53
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -52
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -53
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": 6.5,
+            "y": -52
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 9.5,
+              "y": -53
+            }
+          ],
+          "median": {
+            "x": 9.5,
+            "y": -53
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 3,
+            "y": -1
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -49
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -49
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -49
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -5,
+            "y": 3
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -49
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -49
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -49
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -5,
+            "y": 3
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902001",
+      "name": "銀色鬃毛",
+      "mountSpriteId": "01902001",
+      "saddleSpriteId": "01912000",
+      "standReference": {
+        "x": 6,
+        "y": -53
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -53
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -54
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -55
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -54
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -53
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 6,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": 6,
+            "y": -53
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8,
+              "y": -54
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 7,
+              "y": -55
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 7,
+              "y": -54
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 8,
+              "y": -53
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 10,
+              "y": -53
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -54
+            }
+          ],
+          "median": {
+            "x": 8,
+            "y": -54
+          },
+          "range": {
+            "x": 3,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 2,
+            "y": -1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -53
+            }
+          ],
+          "median": {
+            "x": 9,
+            "y": -53
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 3,
+            "y": 0
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -50
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -50
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -50
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -4.5,
+            "y": 3
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -52
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -50
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -50
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": -4.5,
+            "y": 3
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902002",
+      "name": "Red Draco",
+      "mountSpriteId": "01902002",
+      "saddleSpriteId": "01912000",
+      "standReference": {
+        "x": 0,
+        "y": -23
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -23
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -23
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -23
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -16
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -16
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -16
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 7
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -16
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -16
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -16
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 7
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902008",
+      "name": "青蛙",
+      "mountSpriteId": "01902008",
+      "saddleSpriteId": "01912003",
+      "standReference": {
+        "x": 5.5,
+        "y": -54
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -53
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -56
+            }
+          ],
+          "median": {
+            "x": 5.5,
+            "y": -54
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 4.5,
+              "y": -57
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            }
+          ],
+          "median": {
+            "x": 5.5,
+            "y": -54
+          },
+          "range": {
+            "x": 1,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -30
+            }
+          ],
+          "median": {
+            "x": 8.5,
+            "y": -30
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 3,
+            "y": 24
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -36
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -35
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -35
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -4,
+            "y": 19
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -36
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -35
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -35
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -4,
+            "y": 19
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902009",
+      "name": "鴕鳥",
+      "mountSpriteId": "01902009",
+      "saddleSpriteId": "01912004",
+      "standReference": {
+        "x": 6.5,
+        "y": -72
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -73
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -73
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -72
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -72
+            }
+          ],
+          "median": {
+            "x": 6.5,
+            "y": -72
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -71
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -73
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -70
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 6.5,
+              "y": -71
+            }
+          ],
+          "median": {
+            "x": 6.5,
+            "y": -71
+          },
+          "range": {
+            "x": 1,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -83
+            }
+          ],
+          "median": {
+            "x": 5.5,
+            "y": -83
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -1,
+            "y": -11
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -25
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -25
+            }
+          ],
+          "median": {
+            "x": 1,
+            "y": -25
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -5.5,
+            "y": 47
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -25
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -25
+            }
+          ],
+          "median": {
+            "x": 1,
+            "y": -25
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -5.5,
+            "y": 47
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902011",
+      "name": "烏龜",
+      "mountSpriteId": "01902011",
+      "saddleSpriteId": "01912007",
+      "standReference": {
+        "x": 9,
+        "y": -58
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -60
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -59
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -58
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -57
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -58
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -59
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -60
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -59
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -58
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -57
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -58
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -59
+            }
+          ],
+          "median": {
+            "x": 9,
+            "y": -58
+          },
+          "range": {
+            "x": 0.5,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -61
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -59
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -60
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 8,
+              "y": -61
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -62
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 9,
+              "y": -63
+            }
+          ],
+          "median": {
+            "x": 9,
+            "y": -61
+          },
+          "range": {
+            "x": 1,
+            "y": 4
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8,
+              "y": -60
+            }
+          ],
+          "median": {
+            "x": 8,
+            "y": -60
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -1,
+            "y": -2
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -46
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -46
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -46
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -7.5,
+            "y": 12
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -45
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -46
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -45
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -7.5,
+            "y": 13
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902005",
+      "name": "提提阿那",
+      "mountSpriteId": "01902005",
+      "saddleSpriteId": "01912005",
+      "standReference": {
+        "x": -15,
+        "y": -50
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -49
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -51
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": -15,
+            "y": -50
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -14,
+              "y": -56
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": -14.5,
+              "y": -53
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": -14,
+              "y": -52
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": -14,
+              "y": -55
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": -14.5,
+              "y": -55
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": -14,
+            "y": -53
+          },
+          "range": {
+            "x": 1,
+            "y": 4
+          },
+          "deltaFromStandMedian": {
+            "x": 1,
+            "y": -3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -14.5,
+              "y": -58
+            }
+          ],
+          "median": {
+            "x": -14.5,
+            "y": -58
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0.5,
+            "y": -8
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -37
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 14.5,
+            "y": 13
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -39
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -38
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -38
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 14.5,
+            "y": 12
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902006",
+      "name": "提提歐",
+      "mountSpriteId": "01902006",
+      "saddleSpriteId": "01912005",
+      "standReference": {
+        "x": -15,
+        "y": -50
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -51
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -49
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -50
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": -15,
+            "y": -50
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -14,
+              "y": -57
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": -15.5,
+              "y": -53
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": -16,
+              "y": -52
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": -14,
+              "y": -56
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": -14.5,
+              "y": -53
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": -15,
+              "y": -52
+            }
+          ],
+          "median": {
+            "x": -14.5,
+            "y": -53
+          },
+          "range": {
+            "x": 2,
+            "y": 5
+          },
+          "deltaFromStandMedian": {
+            "x": 0.5,
+            "y": -3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -14.5,
+              "y": -53
+            }
+          ],
+          "median": {
+            "x": -14.5,
+            "y": -53
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0.5,
+            "y": -3
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -37
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 14.5,
+            "y": 13
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -38
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -37
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 14.5,
+            "y": 13
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902007",
+      "name": "神鳥",
+      "mountSpriteId": "01902007",
+      "saddleSpriteId": "01912005",
+      "standReference": {
+        "x": -12,
+        "y": -91
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -84
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -12,
+              "y": -86
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -11,
+              "y": -89
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -91
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -12,
+              "y": -91
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -11,
+              "y": -95
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -97
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": -12,
+              "y": -94
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": -11,
+              "y": -92
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -91
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": -12,
+              "y": -90
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": -11,
+              "y": -87
+            }
+          ],
+          "median": {
+            "x": -12,
+            "y": -91
+          },
+          "range": {
+            "x": 2,
+            "y": 13
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -78
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -84
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -87
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -17.5,
+              "y": -83
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -86
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -92
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -95
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": -17.5,
+              "y": -87
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -86
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -86
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -85
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": -17,
+              "y": -77
+            }
+          ],
+          "median": {
+            "x": -17,
+            "y": -86
+          },
+          "range": {
+            "x": 1,
+            "y": 18
+          },
+          "deltaFromStandMedian": {
+            "x": -5,
+            "y": 5
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -18.5,
+              "y": -85
+            }
+          ],
+          "median": {
+            "x": -18.5,
+            "y": -85
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -6.5,
+            "y": 6
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -23
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 0.5,
+            "y": -23
+          },
+          "range": {
+            "x": 1,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 12.5,
+            "y": 68
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -24
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -1.5,
+              "y": -20
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -20
+          },
+          "range": {
+            "x": 1,
+            "y": 4
+          },
+          "deltaFromStandMedian": {
+            "x": 11.5,
+            "y": 71
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902010",
+      "name": "青蛙",
+      "mountSpriteId": "01902010",
+      "saddleSpriteId": "01912006",
+      "standReference": {
+        "x": 5.5,
+        "y": -54
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -53
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -56
+            }
+          ],
+          "median": {
+            "x": 5.5,
+            "y": -54
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 4.5,
+              "y": -57
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -55
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 5.5,
+              "y": -54
+            }
+          ],
+          "median": {
+            "x": 5.5,
+            "y": -54
+          },
+          "range": {
+            "x": 1,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 8.5,
+              "y": -30
+            }
+          ],
+          "median": {
+            "x": 8.5,
+            "y": -30
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 3,
+            "y": 24
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -36
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -35
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -35
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -4,
+            "y": 19
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -36
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1.5,
+              "y": -35
+            }
+          ],
+          "median": {
+            "x": 1.5,
+            "y": -35
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -4,
+            "y": 19
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902012",
+      "name": "雪吉拉騎寵",
+      "mountSpriteId": "01902012",
+      "saddleSpriteId": "01912008",
+      "standReference": {
+        "x": 25,
+        "y": -75
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -76
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -75
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -74
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -75
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -76
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -75
+            },
+            {
+              "frame": 6,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -74
+            },
+            {
+              "frame": 7,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -75
+            }
+          ],
+          "median": {
+            "x": 25,
+            "y": -75
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 23,
+              "y": -77
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 22,
+              "y": -78
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 21,
+              "y": -79
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 22,
+              "y": -77
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": 24,
+              "y": -75
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": 27,
+              "y": -76
+            },
+            {
+              "frame": 6,
+              "imageFrame": "1",
+              "x": 26,
+              "y": -80
+            }
+          ],
+          "median": {
+            "x": 23,
+            "y": -77
+          },
+          "range": {
+            "x": 6,
+            "y": 5
+          },
+          "deltaFromStandMedian": {
+            "x": -2,
+            "y": -2
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 25,
+              "y": -109
+            }
+          ],
+          "median": {
+            "x": 25,
+            "y": -109
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -34
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -67
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -67
+            }
+          ],
+          "median": {
+            "x": 1,
+            "y": -67
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -24,
+            "y": 8
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -67
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 1,
+              "y": -62
+            }
+          ],
+          "median": {
+            "x": 1,
+            "y": -62
+          },
+          "range": {
+            "x": 0,
+            "y": 5
+          },
+          "deltaFromStandMedian": {
+            "x": -24,
+            "y": 13
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902019",
+      "name": "鱷魚王",
+      "mountSpriteId": "01902019",
+      "saddleSpriteId": "01912012",
+      "standReference": {
+        "x": -19,
+        "y": -49
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -17.5,
+              "y": -49
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -19,
+              "y": -49
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -19.5,
+              "y": -49
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -50
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -19,
+              "y": -49
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -19,
+              "y": -47
+            }
+          ],
+          "median": {
+            "x": -19,
+            "y": -49
+          },
+          "range": {
+            "x": 2,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -47
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -50
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -47
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -6,
+              "y": -50
+            }
+          ],
+          "median": {
+            "x": -5.5,
+            "y": -47
+          },
+          "range": {
+            "x": 2.5,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 13.5,
+            "y": 2
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -21,
+              "y": -70
+            }
+          ],
+          "median": {
+            "x": -21,
+            "y": -70
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -2,
+            "y": -21
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -78
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -1,
+              "y": -77
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -77
+          },
+          "range": {
+            "x": 1,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 19,
+            "y": -28
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -1,
+              "y": -78
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -79
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -78
+          },
+          "range": {
+            "x": 1,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 19,
+            "y": -29
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902020",
+      "name": "momo熊熱氣球",
+      "mountSpriteId": "01902020",
+      "saddleSpriteId": "01912013",
+      "standReference": {
+        "x": 2.5,
+        "y": -61
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -61
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -62
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -63
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -62
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -61
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -60
+            }
+          ],
+          "median": {
+            "x": 2.5,
+            "y": -61
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -61
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -62
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -63
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -62
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -61
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -60
+            }
+          ],
+          "median": {
+            "x": 2.5,
+            "y": -61
+          },
+          "range": {
+            "x": 0.5,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 2.5,
+              "y": -83
+            }
+          ],
+          "median": {
+            "x": 2.5,
+            "y": -83
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -22
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            }
+          ],
+          "median": {
+            "x": 2,
+            "y": -61
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -0.5,
+            "y": 0
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 2,
+              "y": -61
+            }
+          ],
+          "median": {
+            "x": 2,
+            "y": -61
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -0.5,
+            "y": 0
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902021",
+      "name": "變形金剛",
+      "mountSpriteId": "01902021",
+      "saddleSpriteId": "01912014",
+      "standReference": {
+        "x": 55,
+        "y": -43
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 55,
+              "y": -42
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 55,
+              "y": -43
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 55,
+              "y": -44
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 55,
+              "y": -43
+            }
+          ],
+          "median": {
+            "x": 55,
+            "y": -43
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 49,
+              "y": -44
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 49,
+              "y": -45
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 49,
+              "y": -44
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 49,
+              "y": -45
+            }
+          ],
+          "median": {
+            "x": 49,
+            "y": -44
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -6,
+            "y": -1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 46,
+              "y": -67
+            }
+          ],
+          "median": {
+            "x": 46,
+            "y": -67
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -9,
+            "y": -24
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -66
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -66
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -66
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -55,
+            "y": -23
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -64
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -64
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -64
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -55,
+            "y": -21
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902004",
+      "name": "小木馬",
+      "mountSpriteId": "01902004",
+      "saddleSpriteId": "01912002",
+      "standReference": {
+        "x": 20,
+        "y": -49
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -50
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -49
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -48
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -49
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -50
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -49
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -48
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -49
+            }
+          ],
+          "median": {
+            "x": 20,
+            "y": -49
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 12,
+              "y": -47
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -46
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -45
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -46
+            }
+          ],
+          "median": {
+            "x": 20,
+            "y": -46
+          },
+          "range": {
+            "x": 8,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 20,
+              "y": -85
+            }
+          ],
+          "median": {
+            "x": 20,
+            "y": -85
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -36
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -23
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 0.5,
+            "y": -23
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -19.5,
+            "y": 26
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 40.5,
+              "y": -23
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 40.5,
+              "y": -23
+            }
+          ],
+          "median": {
+            "x": 40.5,
+            "y": -23
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 20.5,
+            "y": 26
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902013",
+      "name": "無辜水牛",
+      "mountSpriteId": "01902013",
+      "saddleSpriteId": "01912009",
+      "standReference": {
+        "x": 9,
+        "y": -69
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -68
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -68
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            },
+            {
+              "frame": 6,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            }
+          ],
+          "median": {
+            "x": 9,
+            "y": -69
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -69
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 10,
+              "y": -68
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 9,
+              "y": -70
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 8,
+              "y": -72
+            }
+          ],
+          "median": {
+            "x": 9,
+            "y": -69
+          },
+          "range": {
+            "x": 2,
+            "y": 4
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": -2,
+              "y": -67
+            }
+          ],
+          "median": {
+            "x": -2,
+            "y": -67
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -11,
+            "y": 2
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -13
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -13
+            }
+          ],
+          "median": {
+            "x": 0.5,
+            "y": -13
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -8.5,
+            "y": 56
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -13
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -13
+            }
+          ],
+          "median": {
+            "x": 0.5,
+            "y": -13
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -8.5,
+            "y": 56
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902014",
+      "name": "玩具坦克",
+      "mountSpriteId": "01902014",
+      "saddleSpriteId": "01912010",
+      "standReference": {
+        "x": 22.5,
+        "y": -59
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 21.5,
+              "y": -59
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 22.5,
+              "y": -60
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 22.5,
+              "y": -58
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 21.5,
+              "y": -59
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": 24.5,
+              "y": -57
+            }
+          ],
+          "median": {
+            "x": 22.5,
+            "y": -59
+          },
+          "range": {
+            "x": 3,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 23.5,
+              "y": -57
+            },
+            {
+              "frame": 1,
+              "imageFrame": "1",
+              "x": 22.5,
+              "y": -57
+            },
+            {
+              "frame": 2,
+              "imageFrame": "1",
+              "x": 22.5,
+              "y": -59
+            },
+            {
+              "frame": 3,
+              "imageFrame": "1",
+              "x": 19.5,
+              "y": -60
+            },
+            {
+              "frame": 4,
+              "imageFrame": "1",
+              "x": 21.5,
+              "y": -58
+            },
+            {
+              "frame": 5,
+              "imageFrame": "1",
+              "x": 21.5,
+              "y": -58
+            },
+            {
+              "frame": 6,
+              "imageFrame": "1",
+              "x": 22.5,
+              "y": -59
+            },
+            {
+              "frame": 7,
+              "imageFrame": "1",
+              "x": 20.5,
+              "y": -60
+            }
+          ],
+          "median": {
+            "x": 22.5,
+            "y": -58
+          },
+          "range": {
+            "x": 4,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "1",
+              "x": 21.5,
+              "y": -66
+            }
+          ],
+          "median": {
+            "x": 21.5,
+            "y": -66
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -1,
+            "y": -7
+          }
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -22.5,
+            "y": 59
+          }
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -22.5,
+            "y": 59
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902023",
+      "name": "颶風戰機",
+      "mountSpriteId": "01902023",
+      "saddleSpriteId": "01912016",
+      "standReference": {
+        "x": 15,
+        "y": -77
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -77
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -78
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -79
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -77
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -78
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -76
+            }
+          ],
+          "median": {
+            "x": 15,
+            "y": -77
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 32,
+              "y": -79
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 33,
+              "y": -78
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 34.5,
+              "y": -75
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 30,
+              "y": -73
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 33.5,
+              "y": -73
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 37.5,
+              "y": -74
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 33.5,
+              "y": -76
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": 35,
+              "y": -77
+            }
+          ],
+          "median": {
+            "x": 33.5,
+            "y": -75
+          },
+          "range": {
+            "x": 7.5,
+            "y": 6
+          },
+          "deltaFromStandMedian": {
+            "x": 18.5,
+            "y": 2
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 15,
+              "y": -89
+            }
+          ],
+          "median": {
+            "x": 15,
+            "y": -89
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -12
+          }
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -15,
+            "y": 77
+          }
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -15,
+            "y": 77
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902022",
+      "name": "音速車",
+      "mountSpriteId": "01902022",
+      "saddleSpriteId": "01912015",
+      "standReference": {
+        "x": null,
+        "y": null
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": null
+        },
+        "walk1": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": null
+        },
+        "jump": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": null
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": null
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": null
+        }
+      }
+    },
+    {
+      "itemId": "1902038",
+      "name": "粉紅迪歐",
+      "mountSpriteId": "01902038",
+      "saddleSpriteId": "01912031",
+      "standReference": {
+        "x": 39.5,
+        "y": -26
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 26.5,
+              "y": -28
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 26.5,
+              "y": -27
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 36.5,
+              "y": -26
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 39.5,
+              "y": -26
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 41.5,
+              "y": -26
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 41,
+              "y": -26
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 41,
+              "y": -27
+            }
+          ],
+          "median": {
+            "x": 39.5,
+            "y": -26
+          },
+          "range": {
+            "x": 15,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 32,
+              "y": -28
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 37,
+              "y": -27
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 36.5,
+              "y": -28
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 38.5,
+              "y": -27
+            }
+          ],
+          "median": {
+            "x": 37,
+            "y": -27
+          },
+          "range": {
+            "x": 6.5,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -2.5,
+            "y": -1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 33,
+              "y": -28
+            }
+          ],
+          "median": {
+            "x": 33,
+            "y": -28
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -6.5,
+            "y": -2
+          }
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -39.5,
+            "y": 26
+          }
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -39.5,
+            "y": 26
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902039",
+      "name": "越野機車",
+      "mountSpriteId": "01902039",
+      "saddleSpriteId": "01912032",
+      "standReference": {
+        "x": 33,
+        "y": -35
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 31,
+              "y": -35
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 33,
+              "y": -34
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 34,
+              "y": -35
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 32.5,
+              "y": -36
+            }
+          ],
+          "median": {
+            "x": 33,
+            "y": -35
+          },
+          "range": {
+            "x": 3,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 45,
+              "y": -39
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 45.5,
+              "y": -38
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 50,
+              "y": -39
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 48.5,
+              "y": -38
+            }
+          ],
+          "median": {
+            "x": 48.5,
+            "y": -38
+          },
+          "range": {
+            "x": 5,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 15.5,
+            "y": -3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 28.5,
+              "y": -42
+            }
+          ],
+          "median": {
+            "x": 28.5,
+            "y": -42
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -4.5,
+            "y": -7
+          }
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -33,
+            "y": 35
+          }
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -33,
+            "y": 35
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902015",
+      "name": "柳虎",
+      "mountSpriteId": "01902015",
+      "saddleSpriteId": "01912011",
+      "standReference": {
+        "x": -4.5,
+        "y": -47
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -49
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -48
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -47
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -46
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -47
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -48
+            }
+          ],
+          "median": {
+            "x": -4.5,
+            "y": -47
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -5,
+              "y": -49
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -5,
+              "y": -50
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -49
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -4,
+              "y": -50
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -4,
+              "y": -51
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -50
+            }
+          ],
+          "median": {
+            "x": -4.5,
+            "y": -50
+          },
+          "range": {
+            "x": 1,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -3
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -49
+            }
+          ],
+          "median": {
+            "x": -4.5,
+            "y": -49
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -2
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -33
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -33
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -33
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 4.5,
+            "y": 14
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -33
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -32
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -32
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 4.5,
+            "y": 15
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902016",
+      "name": "柳虎",
+      "mountSpriteId": "01902016",
+      "saddleSpriteId": "01912011",
+      "standReference": {
+        "x": -8,
+        "y": -57
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -59
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -58
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -57
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -56
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -57
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -58
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -59
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -58
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -57
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -56
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -57
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": -8,
+              "y": -58
+            }
+          ],
+          "median": {
+            "x": -8,
+            "y": -57
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -8.5,
+              "y": -58
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -6,
+              "y": -55
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -3,
+              "y": -57
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -6,
+              "y": -60
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -10.5,
+              "y": -63
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -66
+            }
+          ],
+          "median": {
+            "x": -6,
+            "y": -58
+          },
+          "range": {
+            "x": 10,
+            "y": 11
+          },
+          "deltaFromStandMedian": {
+            "x": 2,
+            "y": -1
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -13,
+              "y": -66
+            }
+          ],
+          "median": {
+            "x": -13,
+            "y": -66
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -5,
+            "y": -9
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -39
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -39
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -39
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 7.5,
+            "y": 18
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -39
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -37
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -37
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 7.5,
+            "y": 20
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902017",
+      "name": "柳虎",
+      "mountSpriteId": "01902017",
+      "saddleSpriteId": "01912011",
+      "standReference": {
+        "x": -18,
+        "y": -58
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -60
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -57
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -57
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -60
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -57
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -57
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            }
+          ],
+          "median": {
+            "x": -18,
+            "y": -58
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -18,
+              "y": -58
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -15.5,
+              "y": -55
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -12.5,
+              "y": -57
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -15.5,
+              "y": -61
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -19.5,
+              "y": -64
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -22.5,
+              "y": -67
+            }
+          ],
+          "median": {
+            "x": -15.5,
+            "y": -58
+          },
+          "range": {
+            "x": 10,
+            "y": 12
+          },
+          "deltaFromStandMedian": {
+            "x": 2.5,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -22.5,
+              "y": -65
+            }
+          ],
+          "median": {
+            "x": -22.5,
+            "y": -65
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -4.5,
+            "y": -7
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -99
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -99
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -99
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 17.5,
+            "y": -41
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -99
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -97
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -97
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 17.5,
+            "y": -39
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902018",
+      "name": "柳虎",
+      "mountSpriteId": "01902018",
+      "saddleSpriteId": "01912011",
+      "standReference": {
+        "x": -5.5,
+        "y": -60
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -62
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -61
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -60
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -59
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -60
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -61
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -62
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -61
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -60
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -59
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -60
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -61
+            }
+          ],
+          "median": {
+            "x": -5.5,
+            "y": -60
+          },
+          "range": {
+            "x": 0,
+            "y": 3
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -5,
+              "y": -65
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0.5,
+              "y": -58
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -1,
+              "y": -62
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -66
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -2,
+              "y": -70
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -4.5,
+              "y": -77
+            }
+          ],
+          "median": {
+            "x": -1,
+            "y": -65
+          },
+          "range": {
+            "x": 5.5,
+            "y": 19
+          },
+          "deltaFromStandMedian": {
+            "x": 4.5,
+            "y": -5
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": -5.5,
+              "y": -77
+            }
+          ],
+          "median": {
+            "x": -5.5,
+            "y": -77
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": -17
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -45
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -45
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -45
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 5,
+            "y": 15
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -45
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -0.5,
+              "y": -44
+            }
+          ],
+          "median": {
+            "x": -0.5,
+            "y": -44
+          },
+          "range": {
+            "x": 0,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": 5,
+            "y": 16
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902036",
+      "name": "F1賽車",
+      "mountSpriteId": "01902036",
+      "saddleSpriteId": "01912029",
+      "standReference": {
+        "x": 23,
+        "y": -41
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 6,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 7,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 8,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 9,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 10,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            },
+            {
+              "frame": 11,
+              "imageFrame": "0",
+              "x": 23,
+              "y": -41
+            }
+          ],
+          "median": {
+            "x": 23,
+            "y": -41
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 21.5,
+              "y": -41
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 26,
+              "y": -42
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 22,
+              "y": -41
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 17,
+              "y": -42
+            }
+          ],
+          "median": {
+            "x": 22,
+            "y": -41
+          },
+          "range": {
+            "x": 9,
+            "y": 1
+          },
+          "deltaFromStandMedian": {
+            "x": -1,
+            "y": 0
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 21,
+              "y": -51
+            }
+          ],
+          "median": {
+            "x": 21,
+            "y": -51
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -2,
+            "y": -10
+          }
+        },
+        "ladder": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -23,
+            "y": 41
+          }
+        },
+        "rope": {
+          "anchors": [],
+          "median": {
+            "x": null,
+            "y": null
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -23,
+            "y": 41
+          }
+        }
+      }
+    },
+    {
+      "itemId": "1902045",
+      "name": "狂暴的老虎",
+      "mountSpriteId": "01902045",
+      "saddleSpriteId": "01912038",
+      "standReference": {
+        "x": 54,
+        "y": -101
+      },
+      "actions": {
+        "stand1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 54,
+              "y": -102
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 54,
+              "y": -101
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 54,
+              "y": -100
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 54,
+              "y": -101
+            }
+          ],
+          "median": {
+            "x": 54,
+            "y": -101
+          },
+          "range": {
+            "x": 0,
+            "y": 2
+          },
+          "deltaFromStandMedian": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "walk1": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 50,
+              "y": -105
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 48,
+              "y": -99
+            },
+            {
+              "frame": 2,
+              "imageFrame": "0",
+              "x": 47,
+              "y": -100
+            },
+            {
+              "frame": 3,
+              "imageFrame": "0",
+              "x": 51,
+              "y": -103
+            },
+            {
+              "frame": 4,
+              "imageFrame": "0",
+              "x": 51,
+              "y": -106
+            },
+            {
+              "frame": 5,
+              "imageFrame": "0",
+              "x": 56,
+              "y": -109
+            }
+          ],
+          "median": {
+            "x": 51,
+            "y": -103
+          },
+          "range": {
+            "x": 9,
+            "y": 10
+          },
+          "deltaFromStandMedian": {
+            "x": -3,
+            "y": -2
+          }
+        },
+        "jump": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 57,
+              "y": -127
+            }
+          ],
+          "median": {
+            "x": 57,
+            "y": -127
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": 3,
+            "y": -26
+          }
+        },
+        "ladder": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": -1,
+              "y": -67
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": -1,
+              "y": -67
+            }
+          ],
+          "median": {
+            "x": -1,
+            "y": -67
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -55,
+            "y": 34
+          }
+        },
+        "rope": {
+          "anchors": [
+            {
+              "frame": 0,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -62
+            },
+            {
+              "frame": 1,
+              "imageFrame": "0",
+              "x": 0,
+              "y": -62
+            }
+          ],
+          "median": {
+            "x": 0,
+            "y": -62
+          },
+          "range": {
+            "x": 0,
+            "y": 0
+          },
+          "deltaFromStandMedian": {
+            "x": -54,
+            "y": 39
+          }
+        }
+      }
+    }
+  ],
+  "highDriftActionGroups": [
+    {
+      "itemId": "1902007",
+      "name": "神鳥",
+      "action": "stand1",
+      "xDrift": 2,
+      "yDrift": 13
+    },
+    {
+      "itemId": "1902007",
+      "name": "神鳥",
+      "action": "walk1",
+      "xDrift": 1,
+      "yDrift": 18
+    },
+    {
+      "itemId": "1902004",
+      "name": "小木馬",
+      "action": "walk1",
+      "xDrift": 8,
+      "yDrift": 2
+    },
+    {
+      "itemId": "1902023",
+      "name": "颶風戰機",
+      "action": "walk1",
+      "xDrift": 7.5,
+      "yDrift": 6
+    },
+    {
+      "itemId": "1902038",
+      "name": "粉紅迪歐",
+      "action": "stand1",
+      "xDrift": 15,
+      "yDrift": 2
+    },
+    {
+      "itemId": "1902038",
+      "name": "粉紅迪歐",
+      "action": "walk1",
+      "xDrift": 6.5,
+      "yDrift": 1
+    },
+    {
+      "itemId": "1902016",
+      "name": "柳虎",
+      "action": "walk1",
+      "xDrift": 10,
+      "yDrift": 11
+    },
+    {
+      "itemId": "1902017",
+      "name": "柳虎",
+      "action": "walk1",
+      "xDrift": 10,
+      "yDrift": 12
+    },
+    {
+      "itemId": "1902018",
+      "name": "柳虎",
+      "action": "walk1",
+      "xDrift": 5.5,
+      "yDrift": 19
+    },
+    {
+      "itemId": "1902036",
+      "name": "F1賽車",
+      "action": "walk1",
+      "xDrift": 9,
+      "yDrift": 1
+    },
+    {
+      "itemId": "1902045",
+      "name": "狂暴的老虎",
+      "action": "walk1",
+      "xDrift": 9,
+      "yDrift": 10
+    }
+  ]
+}
