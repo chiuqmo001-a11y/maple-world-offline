@@ -46,7 +46,7 @@ function buildRecords(data){
   getPath:id=>itemById(id)?.spriteJsonPath||"",
   load:async id=>{
    const item=itemById(id);if(!item)return {ok:false,message:"找不到時裝"};
-   if(!item.spriteJsonPath)return {ok:false,message:"此項目目前只有目錄資料，尚無角色圖層檔",status:"catalog-only"};
+   if(item.mountKind!=="mount"&&!item.spriteJsonPath)return {ok:false,message:"此項目目前只有目錄資料，尚無角色圖層檔",status:"catalog-only"};
    const path=item.spriteJsonPath;if(!cache.has(path))cache.set(path,fetch(path,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error(path+" HTTP "+r.status);return r.json();}).catch(e=>{cache.delete(path);throw e;}));
    try{return {ok:true,itemId:item.id,path,data:await cache.get(path)};}catch(e){return {ok:false,message:String(e)};}
   },
@@ -85,8 +85,8 @@ function renderLists(){
  const pageSize=60,pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);list.textContent="";
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
   const card=el("div","item");if(item.mountKind==="mount"&&item.mountIconPath&&item.mountIconRect){const preview=el("div","mount-catalog-preview");const r=item.mountIconRect;preview.style.cssText="display:inline-block;width:32px;height:32px;margin:0 8px 6px 0;vertical-align:middle;background-image:url(\""+item.mountIconPath+"\");background-repeat:no-repeat;background-size:144px 120px;background-position:-"+r.x+"px -"+r.y+"px;image-rendering:pixelated";card.append(preview);}else if(item.mountKind==="saddle"){const preview=el("span","mount-catalog-preview","馬鞍／坐騎配件");preview.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-height:24px;margin:0 0 6px;padding:3px 8px;border:1px solid #52685a;border-radius:6px;font-size:11px;color:#a9c8ae";card.append(preview);}card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.mountKind==="saddle"?"馬鞍／坐騎配件":item.slot||item.fashionRole)));
-  const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||!item.spriteJsonPath;
-  if(item.mountKind==="saddle"){b.textContent="坐騎配件資料";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(!item.spriteJsonPath){b.textContent=item.mountKind==="mount"?"騎乘動畫接入中":"外觀素材待補";b.disabled=true;}
+  const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||(item.mountKind!=="mount"&&!item.spriteJsonPath);
+  if(item.mountKind==="saddle"){b.textContent="坐騎配件資料";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(item.mountKind!=="mount"&&!item.spriteJsonPath){b.textContent="外觀素材待補";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
  }
  $("fashionCatalogCount").textContent="可穿戴時裝 "+catalog.filter(x=>!!x.slot).length+" 筆｜原版坐騎 "+catalog.filter(x=>x.mountKind==="mount").length+" 種｜馬鞍／配件 "+catalog.filter(x=>x.mountKind==="saddle").length+" 件｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
@@ -94,13 +94,28 @@ function renderLists(){
  owned.textContent="";
  const ownedItems=state.owned.map(itemById).filter(Boolean);
  for(const item of ownedItems){const card=el("div","item");card.append(el("b","",item.name),el("small","",item.wzCategory+"｜"+(SLOT_DEFS.find(s=>s.id===item.slot)?.label||"未分類")));
-  const actions=el("div","actions");const b=el("button","",state.equipped[item.slot]===item.id?"穿戴中":"穿戴");b.type="button";b.disabled=!item.slot||!item.spriteJsonPath||state.equipped[item.slot]===item.id;b.onclick=()=>{const r=equip(item.id);$("fashionStatus").textContent=r.message;};actions.append(b);
+  const actions=el("div","actions");const b=el("button","",state.equipped[item.slot]===item.id?"穿戴中":"穿戴");b.type="button";b.disabled=!item.slot||(item.mountKind!=="mount"&&!item.spriteJsonPath)||state.equipped[item.slot]===item.id;b.onclick=()=>{const r=equip(item.id);$("fashionStatus").textContent=r.message;};actions.append(b);
   const remove=el("button","","從衣櫃移除");remove.type="button";remove.disabled=state.equipped[item.slot]===item.id;remove.onclick=()=>{state.owned=state.owned.filter(x=>x!==item.id);save();render();};actions.append(remove);card.append(actions);owned.append(card);
  }
  if(!ownedItems.length)owned.append(el("div","empty-note","尚未收藏時裝。請從上方目錄選擇單件加入衣櫃。"));
 }
 function announceFashionState(){window.dispatchEvent(new CustomEvent("mapleforest:fashion-changed",{detail:{equipped:{...state.equipped},reason:"state-loaded"}}));}
 function render(){renderSlots();renderLists();$("fashionStatus").textContent="時裝衣櫃 "+state.owned.length+" 件｜時裝穿戴 "+Object.keys(state.equipped).filter(k=>state.equipped[k]).length+" / 13 格。正式裝備 11 格不受影響。";}
+function createMountPreview(){
+ const avatar=document.querySelector("#home .avatar");const characterCanvas=$("avatar");
+ if(!avatar||!characterCanvas||!window.MapleMountRuntime||avatar.querySelector("#mountPreviewCanvas"))return;
+ avatar.style.position="relative";
+ const canvas=document.createElement("canvas");canvas.id="mountPreviewCanvas";canvas.width=180;canvas.height=220;
+ canvas.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:220px;height:260px;z-index:1;pointer-events:none;image-rendering:pixelated";
+ characterCanvas.style.position="relative";characterCanvas.style.zIndex="2";avatar.insertBefore(canvas,characterCanvas);
+ const runtime=window.MapleMountRuntime.create(canvas,{drawGuides:false,maxScale:1.35,frameIntervalMs:180,padding:12});
+ window.MapleForestMountPreview={runtime,canvas,sync(){
+  const equipped=window.MapleForestFashion?.getState?.()?.equipped||{};const item=equipped.mount?window.MapleForestFashion?.getItem?.(equipped.mount):null;
+  if(!item||item.mountKind!=="mount"||!item.mountSpriteId){runtime.pause();const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);return;}
+  runtime.setMount(item.mountSpriteId);runtime.setAction("stand1");runtime.play();
+ }};
+ runtime.init().then(()=>window.MapleForestMountPreview.sync()).catch(e=>console.warn("[MountPreview] init failed",e));
+}
 function createUI(){
  if($("fashion"))return;
  const nav=$("nav"),button=el("button","","時裝工坊");button.dataset.tab="fashion";nav.append(button);
@@ -128,6 +143,7 @@ function createUI(){
  panel.append(el("h3","","我的時裝衣櫃"));const owned=el("div","list");owned.id="fashionOwnedList";panel.append(owned);
  const status=el("div","status");status.id="fashionStatus";panel.append(status);
  section.append(panel);document.querySelector("#catalog")?.before(section)||document.querySelector(".app")?.append(section);
+ createMountPreview();
  button.addEventListener("click",()=>{document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));section.classList.add("active");button.classList.add("active");load();render();announceFashionState();});
 }
 function init(){
