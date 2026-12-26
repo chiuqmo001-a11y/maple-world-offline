@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
+<html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>楓葉森林｜v113 坐騎動畫獨立預覽</title>
 <style>
@@ -8,18 +7,16 @@
 *{box-sizing:border-box}body{margin:0;padding:16px;max-width:900px;margin-inline:auto}
 h1{font-size:21px;margin:8px 0}.note{color:#aab6c7;font-size:13px;line-height:1.6;margin:8px 0 14px}
 .panel{background:#1a2330;border:1px solid #354357;border-radius:14px;padding:14px;margin:12px 0}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:12px;color:#aab6c7;margin-bottom:5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:#aab6c7;margin-bottom:5px}
 select,button{width:100%;min-height:42px;border-radius:9px;border:1px solid #526176;background:#111a26;color:#f4f7fb;padding:8px;font-size:15px}
 button{background:#285c91;border:0;font-weight:650}.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
-.stage{height:360px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background-color:#263241;background-image:linear-gradient(45deg,#344252 25%,transparent 25%),linear-gradient(-45deg,#344252 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#344252 75%),linear-gradient(-45deg,transparent 75%,#344252 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
-canvas{width:min(100%,640px);height:320px;image-rendering:pixelated}
+.stage{min-height:280px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background-color:#263241;background-image:linear-gradient(45deg,#344252 25%,transparent 25%),linear-gradient(-45deg,#344252 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#344252 75%),linear-gradient(-45deg,transparent 75%,#344252 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+canvas{display:block;width:min(100%,640px);height:auto;aspect-ratio:2/1;image-rendering:pixelated}
 .status{font-size:12px;color:#b8c7d9;line-height:1.55;overflow-wrap:anywhere;margin-top:10px}
-@media(max-width:520px){body{padding:10px}.controls{grid-template-columns:1fr}.stage{height:300px}canvas{height:280px}}
-</style></head>
-<body>
+@media(max-width:520px){body{padding:10px}.controls{grid-template-columns:1fr}.stage{min-height:250px}}
+</style></head><body>
 <h1>v113 原版坐騎動畫｜獨立測試區</h1>
-<div class="note">同一動作影格中的多個 imageFrame 會依序合成繪製，保留各自 WZ origin 定位。此頁只讀取坐騎圖集，不修改角色繪圖核心或正式裝備資料。</div>
+<div class="note">已改為依每隻坐騎、每個動作的完整影格範圍自動縮放與置中，避免大型坐騎或高 origin 被預覽畫布裁切。此頁只讀取坐騎圖集，不修改角色繪圖核心或正式裝備資料。</div>
 <section class="panel">
 <div class="controls"><div><label for="mount">坐騎</label><select id="mount"></select></div><div><label for="action">動作</label><select id="action"></select></div></div>
 <div class="row"><button id="play">暫停動畫</button><button id="restart">重新播放</button></div>
@@ -30,15 +27,26 @@ canvas{width:min(100%,640px);height:320px;image-rendering:pixelated}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
 const manifestUrl='data/mount-atlas-manifest.json',catalogUrl='data/v113-mount-catalog.json';
-let manifest,catalog=[],mountId='',action='',groups=[],images=new Map(),index=0,playing=true,last=0,raf=0;
-const DEFAULT_FRAME_MS=120,SCALE=3,ANCHOR_X=320,GROUND_Y=250;
+let manifest,catalog=[],mountId='',action='',groups=[],images=new Map(),index=0,playing=true,last=0,raf=0,viewBox=null;
+const DEFAULT_FRAME_MS=120,PAD=28;
 function setStatus(t){$('status').textContent=t;}
 function getMount(){return manifest.mounts[mountId];}
 function loadImage(id){if(!images.has(id)){const im=new Image();im.src='assets/mounts/atlases/'+id+'.png';im.onload=draw;images.set(id,im);}return images.get(id);}
 function groupFrames(rows){
  const by=new Map();
  for(const f of rows){const k=Number(f.actionFrame)||0;if(!by.has(k))by.set(k,[]);by.get(k).push(f);}
- return [...by.entries()].sort((a,b)=>a[0]-b[0]).map(([frame,parts])=>({frame,parts:parts.sort((a,b)=>String(a.imageFrame).localeCompare(String(b.imageFrame),undefined,{numeric:true}))}));
+ return [...by.entries()].sort((a,b)=>a[0]-b[0]).map(([frame,parts])=>({frame,parts:parts.sort((a,b)=>Number(a.imageFrame)-Number(b.imageFrame))}));
+}
+function calculateViewBox(){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const g of groups)for(const f of g.parts){
+  const x=-Number(f.origin.x),y=-Number(f.origin.y),w=Number(f.rect.w),h=Number(f.rect.h);
+  minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);
+ }
+ if(!Number.isFinite(minX)){viewBox=null;return;}
+ const spanX=Math.max(1,maxX-minX),spanY=Math.max(1,maxY-minY);
+ const scale=Math.min(3,(640-PAD*2)/spanX,(320-PAD*2)/spanY);
+ viewBox={minX,minY,scale,offsetX:(640-spanX*scale)/2-minX*scale,offsetY:(320-spanY*scale)/2-minY*scale,spanX,spanY};
 }
 function selectMount(){
  mountId=$('mount').value;const m=getMount();$('action').replaceChildren();
@@ -46,20 +54,20 @@ function selectMount(){
  selectAction();
 }
 function selectAction(){
- action=$('action').value;groups=groupFrames(getMount().frames.filter(f=>f.action===action));index=0;loadImage(mountId);draw();
+ action=$('action').value;groups=groupFrames(getMount().frames.filter(f=>f.action===action));index=0;
+ calculateViewBox();loadImage(mountId);draw();
  const layerCount=Math.max(0,...groups.map(g=>g.parts.length));
- setStatus('坐騎 WZ '+mountId+'｜動作 '+action+'｜'+groups.length+' 個動畫影格｜每格最多 '+layerCount+' 個圖層｜'+DEFAULT_FRAME_MS+'ms（原始 delay 未提供，使用測試預設值）。');
+ setStatus('坐騎 WZ '+mountId+'｜動作 '+action+'｜'+groups.length+' 個動畫影格｜每格最多 '+layerCount+' 個圖層｜自動縮放 '+(viewBox?viewBox.scale.toFixed(2):'—')+'x｜'+DEFAULT_FRAME_MS+'ms 測試間隔。');
 }
 function draw(){
- ctx.clearRect(0,0,640,320);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(20,GROUND_Y);ctx.lineTo(620,GROUND_Y);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='12px sans-serif';ctx.fillText('地面基準線',24,GROUND_Y+20);ctx.strokeStyle='rgba(255,210,90,.55)';ctx.beginPath();ctx.moveTo(ANCHOR_X,30);ctx.lineTo(ANCHOR_X,290);ctx.stroke();
- const g=groups[index];if(!g)return;const im=loadImage(mountId);if(!im.complete||!im.naturalWidth)return;
+ ctx.clearRect(0,0,640,320);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(20,278);ctx.lineTo(620,278);ctx.stroke();ctx.setLineDash([]);
+ const g=groups[index];if(!g||!viewBox)return;const im=loadImage(mountId);if(!im.complete||!im.naturalWidth)return;
  ctx.imageSmoothingEnabled=false;
  for(const f of g.parts){
-  const dx=ANCHOR_X-f.origin.x*SCALE,dy=GROUND_Y-f.origin.y*SCALE;
-  ctx.drawImage(im,f.rect.x,f.rect.y,f.rect.w,f.rect.h,dx,dy,f.rect.w*SCALE,f.rect.h*SCALE);
+  const dx=viewBox.offsetX-Number(f.origin.x)*viewBox.scale;
+  const dy=viewBox.offsetY-Number(f.origin.y)*viewBox.scale;
+  ctx.drawImage(im,f.rect.x,f.rect.y,f.rect.w,f.rect.h,dx,dy,f.rect.w*viewBox.scale,f.rect.h*viewBox.scale);
  }
- ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.arc(ANCHOR_X,GROUND_Y,3,0,Math.PI*2);ctx.fill();
 }
 function tick(t){if(playing&&groups.length&&t-last>=DEFAULT_FRAME_MS){last=t;index=(index+1)%groups.length;draw();}raf=requestAnimationFrame(tick);}
 $('mount').addEventListener('change',selectMount);$('action').addEventListener('change',selectAction);
@@ -73,6 +81,5 @@ Promise.all([
  for(const id of Object.keys(manifest.mounts)){const o=document.createElement('option');o.value=id;o.textContent=(names.get(id)||id)+'（'+id+'）';$('mount').append(o);}
  if(!$('mount').options.length)throw Error('manifest 中沒有坐騎');selectMount();if(!raf)raf=requestAnimationFrame(tick);
 }).catch(e=>setStatus('載入失敗：'+e.message+'。請確認 GitHub Pages 素材路徑。'));
-window.addEventListener('resize',draw);
 })();
 </script></body></html>
