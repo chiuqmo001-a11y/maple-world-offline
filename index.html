@@ -3774,7 +3774,17 @@ function isWorldLandscape(){
  return window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
 }
 /* 恢復原本依裝置方向設定的世界縮放；不可把所有地圖強制放大，否則地圖邊界、平台與鏡頭取景會失衡。 */
-function getWorldZoom(){return isWorldLandscape()?3.0:2.5;}
+function getWorldZoom(){
+ if(isWorldLandscape()&&bounds){
+  const mapW=Math.max(1,bounds.right-bounds.left),mapH=Math.max(1,bounds.bottom-bounds.top);
+  return Math.max(0.05,Math.min(canvas.width*0.92/mapW,canvas.height*0.92/mapH));
+ }
+ return 2.5;
+}
+function getWorldViewCenter(){
+ if(isWorldLandscape()&&bounds)return {x:(bounds.left+bounds.right)/2,y:(bounds.top+bounds.bottom)/2};
+ return {x,y:y-50};
+}
 function fitWorldCanvasToLandscape(){
  const landscape=isWorldLandscape();
  const minimap=document.getElementById('worldMinimapPanel');
@@ -3782,10 +3792,10 @@ function fitWorldCanvasToLandscape(){
  if(landscape){
   /* 橫向改為 16:9，使用與原始畫布相同的 900×506 內部解析度。 */
   if(canvas.width!==900||canvas.height!==(landscape?506:620)){canvas.width=900;canvas.height=landscape?506:620;}
-  /* 手機橫向全螢幕：16:9 畫面採 cover 填滿整個可視螢幕，超出部分由中央裁切，不縮成置中小框。 */
+  /* 橫向使用 contain：完整顯示 16:9 畫布，不放大裁切地圖。 */
   const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
-  const cssW=Math.ceil(Math.max(vw,vh*16/9));
-  const cssH=Math.ceil(Math.max(vh,vw*9/16));
+  const cssW=Math.floor(Math.min(vw,vh*16/9));
+  const cssH=Math.floor(cssW*9/16);
   canvas.style.setProperty('width',cssW+'px','important');
   canvas.style.setProperty('height',cssH+'px','important');
   canvas.style.setProperty('max-width','none','important');
@@ -4191,7 +4201,7 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 });
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
- const wx=x+(sx-canvas.width/2)/getWorldZoom(),wy=(y-50)+(sy-canvas.height/2 )/getWorldZoom();
+ const viewCenter=getWorldViewCenter(),zoom=getWorldZoom();const wx=viewCenter.x+(sx-canvas.width/2)/zoom,wy=viewCenter.y+(sy-canvas.height/2)/zoom;
  const groundDropHit=window.MapleForestMapDrops?.hitTest?.(wx,wy);if(groundDropHit!==null&&groundDropHit!==undefined){window.MapleForestMapDrops.pickOne(groundDropHit);return;}
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
@@ -4363,7 +4373,7 @@ function drawScene(){
  loaded=0;missing=0;
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const grad=ctx.createLinearGradient(0,0,0,canvas.height);grad.addColorStop(0,'#86b8ce');grad.addColorStop(1,'#d4e2c5');ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.save();const WORLD_ZOOM=getWorldZoom();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
+ ctx.save();const WORLD_ZOOM=getWorldZoom(),viewCenter=getWorldViewCenter();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-viewCenter.x,-viewCenter.y);
  if(false /* V55.1.9: use original WZ layer rendering instead of reconstructed background */){
   // 依原版小地圖的縱向比例，把重建背景鋪到此地圖的世界座標範圍。
   // 背景縮至原尺寸的 72%，以原中心點縮放；人物繪製尺寸與 WORLD_ZOOM 不變。
