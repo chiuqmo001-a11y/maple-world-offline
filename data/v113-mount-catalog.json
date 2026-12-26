@@ -6,7 +6,7 @@
   "source": "Character.wz / TamingMob.wz / Item.wz / String.wz; original WZ extraction",
   "assetsExported": true,
   "assetsInRepository": true,
-  "animationStatus": "installed-in-repository; runtime-integration-pending",
+  "animationStatus": "runtime-integrated; character-preview-and-world-map-renderer-enabled",
   "items": [
     {
       "itemId": "1902000",
