@@ -39,7 +39,7 @@ function create(canvas,options={}){
   const f=layer.part,r=f.rect,im=layer.kind==='mount'?image:saddleImage;
   if(!im?.complete||!im.naturalWidth)continue;
   const w=Number(r.w),h=Number(r.h),p=partOffset(f,layer.kind,face);
-  if(isRedDraco&&p.flip){targetCtx.save();targetCtx.translate(x+scale+p.x*scale+w*scale,y+p.y*scale);targetCtx.scale(-1,1);targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,0,0,w*scale,h*scale);targetCtx.restore();}
+  if(isRedDraco&&p.flip){targetCtx.save();targetCtx.translate(x+p.x*scale+w*scale,y+p.y*scale);targetCtx.scale(-1,1);targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,0,0,w*scale,h*scale);targetCtx.restore();}
   else if(isRedDraco)targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,x+p.x*scale,y+p.y*scale,w*scale,h*scale);
   else targetCtx.drawImage(im,Number(r.x),Number(r.y),w,h,p.x*scale,p.y*scale,w*scale,h*scale);
  }
