@@ -63,9 +63,9 @@ function draw(ctx,x,y,face=1,action='stand1'){
  if(action!==currentAction){runtime.setAction(action);currentAction=action;}
  const bounds=runtime.getStableBounds()||runtime.getBounds();
  const scale=bounds&&bounds.height>0?Math.min(2.4,84/bounds.height):1;
- runtime.drawAt(ctx,x,y,scale,face);
+ runtime.drawAt(ctx,x,y,scale,face,'back');
  const anchor=runtime.getSeatAnchor()||{x:0,y:0};
- return {x:(face<0?-anchor.x:anchor.x)*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId};
+ return {x:(face<0?-anchor.x:anchor.x)*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx,ty,scale,direction,'front')};
 }
 async function init(){
  const select=$('mountWorldSelect'),equipButton=$('mountWorldEquip'),offButton=$('mountWorldUnequip');
