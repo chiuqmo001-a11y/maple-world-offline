@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>楓葉森林｜怪物動畫與掉落預覽</title>
+<style>
+:root{color-scheme:dark;--line:#617b62;--gold:#e2bd77;--text:#f5ecd8;--muted:#b9c6b3}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:radial-gradient(circle at top,#294737,#101a16 72%);color:var(--text);font:14px system-ui,"Noto Sans TC",sans-serif}
+main{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px;margin:0}
+.panel{background:rgba(32,54,44,.94);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.muted{color:var(--muted);line-height:1.5}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}input,select,button,a{font:inherit;color:var(--text);background:#14231d;border:1px solid #71896e;border-radius:7px;padding:9px;min-width:0}
+input{flex:1;min-width:160px}select{flex:1;min-width:150px}button,a{cursor:pointer;text-decoration:none;font-weight:700}a{background:#2c4538}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.stat{background:#14231d;border:1px solid #425c49;border-radius:8px;padding:8px}.stat b{display:block;color:var(--gold);margin-top:4px;overflow-wrap:anywhere}
+canvas{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:360/260;margin:auto;background:#101a16;border:1px solid var(--line);border-radius:9px;image-rendering:pixelated}
+.tag{display:inline-block;border-radius:5px;padding:3px 7px;margin:2px;background:#66522f;color:#ffedc5;font-size:12px}.drop{display:flex;justify-content:space-between;gap:10px;background:#14231d;border:1px solid #425c49;border-radius:7px;padding:7px;margin:5px 0}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>🍁 怪物圖鑑／動畫完整度檢查</h1><div class="muted">獨立素材檢查工具｜不連動正式角色 HP、MP、EXP、背包或地圖戰鬥</div></div><a href="index.html">返回楓葉森林主程式</a></div>
+<div class="panel"><h2 style="margin:0 0 8px;font-size:16px">怪物資料完整度</h2><div id="mobAudit" class="stats"></div><div id="mobAuditNotes" class="muted" style="margin-top:8px"></div><div class="toolbar"><input id="mobSearch" placeholder="搜尋怪物名稱或編號"><select id="mobFilter" aria-label="篩選怪物"><option value="all">全部怪物</option><option value="no-animation">缺少動畫索引</option><option value="combat-no-animation">戰鬥怪物缺動畫</option><option value="fly-only">飛行型／無站立動畫</option><option value="no-drop">沒有掉落表</option><option value="no-map">沒有地圖關聯</option><option value="estimated">數值為自訂估算</option></select><select id="mobSelect" aria-label="選擇怪物"></select></div><div id="mobSummary" class="muted">正在載入怪物資料…</div></div>
+<div class="grid">
+<section class="panel"><canvas id="mobCanvas" width="360" height="260"></canvas><div class="muted" id="animStatus" style="text-align:center;margin-top:8px">選擇怪物以檢查影格</div><div class="toolbar"><select id="mobAction" aria-label="動畫動作"></select><button id="mobPrev" type="button">上一格</button><button id="mobNext" type="button">下一格</button><button id="mobPlay" type="button">播放</button></div></section>
+<section class="panel"><h2 style="margin:0 0 8px;font-size:16px">怪物資料</h2><div id="mobStats" class="stats"></div><div id="mobDataStatus" class="muted" style="margin-top:10px"></div><div id="mobDataFlags" style="margin-top:8px"></div><div id="mobSourceStatus" class="muted" style="margin-top:8px"></div><div id="mobMapStatus" class="muted" style="margin-top:6px"></div><h2 style="font-size:16px;margin:16px 0 8px">掉落表</h2><div id="drops"></div><div class="toolbar"><button id="simulateDrop" type="button">模擬一次掉落</button></div><div id="dropResult" class="muted">模擬結果只顯示於此預覽頁，不會加入正式背包或楓幣。</div></section>
+</div>
+<div class="panel muted">資料原則：有原始影格才播放；缺少動畫或掉落資料會直接標示，不以其他怪物素材代替。此頁只供檢查怪物素材、動畫影格、基本數值與掉落表。</div>
+</main>
+<script src="data/rebuild-data.js"></script>
+<script src="data/mob-index-00.js"></script><script src="data/mob-index-01.js"></script><script src="data/mob-index-02.js"></script><script src="data/mob-index-03.js"></script><script src="data/mob-index-04.js"></script>
+<script src="data/mob-blob-00.js"></script><script src="data/mob-blob-01.js"></script><script src="data/mob-blob-02.js"></script><script src="data/mob-blob-03.js"></script><script src="data/mob-blob-04.js"></script><script src="data/mob-blob-05.js"></script><script src="data/mob-blob-06.js"></script>
+<script src="data/mob-frame-runtime.js"></script><script src="data/monster-preview-runtime.js"></script>
+</body></html>

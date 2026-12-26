@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>楓葉森林｜v113 坐騎動畫獨立預覽</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10151d;color:#e8edf5}
+*{box-sizing:border-box}body{margin:0;padding:16px;max-width:900px;margin-inline:auto}h1{font-size:21px;margin:8px 0}
+.note{color:#aab6c7;font-size:13px;line-height:1.6;margin:8px 0 14px}.panel{background:#1a2330;border:1px solid #354357;border-radius:14px;padding:14px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:#aab6c7;margin-bottom:5px}
+select,button{width:100%;min-height:42px;border-radius:9px;border:1px solid #526176;background:#111a26;color:#f4f7fb;padding:8px;font-size:15px}button{background:#285c91;border:0;font-weight:650}.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+.stage{min-height:280px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background-color:#263241;background-image:linear-gradient(45deg,#344252 25%,transparent 25%),linear-gradient(-45deg,#344252 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#344252 75%),linear-gradient(-45deg,transparent 75%,#344252 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+canvas{display:block;width:min(100%,640px);height:auto;aspect-ratio:2/1;image-rendering:pixelated}.status{font-size:12px;color:#b8c7d9;line-height:1.55;overflow-wrap:anywhere;margin-top:10px}
+@media(max-width:520px){body{padding:10px}.controls{grid-template-columns:1fr}.stage{min-height:250px}}
+</style></head><body>
+<h1>v113 原版坐騎動畫｜獨立測試區</h1>
+<div class="note">此頁使用獨立坐騎動畫 runtime，依照 WZ origin、圖層 rect 與 actionFrame 合成。自動縮放與置中，不修改正式角色繪圖核心、11 格裝備或 13 格時裝系統。</div>
+<section class="panel">
+<div class="controls"><div><label for="mount">坐騎</label><select id="mount"></select></div><div><label for="action">動作</label><select id="action"></select></div></div>
+<div class="row"><button id="play">播放動畫</button><button id="restart">重新播放</button></div>
+<div class="stage"><canvas id="view" width="640" height="320"></canvas></div>
+<div class="status" id="status">載入坐騎資料中…</div>
+</section>
+<script src="data/mount-animation-runtime.js"></script>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id),canvas=$('view'),runtime=MapleMountRuntime.create(canvas);
+const status=$('status'),mount=$('mount'),action=$('action'),play=$('play');
+runtime.subscribe(s=>{if(s.message)status.textContent=s.message;else status.textContent='坐騎 '+s.mountId+'｜動作 '+s.action+'｜影格 '+(s.frame+1)+' / '+s.frameCount+'｜縮放 '+s.scale.toFixed(2)+'x';play.textContent=s.playing?'暫停動畫':'播放動畫';});
+mount.addEventListener('change',()=>{const actions=runtime.setMount(mount.value);fillActions(actions);});
+action.addEventListener('change',()=>runtime.setAction(action.value));
+play.addEventListener('click',()=>runtime.getState().playing?runtime.pause():runtime.play());
+$('restart').addEventListener('click',()=>runtime.restart());
+function fillActions(actions){action.replaceChildren();for(const a of actions){const o=document.createElement('option');o.value=a;o.textContent=a;action.append(o);}if(actions.includes('stand1'))action.value='stand1';runtime.setAction(action.value);}
+runtime.init().then(data=>{for(const m of data.mounts){const o=document.createElement('option');o.value=m.id;o.textContent=m.name+'（'+m.id+'）';mount.append(o);}mount.value=runtime.getState().mountId;fillActions(data.mounts.find(m=>m.id===mount.value)?.actions||[]);}).catch(e=>status.textContent='載入失敗：'+e.message);
+window.addEventListener('pagehide',()=>runtime.destroy(),{once:true});
+})();
+</script></body></html>

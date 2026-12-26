@@ -1,0 +1,1 @@
+{"id":"910041110","info":{"version":10,"cloud":0,"town":0,"swim":0,"returnMap":910040001,"forcedReturn":910040001,"mobRate":1,"bgm":"Bgm18/WolfAndSheep","mapMark":"Event","fly":0,"noMapCmd":0,"hideMinimap":0,"fieldLimit":337912,"onFirstUserEnter":"BF_sheepSet","onUserEnter":"BF_sheepChat","VRTop":-300,"VRLeft":-630,"VRBottom":300,"VRRight":450,"link":"910040110"},"layers":[]}

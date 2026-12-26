@@ -1,0 +1,38 @@
+《楓葉森林》V55.1.1 原始 Map.wz 整合候選版 QA 報告
+
+基底與保留
+- 穩定基底：MapleForest_V55.0.3_original_WZ_gear_complete.zip
+- V55.0.3 原有 13,981 個檔案全部保留；候選版沒有缺少任何原有檔案。
+- 與基底同名檔案中，僅 index.html 有修改；其他原有檔案大小一致。
+- 新增原始 Map.wz 地圖 JSON、地圖索引及原始地圖素材。
+
+原始地圖資料
+- Map.wz 格式：EMS v113。
+- 地圖 ID：4,113；地圖 JSON：4,113 份；JSON 解析錯誤：0。
+- 原始 map-index 與地圖 JSON ID 差異：0。
+- 含完整場景結構的地圖：2,535；link 地圖：1,578。
+- 原始場景欄位包含 back、layers、foothold、ladderRope、portal、life、reactor、miniMap（依各地圖實際資料存在）。
+
+素材與引用
+- 原始素材邏輯索引：33,395 個 key。
+- 唯一 WebP：18,901 個；全部 18,901 個已通過 Pillow 解碼驗證。
+- 原始素材索引指向不存在檔案：0。
+- 地圖引用：Back 33,691、Tile 442,589、Obj 172,453。
+- 缺少原始 Back Canvas：17 個唯一項目，合計影響 112 筆地圖引用。
+- Tile 缺失：0；Obj 缺失：0。
+- 缺少的 Back 保持缺失，不以其他圖片代替。
+- 此輪發現 7 個 0-byte WebP；已用相同原始 RGBA 及 manifest 寬高重新轉成 lossless WebP，重新驗證全數通過。
+
+程式與路徑
+- index.html 內嵌 JavaScript：6 段，Node syntax check 全部通過。
+- data/*.js：Node syntax check 全部通過。
+- index.html 外部 script：33 個，檔案全部存在。
+- 新版地圖 renderer 的素材索引只採用 raw-map-assets.js 實際列出的原始 WZ key。
+- 繩梯互動座標直接讀取原始 ladderRope；沒有推算假梯。
+- 背景動畫讀取原始影格及 delay；物件／背景繪製使用原始 origin 與 f 翻轉欄位。
+
+尚未通過／未執行
+- iPhone Safari 真機測試尚未執行。
+- 本機 Chromium headless 載入測試逾時，不能視為瀏覽器驗收通過。
+- 17 個 Back Canvas 缺失仍待回查原始 WZ 是否為空節點、非 Canvas 節點或解碼器未識別；目前不替代。
+- ZIP 完整性須以交付檔再執行 zip -T。
