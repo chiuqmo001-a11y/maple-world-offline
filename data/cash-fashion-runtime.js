@@ -123,8 +123,9 @@ function createMountPreview(){
    runtime.setAction(action);
    const bounds=runtime.getStableBounds?.()||runtime.getBounds();if(!bounds)return null;
    const scale=Math.min(1.8,100/Math.max(1,bounds.height));
-   runtime.drawAt(ctx,x,y,scale,face);
-   const seat=runtime.getSeatAnchor(),mountKey=String(item.wzId||item.mountSpriteId);
+   const drawn=runtime.drawAt(ctx,x,y,scale,face);
+   if(!drawn)return null;
+   const seat=runtime.getSeatAnchor(),mountKey=String(equipped.mount)+":"+String(item.wzId||item.mountSpriteId);
    if(!mapSeatBlend||mapSeatMountKey!==mountKey){mapSeatBlend={x:seat.x,y:seat.y};mapSeatMountKey=mountKey;}
    else{mapSeatBlend.x+=(seat.x-mapSeatBlend.x)*0.28;mapSeatBlend.y+=(seat.y-mapSeatBlend.y)*0.28;}
    return {x:(face<0?-mapSeatBlend.x:mapSeatBlend.x)*scale,y:mapSeatBlend.y*scale,scale};
