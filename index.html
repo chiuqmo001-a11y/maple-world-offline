@@ -3782,16 +3782,38 @@ function fitWorldCanvasToLandscape(){
  if(landscape){
   /* 橫向改為 16:9，使用與原始畫布相同的 900×506 內部解析度。 */
   if(canvas.width!==900||canvas.height!==(landscape?506:620)){canvas.width=900;canvas.height=landscape?506:620;}
-  const availableW=Math.max(240,window.innerWidth-32);
-  const availableH=Math.max(180,window.innerHeight-(worldAutoMode?16:150));
-  const cssW=Math.floor(Math.min(availableW,availableH*16/9));
-  const cssH=Math.floor(cssW*9/16);
+  /* 手機橫向全螢幕：16:9 畫面採 cover 填滿整個可視螢幕，超出部分由中央裁切，不縮成置中小框。 */
+  const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
+  const cssW=Math.ceil(Math.max(vw,vh*16/9));
+  const cssH=Math.ceil(Math.max(vh,vw*9/16));
   canvas.style.setProperty('width',cssW+'px','important');
   canvas.style.setProperty('height',cssH+'px','important');
-  canvas.style.setProperty('aspect-ratio',landscape?'16 / 9':'900 / 620','important');
-  canvas.style.setProperty('max-width','100%','important');
-  if(worldCanvasFrame)worldCanvasFrame.style.justifyContent='center';
+  canvas.style.setProperty('max-width','none','important');
+  canvas.style.setProperty('max-height','none','important');
+  canvas.style.setProperty('aspect-ratio','16 / 9','important');
+  canvas.style.setProperty('flex','0 0 auto','important');
+  if(worldCanvasFrame){
+   worldCanvasFrame.style.setProperty('position','fixed','important');
+   worldCanvasFrame.style.setProperty('inset','0','important');
+   worldCanvasFrame.style.setProperty('z-index','9998','important');
+   worldCanvasFrame.style.setProperty('width','100vw','important');
+   worldCanvasFrame.style.setProperty('height','100dvh','important');
+   worldCanvasFrame.style.setProperty('max-width','none','important');
+   worldCanvasFrame.style.setProperty('margin','0','important');
+   worldCanvasFrame.style.setProperty('padding','0','important');
+   worldCanvasFrame.style.setProperty('border','0','important');
+   worldCanvasFrame.style.setProperty('border-radius','0','important');
+   worldCanvasFrame.style.setProperty('overflow','hidden','important');
+   worldCanvasFrame.style.setProperty('background','#000','important');
+   worldCanvasFrame.style.setProperty('justify-content','center','important');
+   worldCanvasFrame.style.setProperty('align-items','center','important');
+  }
  }else{
+  /* 返回直向時，解除橫向全螢幕定位，恢復原本頁面內嵌地圖。 */
+  if(worldCanvasFrame){
+   for(const p of ['position','inset','z-index','height','padding','border','overflow','background'])worldCanvasFrame.style.removeProperty(p);
+  }
+  for(const p of ['max-height','flex'])canvas.style.removeProperty(p);
   /* 直向遊戲畫面改為真正貼齊手機可用寬度，不再縮成置中的小畫布；保留 16:9 世界比例避免地圖與角色變形。 */
   if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
   canvas.style.setProperty('width','100vw','important');
