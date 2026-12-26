@@ -1,0 +1,587 @@
+{
+  "auditVersion": 1,
+  "sourceVersion": 113,
+  "generatedAt": "2026-12-26",
+  "scope": "read-only audit; no gameplay code changed",
+  "totals": {
+    "mounts": 27,
+    "mountFrames": 1155,
+    "saddles": 20,
+    "saddleFrames": 1280
+  },
+  "requiredActions": [
+    "stand1",
+    "walk1",
+    "jump",
+    "ladder",
+    "rope"
+  ],
+  "mounts": [
+    {
+      "spriteId": "01902000",
+      "itemId": "1902000",
+      "frameCount": 19,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912000",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902001",
+      "itemId": "1902001",
+      "frameCount": 38,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912000",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902005",
+      "itemId": "1902005",
+      "frameCount": 46,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912005",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902016",
+      "itemId": "1902016",
+      "frameCount": 31,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912011",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902019",
+      "itemId": "1902019",
+      "frameCount": 30,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912012",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902018",
+      "itemId": "1902018",
+      "frameCount": 88,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912011",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902014",
+      "itemId": "1902014",
+      "frameCount": 29,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912010",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902022",
+      "itemId": "1902022",
+      "frameCount": 86,
+      "actions": [
+        "stand1",
+        "stand2",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912015",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902012",
+      "itemId": "1902012",
+      "frameCount": 42,
+      "actions": [
+        "stand1",
+        "stand2",
+        "walk1",
+        "walk2",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912008",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902011",
+      "itemId": "1902011",
+      "frameCount": 43,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912007",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902006",
+      "itemId": "1902006",
+      "frameCount": 46,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912005",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902021",
+      "itemId": "1902021",
+      "frameCount": 19,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912014",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902009",
+      "itemId": "1902009",
+      "frameCount": 44,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912004",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902013",
+      "itemId": "1902013",
+      "frameCount": 58,
+      "actions": [
+        "stand1",
+        "stand2",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912009",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902007",
+      "itemId": "1902007",
+      "frameCount": 86,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912005",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902036",
+      "itemId": "1902036",
+      "frameCount": 49,
+      "actions": [
+        "stand1",
+        "stand2",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912029",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902008",
+      "itemId": "1902008",
+      "frameCount": 23,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912003",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902038",
+      "itemId": "1902038",
+      "frameCount": 35,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912031",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902023",
+      "itemId": "1902023",
+      "frameCount": 39,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912016",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902002",
+      "itemId": "1902002",
+      "frameCount": 78,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912000",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902045",
+      "itemId": "1902045",
+      "frameCount": 21,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912038",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902004",
+      "itemId": "1902004",
+      "frameCount": 40,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912002",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902015",
+      "itemId": "1902015",
+      "frameCount": 46,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912011",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902020",
+      "itemId": "1902020",
+      "frameCount": 31,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912013",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902017",
+      "itemId": "1902017",
+      "frameCount": 31,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912011",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902010",
+      "itemId": "1902010",
+      "frameCount": 23,
+      "actions": [
+        "stand1",
+        "walk1",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912006",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    },
+    {
+      "spriteId": "01902039",
+      "itemId": "1902039",
+      "frameCount": 34,
+      "actions": [
+        "stand1",
+        "stand2",
+        "walk1",
+        "walk2",
+        "jump",
+        "fly",
+        "tired",
+        "prone",
+        "ladder",
+        "rope"
+      ],
+      "missingRequiredActions": [],
+      "saddleSpriteId": "01912032",
+      "missingSaddleActions": [],
+      "frameMismatches": []
+    }
+  ],
+  "layerCorrections": {
+    "01902002": {
+      "layers": [
+        "0",
+        "1",
+        "2"
+      ],
+      "framesByLayer": {
+        "0": 28,
+        "1": 28,
+        "2": 22
+      },
+      "defaultLayerOrder": "original",
+      "note": "保留原始順序；第 2 圖層（imageFrame 2）獨立追蹤圖案顯示問題。"
+    },
+    "01902007": {
+      "layers": [
+        "0",
+        "1"
+      ],
+      "framesByLayer": {
+        "0": 43,
+        "1": 43
+      },
+      "defaultLayerOrder": "reverse",
+      "note": "依既定校正使用反向圖層。"
+    },
+    "01902013": {
+      "layers": [
+        "0",
+        "1"
+      ],
+      "framesByLayer": {
+        "0": 31,
+        "1": 27
+      },
+      "defaultLayerOrder": "reverse",
+      "note": "依既定校正使用反向圖層。"
+    }
+  },
+  "conclusion": {
+    "allMountsHaveRequiredActions": true,
+    "allMatchedSaddlesHaveRequiredActions": true,
+    "allMatchedSaddleActionFramesAlign": true,
+    "gameplayFilesChanged": false
+  }
+}
