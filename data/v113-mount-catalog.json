@@ -1,0 +1,701 @@
+{
+  "sourceVersion": 113,
+  "mountCount": 27,
+  "saddleCount": 20,
+  "items": [
+    {
+      "itemId": "1902000",
+      "name": "野豬",
+      "kind": "mount",
+      "spriteId": "01902000",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902001",
+      "name": "銀色鬃毛",
+      "kind": "mount",
+      "spriteId": "01902001",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912000",
+      "name": "馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912000",
+      "actions": [
+        "info",
+        "1902000"
+      ]
+    },
+    {
+      "itemId": "1902002",
+      "name": "Red Draco",
+      "kind": "mount",
+      "spriteId": "01902002",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902008",
+      "name": "青蛙",
+      "kind": "mount",
+      "spriteId": "01902008",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902009",
+      "name": "鴕鳥",
+      "kind": "mount",
+      "spriteId": "01902009",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912003",
+      "name": "青蛙專屬馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912003",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912004",
+      "name": "鴕鳥專屬馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912004",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902011",
+      "name": "烏龜",
+      "kind": "mount",
+      "spriteId": "01902011",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912007",
+      "name": "烏龜馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912007",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902005",
+      "name": "提提阿那",
+      "kind": "mount",
+      "spriteId": "01902005",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902006",
+      "name": "提提歐",
+      "kind": "mount",
+      "spriteId": "01902006",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902007",
+      "name": "神鳥",
+      "kind": "mount",
+      "spriteId": "01902007",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902010",
+      "name": "青蛙",
+      "kind": "mount",
+      "spriteId": "01902010",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912005",
+      "name": "馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912005",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912006",
+      "name": "青蛙馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912006",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902012",
+      "name": "雪吉拉騎寵",
+      "kind": "mount",
+      "spriteId": "01902012",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912008",
+      "name": "雪吉拉馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912008",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902019",
+      "name": "鱷魚王",
+      "kind": "mount",
+      "spriteId": "01902019",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912012",
+      "name": "鱷魚王馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912012",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902020",
+      "name": "momo熊熱氣球",
+      "kind": "mount",
+      "spriteId": "01902020",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902021",
+      "name": "變形金剛",
+      "kind": "mount",
+      "spriteId": "01902021",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912013",
+      "name": "momo熊熱氣球馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912013",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912014",
+      "name": "變形金剛馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912014",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902004",
+      "name": "小木馬",
+      "kind": "mount",
+      "spriteId": "01902004",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912002",
+      "name": "小木馬馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912002",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902013",
+      "name": "無辜水牛",
+      "kind": "mount",
+      "spriteId": "01902013",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912009",
+      "name": "水牛馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912009",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902014",
+      "name": "玩具坦克",
+      "kind": "mount",
+      "spriteId": "01902014",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912010",
+      "name": "玩具坦克馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912010",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902023",
+      "name": "颶風戰機",
+      "kind": "mount",
+      "spriteId": "01902023",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912016",
+      "name": "颶風戰機座椅",
+      "kind": "saddle",
+      "spriteId": "01912016",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902022",
+      "name": "音速車",
+      "kind": "mount",
+      "spriteId": "01902022",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912015",
+      "name": "音速車座椅",
+      "kind": "saddle",
+      "spriteId": "01912015",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912031",
+      "name": "粉紅迪歐車鑰匙",
+      "kind": "saddle",
+      "spriteId": "01912031",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912032",
+      "name": "越野機車鑰匙",
+      "kind": "saddle",
+      "spriteId": "01912032",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902038",
+      "name": "粉紅迪歐",
+      "kind": "mount",
+      "spriteId": "01902038",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902039",
+      "name": "越野機車",
+      "kind": "mount",
+      "spriteId": "01902039",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902015",
+      "name": "柳虎",
+      "kind": "mount",
+      "spriteId": "01902015",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902016",
+      "name": "柳虎",
+      "kind": "mount",
+      "spriteId": "01902016",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902017",
+      "name": "柳虎",
+      "kind": "mount",
+      "spriteId": "01902017",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1902018",
+      "name": "柳虎",
+      "kind": "mount",
+      "spriteId": "01902018",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912011",
+      "name": "野狼馬鞍",
+      "kind": "saddle",
+      "spriteId": "01912011",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902036",
+      "name": "F1賽車",
+      "kind": "mount",
+      "spriteId": "01902036",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    },
+    {
+      "itemId": "1912029",
+      "name": "F1賽車",
+      "kind": "saddle",
+      "spriteId": "01912029",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1912038",
+      "name": "狂暴的老虎座椅",
+      "kind": "saddle",
+      "spriteId": "01912038",
+      "actions": [
+        "info"
+      ]
+    },
+    {
+      "itemId": "1902045",
+      "name": "狂暴的老虎",
+      "kind": "mount",
+      "spriteId": "01902045",
+      "actions": [
+        "info",
+        "walk1",
+        "walk2",
+        "stand1",
+        "stand2",
+        "tired",
+        "jump",
+        "prone",
+        "ladder",
+        "rope",
+        "fly"
+      ]
+    }
+  ]
+}
