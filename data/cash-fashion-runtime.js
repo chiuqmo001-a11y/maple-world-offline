@@ -56,7 +56,7 @@ function buildRecords(data){
  window.dispatchEvent(new CustomEvent("mapleforest:fashion-catalog-ready",{detail:info}));
 }
 function addToWardrobe(id){if(!state.owned.includes(String(id)))state.owned.push(String(id));save();render();}
-function equip(id){const item=itemById(id);if(!item||!item.slot)return {ok:false,message:"此項目不屬於 13 格時裝部位。"};if(!item.spriteJsonPath)return {ok:false,message:"此時裝目前只有目錄資料，尚無角色圖層素材，暫時不能穿戴。"};
+function equip(id){const item=itemById(id);if(!item||!item.slot)return {ok:false,message:"此項目不屬於 13 格時裝部位。"};if(item.mountKind!=="mount"&&!item.spriteJsonPath)return {ok:false,message:"此時裝目前只有目錄資料，尚無角色圖層素材，暫時不能穿戴。"};
  if(!state.owned.includes(String(id)))return {ok:false,message:"請先收藏到時裝衣櫃。"};
  const old=state.equipped[item.slot];state.equipped[item.slot]=String(id);save();render();
  window.dispatchEvent(new CustomEvent("mapleforest:fashion-changed",{detail:{slot:item.slot,itemId:String(id),previousId:old||null,equipped:{...state.equipped}}}));
@@ -112,7 +112,7 @@ function createMountPreview(){
  window.MapleForestMountPreview={runtime,canvas,sync(){
   const equipped=window.MapleForestFashion?.getState?.()?.equipped||{};const item=equipped.mount?window.MapleForestFashion?.getItem?.(equipped.mount):null;
   if(!item||item.mountKind!=="mount"||!item.mountSpriteId){runtime.pause();const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);return;}
-  runtime.setMount(item.mountSpriteId);runtime.setAction("stand1");runtime.play();
+  const mountItemId=String(item.wzId||"").replace(/^0+/,"");const saddle=mountRows.find(x=>x.kind==="saddle"&&(x.actions||[]).includes(mountItemId));runtime.setMount(item.mountSpriteId,mountItemId);runtime.setSaddle(saddle?.spriteId||"");runtime.setAction("stand1");runtime.play();
  }};
  runtime.init().then(()=>window.MapleForestMountPreview.sync()).catch(e=>console.warn("[MountPreview] init failed",e));
 }
