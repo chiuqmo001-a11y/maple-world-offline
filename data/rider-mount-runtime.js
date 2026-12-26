@@ -24,9 +24,9 @@ function sync(nextMounted,mountAction='stand1'){
  }
  return mounted;
 }
-function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1){
+function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1,renderScale){
  if(!mounted||!ride)return {x:Number(ride?.x)||0,y:Number(ride?.y)||0};
- const sh=Math.max(1,Number(sourceHeight)||Number(canvas?.height)||1),scale=Math.max(0,Number(displayHeight)||100)/sh;
+ const sh=Math.max(1,Number(sourceHeight)||Number(canvas?.height)||1),scale=Number.isFinite(Number(renderScale))&&Number(renderScale)>0?Number(renderScale):Math.max(0,Number(displayHeight)||100)/sh;
  const ax=Number(canvas?.dataset?.mapRiderAnchorX),ay=Number(canvas?.dataset?.mapRiderAnchorY);
  if(!Number.isFinite(ax)||!Number.isFinite(ay))return {x:Number(ride.x)||0,y:Number(ride.y)||0};
  const width=Math.max(1,Number(displayWidth)||((Number(canvas?.width)||1)*scale));
