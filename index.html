@@ -1,16 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><script id="map-diagnostic-v1">
-(function(){
-var errors=[],start=Date.now();
-function add(s){errors.push(String(s).slice(0,1200));if(errors.length>15)errors.shift();}
-window.addEventListener('error',function(e){if(e.message)add(e.message+' @ '+(e.filename||'')+':'+(e.lineno||0));else if(e.target&&e.target.src)add('resource: '+e.target.src);},true);
-window.addEventListener('unhandledrejection',function(e){add('promise: '+String(e.reason));});
-function show(){
-var d=document.getElementById('map-diag-panel');if(!d){d=document.createElement('div');d.id='map-diag-panel';d.style.cssText='position:fixed;z-index:2147483647;bottom:12px;left:8px;right:8px;background:#18231e;color:white;border:1px solid #a4b89b;border-radius:8px;padding:10px;font:14px sans-serif;max-height:55vh;overflow:auto';document.body.appendChild(d);}
-d.textContent='';var b=document.createElement('button');b.textContent='關閉診斷';b.onclick=function(){d.remove()};d.appendChild(b);var p=document.createElement('pre');p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;user-select:text';p.textContent='V55.1.9 診斷（外觀檢查）\n執行秒數：'+Math.round((Date.now()-start)/1000)+'\n'+(errors.length?errors.join('\n'):'尚未捕捉到 JavaScript 錯誤')+'\n\n人物外觀資料：\n'+JSON.stringify(window.MAPLE_AVATAR_RENDER_DIAGNOSTICS||{status:'尚未產生人物繪製診斷'},null,2);d.appendChild(p);
-}
-document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');b.textContent='地圖診斷';b.style.cssText='position:fixed;z-index:2147483646;right:8px;top:55px;background:#fff;color:#111;border:1px solid #555;border-radius:6px;padding:6px;font:14px sans-serif';b.onclick=show;document.body.appendChild(b);});
-})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17251f"><title>楓葉森林 V48 - 物件型地圖視覺複核版</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17251f"><title>楓葉森林 V48 - 物件型地圖視覺複核版</title>
 <style>
 @media (max-width:760px) and (orientation:portrait){#worldTouchControls{display:flex!important}} @media (orientation:landscape){#worldTouchControls{display:none!important}}
 /* 原版小地圖已取消顯示；不受地圖切換程式改寫 inline display 影響。 */
