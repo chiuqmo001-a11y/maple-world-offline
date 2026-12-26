@@ -50,14 +50,7 @@ function render(){
    const note=document.createElement("small");note.textContent="V113 原版坐騎配件｜不佔用正式裝備格";entry.appendChild(note);
   }else if(isWearable(item)){
    const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
-  }else if(item?.type==="mount"){
-   const mountApi=window.MapleForestMapMount,current=mountApi?.getEquipped?.(),active=String(current?.itemId||"")===String(item.id);
-   const note=document.createElement("small");note.textContent="V113 原版坐騎｜獨立騎乘欄位，不佔正式裝備與時裝格";entry.appendChild(note);
-   const btn=document.createElement("button");btn.type="button";btn.textContent=active?"下坐騎":"騎乘";
-   btn.disabled=!mountApi?.ready?.();
-   btn.addEventListener("click",()=>{const result=active?mountApi.unequip():mountApi.equipOwned(item.id);if(status)status.textContent=result.message||(result.ok?"坐騎狀態已更新":"坐騎操作失敗");render();});
-   entry.appendChild(btn);
-  }
+
   list.appendChild(entry);
  }
  if(filtered.length>state.pageSize){
