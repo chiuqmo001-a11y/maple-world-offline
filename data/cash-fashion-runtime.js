@@ -119,7 +119,7 @@ function createMountPreview(){
   draw(ctx,x,y,face=1,action="stand1"){
    if(!this.isEquipped())return null;
    runtime.setAction(action);
-   const bounds=runtime.getBounds();if(!bounds)return null;
+   const bounds=runtime.getStableBounds?.()||runtime.getBounds();if(!bounds)return null;
    const scale=Math.min(1.8,100/Math.max(1,bounds.height));
    runtime.drawAt(ctx,x,y,scale,face);
    const seat=runtime.getSeatAnchor();
