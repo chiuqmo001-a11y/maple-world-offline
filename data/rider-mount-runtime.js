@@ -11,6 +11,7 @@ BODY.actions.sit=[{index:0,delay:500,layers:[
  {name:'arm',z:'arm',origin:{x:5,y:7},maps:{navel:{x:-4,y:2},hand:{x:-1,y:-7}},w:11,h:15,order:54,url:ARM_PNG}
 ]}];
 let mounted=false,previousState=null,lastMountAction='stand1';
+window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC=new URLSearchParams(location.search).get('mountAnchorDebug')==='1';
 function actionState(){return window.MAPLE_MAP_ACTION_STATE||(window.MAPLE_MAP_ACTION_STATE={active:false,action:'stand1',frame:0,token:0,attackActive:false});}
 function redraw(){try{window.drawAvatar?.('avatar',true);}catch(e){console.warn('[RiderMount] avatar redraw failed',e);}}
 function sync(nextMounted,mountAction='stand1'){
@@ -49,5 +50,6 @@ if(window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC){diagnosticPanel=document.createElement(
  showDiagnostic({spriteId:ride.spriteId||ride.mountSpriteId||'',riderLocal:{x:face<0?width/scale-ax:ax,y:ay},riderWorld,mountWorld,delta:{x:riderWorld.x-mountWorld.x,y:riderWorld.y-mountWorld.y},scale,face});
  return placed;
 }
-window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC=new URLSearchParams(location.search).get('mountAnchorDebug')==='1';window.MapleMountAnchorDiagnostic={enable(v=true){window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC=!!v;if(!v&&diagnosticPanel){diagnosticPanel.remove();diagnosticPanel=null;}return window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC;},getLast:()=>lastAnchorDiagnostic};\nwindow.MapleForestRiderMount={sync,isMounted:()=>mounted,getPlacement,getStatus:()=>({mounted,pose:mounted?'sit':'normal',mountAction:lastMountAction,previousState})};
+window.MapleMountAnchorDiagnostic={enable(v=true){window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC=!!v;if(!v&&diagnosticPanel){diagnosticPanel.remove();diagnosticPanel=null;}return window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC;},getLast:()=>lastAnchorDiagnostic};
+window.MapleForestRiderMount={sync,isMounted:()=>mounted,getPlacement,getStatus:()=>({mounted,pose:mounted?'sit':'normal',mountAction:lastMountAction,previousState})};
 })();
