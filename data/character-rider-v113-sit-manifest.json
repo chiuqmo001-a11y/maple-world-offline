@@ -1,0 +1,51 @@
+{
+  "source": "EMS v113 Character.wz",
+  "image": "Character/00002000.img",
+  "action": "sit/0",
+  "extractedFrom": "user-uploaded Character.wz",
+  "layers": {
+    "body": {
+      "file": "assets/character-rider/v113-sit-body.png",
+      "width": 25,
+      "height": 25,
+      "origin": {
+        "x": 19,
+        "y": 28
+      },
+      "maps": {
+        "neck": {
+          "x": -1,
+          "y": -28
+        },
+        "navel": {
+          "x": -2,
+          "y": -17
+        }
+      },
+      "z": "body",
+      "group": "skin"
+    },
+    "arm": {
+      "file": "assets/character-rider/v113-sit-arm.png",
+      "width": 11,
+      "height": 15,
+      "origin": {
+        "x": 5,
+        "y": 7
+      },
+      "maps": {
+        "navel": {
+          "x": -4,
+          "y": 2
+        },
+        "hand": {
+          "x": -1,
+          "y": -7
+        }
+      },
+      "z": "arm",
+      "group": "skin"
+    }
+  },
+  "note": "These are source-exported PNGs and anchor metadata. This is the source sit pose, not a claim that a dedicated ride1/ride2 animation exists."
+}
