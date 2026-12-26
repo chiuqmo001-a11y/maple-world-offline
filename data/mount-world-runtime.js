@@ -1,0 +1,81 @@
+/* MapleWorld v113 world-map mount bridge.
+ * Uses the original mount + saddle atlas runtime; does not alter formal gear or cash fashion slots.
+ */
+(()=>{'use strict';
+const KEY='mapleworld-mounted-mount-v1';
+let runtime=null,catalog=[],saddleManifest=null,equipped=null,currentAction='',mountMeta=null,ready=false;
+const $=id=>document.getElementById(id);
+const status=msg=>{const el=$('mountWorldStatus');if(el)el.textContent=msg;};
+function saddleFor(itemId){
+ const key=String(itemId);
+ for(const [spriteId,data] of Object.entries(saddleManifest?.saddles||{})){
+  if((data.frames||[]).some(f=>String(f.mountItemId)===key))return spriteId;
+ }
+ return '';
+}
+function selectedMeta(itemId){return catalog.find(x=>x.kind==='mount'&&String(x.itemId)===String(itemId))||null;}
+function refreshSelect(){
+ const select=$('mountWorldSelect');if(!select)return;
+ const old=select.value;select.replaceChildren();
+ const first=document.createElement('option');first.value='';first.textContent='選擇原版坐騎…';select.append(first);
+ for(const item of catalog.filter(x=>x.kind==='mount')){
+  const option=document.createElement('option');option.value=String(item.itemId);option.textContent=(item.name||item.itemId)+'（'+item.itemId+'）';select.append(option);
+ }
+ select.value=selectedMeta(old)?old:(equipped||'');
+}
+function mountItem(itemId){
+ const meta=selectedMeta(itemId);if(!meta)return {ok:false,message:'找不到這個 V113 坐騎資料。'};
+ const saddle=saddleFor(itemId);if(!saddle)return {ok:false,message:'找不到這個坐騎對應的原始馬鞍。'};
+ try{
+  runtime.setMount(meta.spriteId,meta.itemId);
+  runtime.setSaddle(saddle);
+  currentAction='';
+  runtime.setAction('stand1');
+  runtime.play();
+  equipped=String(meta.itemId);mountMeta={...meta,saddleSpriteId:saddle};
+  try{localStorage.setItem(KEY,equipped);}catch(e){}
+  refreshSelect();
+  status('已騎乘：'+meta.name+'｜坐騎 '+meta.spriteId+'｜原始馬鞍 '+saddle+'。地圖中會依坐騎動作同步。');
+  window.dispatchEvent(new CustomEvent('mapleforest:mount-changed',{detail:{itemId:equipped,spriteId:meta.spriteId,saddleSpriteId:saddle}}));
+  return {ok:true,message:'已騎乘：'+meta.name};
+ }catch(error){status('坐騎載入失敗：'+error.message);return {ok:false,message:error.message};}
+}
+function unequip(){
+ if(runtime)runtime.pause();
+ equipped=null;mountMeta=null;currentAction='';
+ try{localStorage.removeItem(KEY);}catch(e){}
+ refreshSelect();status('目前沒有騎乘坐騎。正式裝備 11 格與時裝 13 格不受影響。');
+ window.dispatchEvent(new CustomEvent('mapleforest:mount-changed',{detail:{itemId:null}}));
+ return {ok:true,message:'已下坐騎。'};
+}
+function draw(ctx,x,y,face=1,action='stand1'){
+ if(!ready||!runtime||!equipped||!mountMeta)return null;
+ if(action!==currentAction){runtime.setAction(action);currentAction=action;}
+ const bounds=runtime.getStableBounds()||runtime.getBounds();
+ const scale=bounds&&bounds.height>0?Math.min(2.4,84/bounds.height):1;
+ runtime.drawAt(ctx,x,y,scale,face);
+ const anchor=runtime.getSeatAnchor()||{x:0,y:0};
+ return {x:x+(face<0?-anchor.x:anchor.x)*scale,y:y+anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId};
+}
+async function init(){
+ const select=$('mountWorldSelect'),equipButton=$('mountWorldEquip'),offButton=$('mountWorldUnequip');
+ if(!select||!equipButton||!offButton)return;
+ try{
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+  runtime=window.MapleMountRuntime.create(canvas,{frameIntervalMs:120,maxScale:3});
+  const [data,saddles]=await Promise.all([
+   fetch('data/v113-mount-catalog.json').then(r=>{if(!r.ok)throw Error('坐騎圖鑑 HTTP '+r.status);return r.json();}),
+   fetch('data/saddle-atlas-manifest.json').then(r=>{if(!r.ok)throw Error('馬鞍資料 HTTP '+r.status);return r.json();})
+  ]);
+  const runtimeData=await runtime.init();
+  catalog=runtimeData.catalog||data.items||[];saddleManifest=saddles;ready=true;runtime.pause();refreshSelect();
+  let saved='';try{saved=localStorage.getItem(KEY)||'';}catch(e){}
+  if(saved&&selectedMeta(saved)){mountItem(saved);select.value=saved;}else status('V113 原版坐騎資料已載入，共 '+catalog.filter(x=>x.kind==='mount').length+' 種坐騎。選擇後可在地圖中試騎。');
+  select.addEventListener('change',()=>{if(select.value)status('已選擇 '+(selectedMeta(select.value)?.name||select.value)+'，按「騎乘」後才會套用到地圖。');});
+  equipButton.addEventListener('click',()=>{if(!select.value){status('請先選擇坐騎。');return;}const result=mountItem(select.value);if(!result.ok)status(result.message);});
+  offButton.addEventListener('click',unequip);
+ }catch(error){status('坐騎系統初始化失敗：'+error.message);console.error('[MountWorld]',error);}
+}
+window.MapleForestMapMount={draw,isEquipped:()=>!!equipped,getEquipped:()=>mountMeta?{...mountMeta}:null,equip:mountItem,unequip,ready:()=>ready};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
