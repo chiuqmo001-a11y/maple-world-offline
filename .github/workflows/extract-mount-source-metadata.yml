@@ -71,11 +71,48 @@ jobs:
           for item in report["jsonFiles"]:
               print(item["name"],"keys=",item.get("topKeys"),"anchors=",item.get("keyCounts"))
           PY
+      - name: Build saddle animation atlases and manifest
+        run: |
+          python - <<'PY'
+          import json, pathlib, math
+          from PIL import Image
+          root=pathlib.Path(".")
+          rows=json.loads((root/"data/mount-source-metadata/sprite-metadata.json").read_text(encoding="utf-8"))
+          saddles={}
+          for row in rows:
+              sid=str(row.get("mountId",""))
+              parts=str(row.get("action","")).split("/")
+              if not sid.startswith("01912") or len(parts)<3 or not parts[0].startswith("190"):
+                  continue
+              mount_id,action,action_frame=parts[0],parts[1],int(parts[2])
+              rel=pathlib.Path("assets/mounts/saddles")/sid/mount_id/action/str(action_frame)/(str(row.get("frame"))+".png")
+              if not rel.exists():
+                  continue
+              saddles.setdefault(sid,[]).append((row,mount_id,action,action_frame,rel))
+          manifest={"sourceVersion":113,"cellWidth":256,"cellHeight":240,"columns":8,"saddles":{}}
+          for sid,items in sorted(saddles.items()):
+              atlas_path=root/"assets/mounts/saddles"/(sid+".png")
+              cols=8; rows_count=math.ceil(len(items)/cols)
+              atlas=Image.new("RGBA",(cols*256,rows_count*240),(0,0,0,0))
+              frames=[]
+              for i,(meta,mount_id,action,action_frame,rel) in enumerate(items):
+                  im=Image.open(rel).convert("RGBA")
+                  if im.width>256 or im.height>240:
+                      raise ValueError(f"oversized saddle sprite {rel}: {im.size}")
+                  x=(i%cols)*256;y=(i//cols)*240
+                  atlas.alpha_composite(im,(x,y))
+                  frames.append({"mountItemId":mount_id,"action":action,"actionFrame":action_frame,"imageFrame":str(meta.get("frame","0")),"rect":{"x":x,"y":y,"w":im.width,"h":im.height},"origin":meta.get("origin",{"x":0,"y":0}),"delay":meta.get("delay")})
+              atlas.save(atlas_path,optimize=True)
+              manifest["saddles"][sid]={"atlas":atlas_path.as_posix(),"frameCount":len(frames),"mountItemIds":sorted({f["mountItemId"] for f in frames}),"frames":frames}
+          out=root/"data/saddle-atlas-manifest.json"
+          out.write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+          print("Built saddle atlases:",len(manifest["saddles"]),"frames:",sum(x["frameCount"] for x in manifest["saddles"].values()))
+          PY
       - name: Commit extracted metadata
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/mount-source-archive-index.json data/mount-source-metadata assets/mounts/saddles
+          git add data/mount-source-archive-index.json data/mount-source-metadata assets/mounts/saddles data/saddle-atlas-manifest.json
           if git diff --cached --quiet; then
             echo "No new source metadata."
             exit 0
