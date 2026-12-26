@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楓葉森林｜角色坐騎合成定位測試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:12px;background:#10151d;color:#e8edf5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1{font-size:20px;margin:4px 0 8px}.note{font-size:13px;line-height:1.55;color:#b6c3d4;margin-bottom:12px}
+.panel{background:#1a2330;border:1px solid #354357;border-radius:12px;padding:12px;margin:10px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:#b6c3d4;margin-bottom:4px}
+select,button,input{width:100%;min-height:38px;border-radius:8px;border:1px solid #526176;background:#111a26;color:#fff;padding:7px;font-size:14px}
+.range{display:grid;grid-template-columns:1fr 58px;align-items:center;gap:8px;margin-top:8px}.range input{padding:0}.range output{text-align:right;font-variant-numeric:tabular-nums}
+.stage{position:relative;width:100%;height:72vh;min-height:480px;border:1px solid #354357;border-radius:10px;overflow:hidden;background:#161e29}
+iframe{width:100%;height:100%;border:0;background:#10151d}#overlay{position:absolute;pointer-events:none;z-index:5}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;background:#285c91;border:0;font-weight:650}
+.status{font-size:12px;line-height:1.5;color:#b6c3d4;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:520px){body{padding:8px}.controls{grid-template-columns:1fr}.stage{height:68vh;min-height:430px}}
+</style></head><body>
+<h1>角色＋坐騎｜獨立合成定位測試</h1>
+<div class="note">這個測試頁直接載入目前 main 的正式角色畫面，再把坐騎動畫疊在角色 Canvas 上。只在本頁做位置與大小校準，不修改正式角色繪圖、11 格裝備或 13 格時裝。此處調整值是視覺測試值，不能視為原版客戶端座位座標。</div>
+<section class="panel">
+ <div class="controls"><div><label for="mount">坐騎</label><select id="mount"></select></div><div><label for="action">動作</label><select id="action"></select></div></div>
+ <div class="range"><label for="x">左右位置 X</label><output id="xv">0</output><input id="x" type="range" min="-90" max="90" value="0"></div>
+ <div class="range"><label for="y">上下位置 Y</label><output id="yv">0</output><input id="y" type="range" min="-100" max="100" value="0"></div>
+ <div class="range"><label for="scale">坐騎大小</label><output id="sv">1.00×</output><input id="scale" type="range" min="0.4" max="2.8" step="0.05" value="1"></div>
+ <div class="row"><button id="play">播放動畫</button><button id="refresh">重新繪製角色</button><button id="reset">重設位置</button></div>
+ <div class="status" id="status">正在載入原版坐騎資料…</div>
+</section>
+<div class="stage" id="stage"><iframe id="game" src="index.html#home" title="目前正式角色畫面"></iframe><canvas id="overlay"></canvas></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),game=$('game'),stage=$('stage'),overlay=$('overlay'),ctx=overlay.getContext('2d');
+let manifest,catalog=[],mountId='',action='stand1',groups=[],frame=0,playing=false,last=0,raf=0,img=null,alive=true,innerCanvas=null,rectKey='';
+const imgs=new Map(),dpr=()=>Math.max(1,window.devicePixelRatio||1);
+const status=t=>$('status').textContent=t;
+function groupFrames(list){const m=new Map();for(const f of list){const k=Number(f.actionFrame)||0;if(!m.has(k))m.set(k,[]);m.get(k).push(f);}return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([n,parts])=>({n,parts:parts.sort((a,b)=>String(a.imageFrame).localeCompare(String(b.imageFrame),undefined,{numeric:true}))}));}
+function imageFor(id){if(!imgs.has(id)){const im=new Image();im.onload=draw;im.onerror=()=>status('坐騎圖集讀取失敗：'+id);im.src='assets/mounts/atlases/'+id+'.png';imgs.set(id,im);}return imgs.get(id);}
+function chooseMount(id){mountId=id;img=imageFor(id);const actions=[...new Set(manifest.mounts[id].frames.map(f=>f.action))];$('action').replaceChildren(...actions.map(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;return o;}));action=actions.includes('stand1')?'stand1':actions[0];$('action').value=action;chooseAction(action);}
+function chooseAction(a){action=a;groups=groupFrames(manifest.mounts[mountId].frames.filter(f=>f.action===a));frame=0;draw();}
+function locate(){try{const w=game.contentWindow,d=game.contentDocument;if(!d)return false;innerCanvas=d.getElementById('avatar');if(!innerCanvas)return false;const ir=innerCanvas.getBoundingClientRect(),fr=game.getBoundingClientRect(),sr=stage.getBoundingClientRect();if(!ir.width||!ir.height)return false;
+ const sx=fr.width/game.clientWidth,sy=fr.height/game.clientHeight,left=fr.left-sr.left+ir.left*sx,top=fr.top-sr.top+ir.top*sy,wid=ir.width*sx,hei=ir.height*sy;
+ overlay.style.left=left+'px';overlay.style.top=top+'px';overlay.style.width=wid+'px';overlay.style.height=hei+'px';
+ const ratio=dpr();overlay.width=Math.max(1,Math.round(wid*ratio));overlay.height=Math.max(1,Math.round(hei*ratio));
+ const key=[left,top,wid,hei,ratio].join(':');if(key!==rectKey){rectKey=key;draw();}return true;
+ }catch(e){status('無法讀取遊戲角色畫布：請確認兩頁使用同一個 GitHub Pages 網域。');return false;}}
+function draw(){if(!alive)return;locate();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,overlay.width,overlay.height);if(!innerCanvas||!groups.length||!img?.complete||!img.naturalWidth)return;
+ const sx=overlay.width/180,sy=overlay.height/220;ctx.setTransform(sx,0,0,sy,0,0);ctx.imageSmoothingEnabled=false;
+ const g=groups[frame],scale=Number($('scale').value),ax=90+Number($('x').value),ay=174+Number($('y').value);
+ for(const f of g.parts){const r=f.rect,dx=ax-Number(f.origin.x)*scale,dy=ay-Number(f.origin.y)*scale;ctx.drawImage(img,Number(r.x),Number(r.y),Number(r.w),Number(r.h),dx,dy,Number(r.w)*scale,Number(r.h)*scale);}
+ $('xv').textContent=$('x').value;$('yv').textContent=$('y').value;$('sv').textContent=scale.toFixed(2)+'×';
+ status('坐騎 '+mountId+'｜'+action+'｜影格 '+(frame+1)+'/'+groups.length+'。拖動 X/Y 與大小滑桿校準；此設定只供本頁測試。');
+}
+function tick(t){if(!alive)return;if(playing&&groups.length&&t-last>=120){last=t;frame=(frame+1)%groups.length;draw();}raf=requestAnimationFrame(tick);}
+for(const id of ['x','y','scale'])$(id).addEventListener('input',draw);
+$('mount').addEventListener('change',e=>chooseMount(e.target.value));$('action').addEventListener('change',e=>chooseAction(e.target.value));
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'暫停動畫':'播放動畫';last=0;};
+$('refresh').onclick=()=>{try{game.contentWindow.drawAvatar?.('avatar',true);status('已要求正式角色畫布重新繪製。');}catch(e){status('角色重新繪製失敗：'+e.message);}};
+$('reset').onclick=()=>{$('x').value=0;$('y').value=0;$('scale').value=1;draw();};
+game.addEventListener('load',()=>{setTimeout(()=>{locate();try{game.contentWindow.drawAvatar?.('avatar',true);}catch(e){}},500);});
+window.addEventListener('resize',()=>{rectKey='';locate();});window.addEventListener('pagehide',()=>{alive=false;cancelAnimationFrame(raf);},{once:true});
+(async()=>{try{const [m,c]=await Promise.all([fetch('data/mount-atlas-manifest.json').then(r=>r.json()),fetch('data/v113-mount-catalog.json').then(r=>r.json())]);manifest=m;catalog=c.items||[];const names=new Map(catalog.filter(x=>x.kind==='mount').map(x=>[x.spriteId,x.name]));for(const id of Object.keys(m.mounts)){const o=document.createElement('option');o.value=id;o.textContent=(names.get(id)||id)+'（'+id+'）';$('mount').append(o);}chooseMount(Object.keys(m.mounts)[0]);$('mount').value=mountId;raf=requestAnimationFrame(tick);setInterval(()=>{if(!locate())return;},350);}catch(e){status('載入失敗：'+e.message);}})();
+})();
+</script></body></html>
