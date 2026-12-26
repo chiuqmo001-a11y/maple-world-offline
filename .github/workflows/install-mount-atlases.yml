@@ -20,7 +20,7 @@ jobs:
       - name: Validate and install atlas files
         run: |
           python - <<'PY'
-          import json, zipfile, pathlib, shutil
+          import json, zipfile, pathlib
           archive = pathlib.Path("MapleWorld_v113_mount_animation_atlases.zip")
           if not archive.exists():
               raise SystemExit("Mount atlas ZIP is missing.")
@@ -36,10 +36,9 @@ jobs:
               out = pathlib.Path("assets/mounts/atlases")
               out.mkdir(parents=True, exist_ok=True)
               for name in pngs:
-                  target = out / pathlib.PurePosixPath(name).name
-                  target.write_bytes(z.read(name))
+                  (out / pathlib.PurePosixPath(name).name).write_bytes(z.read(name))
               pathlib.Path("data/mount-atlas-manifest.json").write_text(
-                  json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\\n",
+                  json.dumps(manifest, ensure_ascii=False, separators=(",", ":")),
                   encoding="utf-8"
               )
           archive.unlink()
