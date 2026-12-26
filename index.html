@@ -4380,7 +4380,7 @@ function drawScene(){
  if(avatar){
   const sourceH=Math.max(1,Math.min(avatar.height,Number(avatar.dataset.mapSourceHeight)||avatar.height)),ph=100,pw=avatar.width/sourceH*ph;
   ctx.save();ctx.translate(canvas.width*0.5,canvas.height*0.5);ctx.scale(WORLD_ZOOM,WORLD_ZOOM);ctx.translate(-x,-(y-50));
-  const mountAction=vy< -40?'jump':Math.abs(vx)>0.05?'walk1':!grounded?'jump':'stand1';
+  const mountAction=worldPlayerClimbKind==='ladder'?'ladder':worldPlayerClimbKind==='rope'?'rope':vy< -40?'jump':Math.abs(vx)>0.05?'walk1':!grounded?'jump':'stand1';
   const ride=!worldPlayerDead?window.MapleForestMapMount?.draw?.(ctx,x,y,face,mountAction):null;
   const riderX=x+(ride?.x||0),riderY=y+(ride?.y||0),px=riderX-pw/2,py=riderY-ph;
   if(worldPlayerDead){
@@ -4478,7 +4478,7 @@ function updateOriginalMinimap(m,resolved=null){
  panel.remove();
 }
 let currentClimbLanes=[];
-let climbExitLock=0;
+let climbExitLock=0,worldPlayerClimbKind='';
 function buildClimbLanes(scene){
  const realFootholds=allFootholds(scene);
  const landingAt=(x,edge,edgeY)=>{
@@ -4617,7 +4617,7 @@ const jumpButton=document.querySelector('#worldTouchControls [data-move="jump"]'
 if(jumpButton){const down=e=>{e.preventDefault();setKey('jump',true);jumpButton.setPointerCapture?.(e.pointerId);};const up=e=>{e.preventDefault();setKey('jump',false);};jumpButton.addEventListener('pointerdown',down);jumpButton.addEventListener('pointerup',up);jumpButton.addEventListener('pointercancel',up);jumpButton.addEventListener('lostpointercapture',()=>setKey('jump',false));}
 function step(t){
  const dt=last?Math.min(.04,(t-last)/1000):0;last=t;
- if(worldPlayerDead||(window.MapleForestMapCombat&&bridgeVitalsHp()<=0)){vx=0;vy=0;grounded=true;for(const k of ['left','right','up','down','jump','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','A','d','D','w','W','s','S',' '])keys[k]=false;try{updateWorldMobAI(dt,t);}catch(e){}if(!worldAutoMode||t-worldLowPowerLastDraw>=100){drawScene();worldLowPowerLastDraw=t;}raf=requestAnimationFrame(step);return;}
+ if(worldPlayerDead||(window.MapleForestMapCombat&&bridgeVitalsHp()<=0)){vx=0;vy=0;grounded=true;worldPlayerClimbKind='';for(const k of ['left','right','up','down','jump','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','A','d','D','w','W','s','S',' '])keys[k]=false;try{updateWorldMobAI(dt,t);}catch(e){}if(!worldAutoMode||t-worldLowPowerLastDraw>=100){drawScene();worldLowPowerLastDraw=t;}raf=requestAnimationFrame(step);return;}
  if(current&&bounds){
   const left=keys.left||keys.ArrowLeft||keys.a||keys.A;
   const right=keys.right||keys.ArrowRight||keys.d||keys.D;
@@ -4663,6 +4663,7 @@ function step(t){
     climbing=false;
    }else y=nextY;
   }
+  worldPlayerClimbKind=climbing?rope.kind:'';
   if(!climbing){
    if(jump&&grounded){vy=-470;grounded=false;}
    if(!grounded)vy+=1050*dt;
