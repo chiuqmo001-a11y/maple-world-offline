@@ -3774,17 +3774,9 @@ function isWorldLandscape(){
  return window.innerWidth>window.innerHeight&&window.innerWidth<=1000&&window.innerHeight<=700;
 }
 /* 恢復原本依裝置方向設定的世界縮放；不可把所有地圖強制放大，否則地圖邊界、平台與鏡頭取景會失衡。 */
-function getWorldZoom(){
- if(isWorldLandscape()&&bounds){
-  const mapW=Math.max(1,bounds.right-bounds.left),mapH=Math.max(1,bounds.bottom-bounds.top);
-  return Math.max(0.05,Math.min(canvas.width*0.92/mapW,canvas.height*0.92/mapH));
- }
- return 2.5;
-}
-function getWorldViewCenter(){
- if(isWorldLandscape()&&bounds)return {x:(bounds.left+bounds.right)/2,y:(bounds.top+bounds.bottom)/2};
- return {x,y:y-50};
-}
+/* 橫向以角色為中心；直向拉遠鏡頭以保留氣球時裝。 */
+function getWorldZoom(){return isWorldLandscape()?3.0:2.1;}
+function getWorldViewCenter(){return {x,y:y-50};}
 function fitWorldCanvasToLandscape(){
  const landscape=isWorldLandscape();
  const minimap=document.getElementById('worldMinimapPanel');
@@ -3794,8 +3786,9 @@ function fitWorldCanvasToLandscape(){
   if(canvas.width!==900||canvas.height!==(landscape?506:620)){canvas.width=900;canvas.height=landscape?506:620;}
   /* 橫向使用 contain：完整顯示 16:9 畫布，不放大裁切地圖。 */
   const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
-  const cssW=Math.floor(Math.min(vw,vh*16/9));
-  const cssH=Math.floor(cssW*9/16);
+  /* 橫向 16:9 滿版 cover，畫面取景以角色為中心。 */
+  const cssW=Math.ceil(Math.max(vw,vh*16/9));
+  const cssH=Math.ceil(Math.max(vh,vw*9/16));
   canvas.style.setProperty('width',cssW+'px','important');
   canvas.style.setProperty('height',cssH+'px','important');
   canvas.style.setProperty('max-width','none','important');
@@ -3824,13 +3817,13 @@ function fitWorldCanvasToLandscape(){
    for(const p of ['position','inset','z-index','height','padding','border','overflow','background'])worldCanvasFrame.style.removeProperty(p);
   }
   for(const p of ['max-height','flex'])canvas.style.removeProperty(p);
-  /* 直向遊戲畫面改為真正貼齊手機可用寬度，不再縮成置中的小畫布；保留 16:9 世界比例避免地圖與角色變形。 */
-  if(canvas.width!==900||canvas.height!==506){canvas.width=900;canvas.height=506;}
+  /* 直向畫布加高至 900×700，鏡頭拉遠以完整顯示氣球時裝。 */
+  if(canvas.width!==900||canvas.height!==700){canvas.width=900;canvas.height=700;}
   canvas.style.setProperty('width','100vw','important');
   canvas.style.setProperty('height','auto','important');
   canvas.style.setProperty('max-width','100vw','important');
   canvas.style.setProperty('margin','0','important');
-  canvas.style.setProperty('aspect-ratio','16 / 9','important');
+  canvas.style.setProperty('aspect-ratio','9 / 7','important');
   if(worldCanvasFrame){
    worldCanvasFrame.style.setProperty('width','100vw','important');
    worldCanvasFrame.style.setProperty('max-width','100vw','important');
