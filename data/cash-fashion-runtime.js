@@ -114,25 +114,6 @@ function createMountPreview(){
   if(!item||item.mountKind!=="mount"||!item.mountSpriteId){runtime.pause();const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);return;}
   const mountItemId=String(item.wzId||"").replace(/^0+/,"");const saddle=mountRows.find(x=>x.kind==="saddle"&&(x.actions||[]).includes(mountItemId));runtime.setMount(item.mountSpriteId,mountItemId);runtime.setSaddle(saddle?.spriteId||"");runtime.setAction("stand1");runtime.play();
  }};
- let mapSeatBlend=null,mapSeatMountKey="";
- window.MapleForestMapMount={
-  isEquipped(){const equipped=window.MapleForestFashion?.getState?.()?.equipped||{};const item=equipped.mount?window.MapleForestFashion?.getItem?.(equipped.mount):null;return !!(item&&item.mountKind==="mount"&&item.mountSpriteId);},
-  draw(ctx,x,y,face=1,action="stand1"){
-   const equipped=window.MapleForestFashion?.getState?.()?.equipped||{},item=equipped.mount?window.MapleForestFashion?.getItem?.(equipped.mount):null;
-   if(!item||item.mountKind!=="mount"||!item.mountSpriteId){mapSeatBlend=null;mapSeatMountKey="";return null;}
-   runtime.setAction(action);
-   const stableBounds=runtime.getStableBounds?.()||runtime.getBounds();if(!stableBounds)return null;
-   // 攀爬姿勢的原始 WZ 外框可能遠高於站立姿勢；僅在梯子／繩索動作使用該動作完整外框計算縮放，避免坐騎被畫布邊界裁切。一般動作仍維持穩定比例。
-   const bounds=(action==="ladder"||action==="rope")?(runtime.getActionBounds?.(action)||stableBounds):stableBounds;
-   const scale=Math.min(1.8,100/Math.max(1,bounds.height));
-   const drawn=runtime.drawAt(ctx,x,y,scale,face);
-   if(!drawn)return null;
-   const seat=runtime.getSeatAnchor(),mountKey=String(equipped.mount)+":"+String(item.wzId||item.mountSpriteId);
-   if(!mapSeatBlend||mapSeatMountKey!==mountKey){mapSeatBlend={x:seat.x,y:seat.y};mapSeatMountKey=mountKey;}
-   else{mapSeatBlend.x+=(seat.x-mapSeatBlend.x)*0.28;mapSeatBlend.y+=(seat.y-mapSeatBlend.y)*0.28;}
-   return {x:(face<0?-mapSeatBlend.x:mapSeatBlend.x)*scale,y:mapSeatBlend.y*scale,scale};
-  }
- };
  runtime.init().then(()=>window.MapleForestMountPreview.sync()).catch(e=>console.warn("[MountPreview] init failed",e));
 }
 function createUI(){
