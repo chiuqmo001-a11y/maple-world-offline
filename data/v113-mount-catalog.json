@@ -1,13 +1,20 @@
 {
   "sourceVersion": 113,
+  "decryptionProfile": "EMS",
   "mountCount": 27,
   "saddleCount": 20,
+  "source": "Character.wz / TamingMob.wz / Item.wz / String.wz; original WZ extraction",
+  "assetsExported": true,
+  "assetsInRepository": false,
+  "animationStatus": "exported-to-download-archive; not yet deployed to repository or runtime",
   "items": [
     {
       "itemId": "1902000",
       "name": "野豬",
       "kind": "mount",
       "spriteId": "01902000",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -27,6 +34,8 @@
       "name": "銀色鬃毛",
       "kind": "mount",
       "spriteId": "01902001",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -46,9 +55,13 @@
       "name": "馬鞍",
       "kind": "saddle",
       "spriteId": "01912000",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
-        "1902000"
+        "1902000",
+        "1902001",
+        "1902002"
       ]
     },
     {
@@ -56,6 +69,8 @@
       "name": "Red Draco",
       "kind": "mount",
       "spriteId": "01902002",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -75,6 +90,8 @@
       "name": "青蛙",
       "kind": "mount",
       "spriteId": "01902008",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -94,6 +111,8 @@
       "name": "鴕鳥",
       "kind": "mount",
       "spriteId": "01902009",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -113,8 +132,11 @@
       "name": "青蛙專屬馬鞍",
       "kind": "saddle",
       "spriteId": "01912003",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902008"
       ]
     },
     {
@@ -122,8 +144,11 @@
       "name": "鴕鳥專屬馬鞍",
       "kind": "saddle",
       "spriteId": "01912004",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902009"
       ]
     },
     {
@@ -131,6 +156,8 @@
       "name": "烏龜",
       "kind": "mount",
       "spriteId": "01902011",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -150,8 +177,11 @@
       "name": "烏龜馬鞍",
       "kind": "saddle",
       "spriteId": "01912007",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902011"
       ]
     },
     {
@@ -159,6 +189,8 @@
       "name": "提提阿那",
       "kind": "mount",
       "spriteId": "01902005",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -178,6 +210,8 @@
       "name": "提提歐",
       "kind": "mount",
       "spriteId": "01902006",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -197,6 +231,8 @@
       "name": "神鳥",
       "kind": "mount",
       "spriteId": "01902007",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -216,6 +252,8 @@
       "name": "青蛙",
       "kind": "mount",
       "spriteId": "01902010",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -235,8 +273,13 @@
       "name": "馬鞍",
       "kind": "saddle",
       "spriteId": "01912005",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902006",
+        "1902005",
+        "1902007"
       ]
     },
     {
@@ -244,8 +287,11 @@
       "name": "青蛙馬鞍",
       "kind": "saddle",
       "spriteId": "01912006",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902010"
       ]
     },
     {
@@ -253,6 +299,8 @@
       "name": "雪吉拉騎寵",
       "kind": "mount",
       "spriteId": "01902012",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -272,8 +320,11 @@
       "name": "雪吉拉馬鞍",
       "kind": "saddle",
       "spriteId": "01912008",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902012"
       ]
     },
     {
@@ -281,6 +332,8 @@
       "name": "鱷魚王",
       "kind": "mount",
       "spriteId": "01902019",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -300,8 +353,11 @@
       "name": "鱷魚王馬鞍",
       "kind": "saddle",
       "spriteId": "01912012",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902019"
       ]
     },
     {
@@ -309,6 +365,8 @@
       "name": "momo熊熱氣球",
       "kind": "mount",
       "spriteId": "01902020",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -328,6 +386,8 @@
       "name": "變形金剛",
       "kind": "mount",
       "spriteId": "01902021",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -347,8 +407,11 @@
       "name": "momo熊熱氣球馬鞍",
       "kind": "saddle",
       "spriteId": "01912013",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902020"
       ]
     },
     {
@@ -356,8 +419,11 @@
       "name": "變形金剛馬鞍",
       "kind": "saddle",
       "spriteId": "01912014",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902021"
       ]
     },
     {
@@ -365,6 +431,8 @@
       "name": "小木馬",
       "kind": "mount",
       "spriteId": "01902004",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -384,8 +452,11 @@
       "name": "小木馬馬鞍",
       "kind": "saddle",
       "spriteId": "01912002",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902004"
       ]
     },
     {
@@ -393,6 +464,8 @@
       "name": "無辜水牛",
       "kind": "mount",
       "spriteId": "01902013",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -412,8 +485,11 @@
       "name": "水牛馬鞍",
       "kind": "saddle",
       "spriteId": "01912009",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902013"
       ]
     },
     {
@@ -421,6 +497,8 @@
       "name": "玩具坦克",
       "kind": "mount",
       "spriteId": "01902014",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -440,8 +518,11 @@
       "name": "玩具坦克馬鞍",
       "kind": "saddle",
       "spriteId": "01912010",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902014"
       ]
     },
     {
@@ -449,6 +530,8 @@
       "name": "颶風戰機",
       "kind": "mount",
       "spriteId": "01902023",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -468,8 +551,11 @@
       "name": "颶風戰機座椅",
       "kind": "saddle",
       "spriteId": "01912016",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902023"
       ]
     },
     {
@@ -477,6 +563,8 @@
       "name": "音速車",
       "kind": "mount",
       "spriteId": "01902022",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -496,8 +584,11 @@
       "name": "音速車座椅",
       "kind": "saddle",
       "spriteId": "01912015",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902022"
       ]
     },
     {
@@ -505,8 +596,11 @@
       "name": "粉紅迪歐車鑰匙",
       "kind": "saddle",
       "spriteId": "01912031",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902038"
       ]
     },
     {
@@ -514,8 +608,11 @@
       "name": "越野機車鑰匙",
       "kind": "saddle",
       "spriteId": "01912032",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902039"
       ]
     },
     {
@@ -523,6 +620,8 @@
       "name": "粉紅迪歐",
       "kind": "mount",
       "spriteId": "01902038",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -542,6 +641,8 @@
       "name": "越野機車",
       "kind": "mount",
       "spriteId": "01902039",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -561,6 +662,8 @@
       "name": "柳虎",
       "kind": "mount",
       "spriteId": "01902015",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -580,6 +683,8 @@
       "name": "柳虎",
       "kind": "mount",
       "spriteId": "01902016",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -599,6 +704,8 @@
       "name": "柳虎",
       "kind": "mount",
       "spriteId": "01902017",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -618,6 +725,8 @@
       "name": "柳虎",
       "kind": "mount",
       "spriteId": "01902018",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -637,8 +746,14 @@
       "name": "野狼馬鞍",
       "kind": "saddle",
       "spriteId": "01912011",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902015",
+        "1902016",
+        "1902017",
+        "1902018"
       ]
     },
     {
@@ -646,6 +761,8 @@
       "name": "F1賽車",
       "kind": "mount",
       "spriteId": "01902036",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
@@ -665,8 +782,11 @@
       "name": "F1賽車",
       "kind": "saddle",
       "spriteId": "01912029",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902036"
       ]
     },
     {
@@ -674,8 +794,11 @@
       "name": "狂暴的老虎座椅",
       "kind": "saddle",
       "spriteId": "01912038",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
-        "info"
+        "info",
+        "1902045"
       ]
     },
     {
@@ -683,6 +806,8 @@
       "name": "狂暴的老虎",
       "kind": "mount",
       "spriteId": "01902045",
+      "hasExportedSprites": true,
+      "repositorySpritePath": null,
       "actions": [
         "info",
         "walk1",
