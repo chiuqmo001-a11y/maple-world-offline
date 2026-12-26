@@ -22,7 +22,7 @@ const slotFor=x=>{
 };
 const folder={Cap:"Cap",Coat:"Coat",Longcoat:"Longcoat",Pants:"Pants",Shoes:"Shoes",Glove:"Glove",Cape:"Cape",Shield:"Shield",Accessory:"Accessory",Ring:"Ring",Weapon:"Weapon"};
 const cache=new Map();
-let catalog=[],state={owned:[],equipped:{}},activeChar="";
+let catalog=[],mountRows=[],mountById=new Map(),state={owned:[],equipped:{}},activeChar="";
 const $=id=>document.getElementById(id);
 function charKey(){return String($("charName")?.value||$("creatorName")?.value||"default").trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff_-]/g,"_")||"default";}
 function save(){try{localStorage.setItem("mapleforest:fashion:v1:"+charKey(),JSON.stringify(state));}catch(e){console.warn("[Fashion] save failed",e);}}
@@ -34,10 +34,10 @@ function buildRecords(data){
  const rows=Array.isArray(data?.items)?data.items:[];
  catalog=rows.map(src=>{
   const wz=String(src.item_id||"");if(!wz)return null;
-  const c=String(src.category||"");if(c==="PetEquip")return null;const slot=slotFor(src),isRingEffect=c==="Weapon"&&String(src.islot||"")==="Ri";
+  const c=String(src.category||"");if(c==="PetEquip")return null;const mountInfo=mountById.get(wz.replace(/^0+/,""))||mountById.get(wz);const slot=mountInfo?(mountInfo.kind==="mount"?"mount":""):slotFor(src),isRingEffect=c==="Weapon"&&String(src.islot||"")==="Ri";
   const sf=folder[c]&& !isRingEffect?folder[c]:"";
   const spriteJsonPath=sf?"gear/"+sf+"/items/"+wz.padStart(8,"0")+".json":"";
-  return {id:"v113-cash-"+wz,wzId:wz,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:src.name||("時裝 "+wz),type:"fashion",category:"時裝",wzCategory:c,fashionRole:slot==="mount"?"mount":slot?"character-fashion":(c==="Hair"||c==="Face"?"creator-appearance":c==="PetEquip"?"pet-equipment":"unmapped"),slot, cash:1,isCash:true,islot:src.islot||"",vslot:src.vslot||"",spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:0,incMAD:0,incPDD:0,incMDD:0,incSTR:0,incDEX:0,incINT:0,incLUK:0};
+  return {id:"v113-cash-"+wz,wzId:wz,sourceId:wz.padStart(8,"0"),sourceVersion:"MSv113 EMS",name:mountInfo?.name||src.name||("時裝 "+wz),type:"fashion",category:"時裝",wzCategory:c,mountKind:mountInfo?.kind||"",mountSpriteId:mountInfo?.spriteId||"",mountActions:mountInfo?.actions||[],fashionRole:slot==="mount"?"mount":(mountInfo?.kind==="saddle"?"mount-accessory":slot?"character-fashion":(c==="Hair"||c==="Face"?"creator-appearance":c==="PetEquip"?"pet-equipment":"unmapped")),slot,cash:1,isCash:true,islot:src.islot||"",vslot:src.vslot||"",spriteJsonPath,spriteStatus:spriteJsonPath?"available":"catalog-only",incPAD:0,incMAD:0,incPDD:0,incMDD:0,incSTR:0,incDEX:0,incINT:0,incLUK:0};
  }).filter(Boolean);
  resources.fashion.splice(0,resources.fashion.length,...catalog);
  window.MAPLE_V113_FASHION_SPRITES={
@@ -69,7 +69,7 @@ function renderSlots(){
   card.append(el("span","slotname",s.label),el("span","itemname",item?.name||(s.id==="pet"?"尚無寵物本體資料":"未裝備")));
   if(item){const b=el("button","","卸下");b.type="button";b.onclick=()=>{const r=unequip(s.id);$("fashionStatus").textContent=r.message;};card.append(b);}
   if(s.id==="pet"&&!item)card.append(el("small","","暫時保留空欄。寵物本體到位後，另開獨立寵物專區；不匯入 PetEquip。"));
-  if(s.id==="mount"&&!item)card.append(el("small","","目前有 TamingMob 坐騎目錄資料，但尚未抽出角色圖層；素材補齊前此欄不可穿戴。"));
+  if(s.id==="mount"&&!item)card.append(el("small","","已整理 v113 原版坐騎目錄；騎乘動畫與角色組合尚在接入。"));
   grid.append(card);
  }
 }
@@ -82,9 +82,9 @@ function renderLists(){
  });
  const pageSize=60,pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);list.textContent="";
  for(const item of filtered.slice(page*pageSize,(page+1)*pageSize)){
-  const card=el("div","item");card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.slot||item.fashionRole)));
+  const card=el("div","item");if(item.mountKind==="mount"){const preview=el("div","mount-catalog-preview","坐騎素材已匯出");preview.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:34px;margin:0 0 6px;padding:4px 8px;border:1px solid #52685a;border-radius:6px;font-size:11px;color:#a9c8ae";card.append(preview);}card.append(el("b","",item.name),el("small","",item.wzCategory+"｜WZ "+item.wzId+"｜"+(item.mountKind==="saddle"?"馬鞍／坐騎配件":item.slot||item.fashionRole)));
   const b=el("button","",state.owned.includes(item.id)?"已收藏":"收藏到時裝衣櫃");b.type="button";b.disabled=state.owned.includes(item.id)||!item.slot||!item.spriteJsonPath;
-  if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(!item.spriteJsonPath){b.textContent="外觀素材待補";b.disabled=true;}
+  if(item.mountKind==="saddle"){b.textContent="坐騎配件資料";b.disabled=true;}else if(!item.slot){b.textContent=item.fashionRole==="creator-appearance"?"創角外觀分類":"非 13 格穿戴項目";b.disabled=true;}else if(!item.spriteJsonPath){b.textContent=item.mountKind==="mount"?"騎乘動畫接入中":"外觀素材待補";b.disabled=true;}
   b.onclick=()=>addToWardrobe(item.id);card.append(b);list.append(card);
  }
  $("fashionCatalogCount").textContent="可穿戴時裝 "+catalog.filter(x=>!!x.slot).length+" 筆｜符合條件 "+filtered.length+" 筆｜第 "+(page+1)+"/"+pages+" 頁";
@@ -129,7 +129,7 @@ function createUI(){
  button.addEventListener("click",()=>{document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));section.classList.add("active");button.classList.add("active");load();render();announceFashionState();});
 }
 function init(){
- fetch("data/v113-cash-fashion.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("時裝目錄 HTTP "+r.status);return r.json();}).then(data=>{buildRecords(data);createUI();load();render();announceFashionState();})
+ Promise.all([fetch("data/v113-cash-fashion.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("時裝目錄 HTTP "+r.status);return r.json();}),fetch("data/v113-mount-catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("坐騎目錄 HTTP "+r.status);return r.json();})]).then(([data,mountData])=>{mountRows=Array.isArray(mountData?.items)?mountData.items:[];mountById=new Map(mountRows.map(x=>[String(x.itemId),x]));buildRecords(data);createUI();load();render();announceFashionState();const info=window.MAPLE_V113_CATALOG_INFO||{};info.mounts=mountData.mountCount||0;info.saddles=mountData.saddleCount||0;info.mountCatalogStatus="loaded-v113";window.MAPLE_V113_CATALOG_INFO=info;})
  .catch(e=>{console.error("[Fashion] catalog load failed",e);});
  const name=$("charName");name?.addEventListener("change",()=>{load();render();announceFashionState();});
  window.addEventListener("mapleforest:character-created",()=>{load();render();announceFashionState();});
