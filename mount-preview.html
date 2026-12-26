@@ -10,7 +10,7 @@ h1{font-size:21px;margin:8px 0}.note{color:#aab6c7;font-size:13px;line-height:1.
 .panel{background:#1a2330;border:1px solid #354357;border-radius:14px;padding:14px;margin:12px 0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;font-size:12px;color:#aab6c7;margin-bottom:5px}
-select,button,input{width:100%;min-height:42px;border-radius:9px;border:1px solid #526176;background:#111a26;color:#f4f7fb;padding:8px;font-size:15px}
+select,button{width:100%;min-height:42px;border-radius:9px;border:1px solid #526176;background:#111a26;color:#f4f7fb;padding:8px;font-size:15px}
 button{background:#285c91;border:0;font-weight:650}.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
 .stage{height:360px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background-color:#263241;background-image:linear-gradient(45deg,#344252 25%,transparent 25%),linear-gradient(-45deg,#344252 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#344252 75%),linear-gradient(-45deg,transparent 75%,#344252 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
 canvas{width:min(100%,640px);height:320px;image-rendering:pixelated}
@@ -19,12 +19,9 @@ canvas{width:min(100%,640px);height:320px;image-rendering:pixelated}
 </style></head>
 <body>
 <h1>v113 原版坐騎動畫｜獨立測試區</h1>
-<div class="note">此頁只讀取原始坐騎圖集與影格座標，不修改角色繪圖核心、不穿戴到正式角色。確認定位與動作後，再接入時裝工坊的坐騎欄。</div>
+<div class="note">同一動作影格中的多個 imageFrame 會依序合成繪製，保留各自 WZ origin 定位。此頁只讀取坐騎圖集，不修改角色繪圖核心或正式裝備資料。</div>
 <section class="panel">
-<div class="controls">
-<div><label for="mount">坐騎</label><select id="mount"></select></div>
-<div><label for="action">動作</label><select id="action"></select></div>
-</div>
+<div class="controls"><div><label for="mount">坐騎</label><select id="mount"></select></div><div><label for="action">動作</label><select id="action"></select></div></div>
 <div class="row"><button id="play">暫停動畫</button><button id="restart">重新播放</button></div>
 <div class="stage"><canvas id="view" width="640" height="320"></canvas></div>
 <div class="status" id="status">載入坐騎資料中…</div>
@@ -33,32 +30,49 @@ canvas{width:min(100%,640px);height:320px;image-rendering:pixelated}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
 const manifestUrl='data/mount-atlas-manifest.json',catalogUrl='data/v113-mount-catalog.json';
-let manifest,catalog=[],mountId='',action='',frames=[],images=new Map(),index=0,playing=true,last=0,raf=0;
-const DEFAULT_FRAME_MS=120;
+let manifest,catalog=[],mountId='',action='',groups=[],images=new Map(),index=0,playing=true,last=0,raf=0;
+const DEFAULT_FRAME_MS=120,SCALE=3,ANCHOR_X=320,GROUND_Y=250;
 function setStatus(t){$('status').textContent=t;}
 function getMount(){return manifest.mounts[mountId];}
-function actionsFor(m){return [...new Set(m.frames.map(f=>f.action))];}
-function loadImage(id){if(!images.has(id)){const im=new Image();im.src='assets/mounts/atlases/'+id+'.png';images.set(id,im);}return images.get(id);}
-function fitCanvas(){const dpr=Math.min(2,window.devicePixelRatio||1),w=640,h=320;if(canvas.width!==w*dpr||canvas.height!==h*dpr){canvas.width=w*dpr;canvas.height=h*dpr;}ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
-function selectMount(){mountId=$('mount').value;const m=getMount();$('action').textContent='';for(const a of actionsFor(m)){const o=document.createElement('option');o.value=a;o.textContent=a;$('action').append(o);}action=$('action').value;selectAction();}
-function selectAction(){action=$('action').value;frames=getMount().frames.filter(f=>f.action===action);index=0;loadImage(mountId);draw();setStatus('坐騎 WZ '+mountId+'｜動作 '+action+'｜'+frames.length+' 格｜影格間隔 '+DEFAULT_FRAME_MS+'ms（原始 delay 未提供，使用測試預設值）。');}
-function draw(){
- ctx.clearRect(0,0,640,320);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(20,250);ctx.lineTo(620,250);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='12px sans-serif';ctx.fillText('地面基準線',24,270);ctx.strokeStyle='rgba(255,210,90,.55)';ctx.beginPath();ctx.moveTo(320,30);ctx.lineTo(320,290);ctx.stroke();
- const f=frames[index];if(!f)return;const im=loadImage(mountId);if(!im.complete||!im.naturalWidth){im.onload=draw;return;}
- const scale=3,dx=320-f.origin.x*scale,dy=250-f.origin.y*scale;
- ctx.imageSmoothingEnabled=false;ctx.drawImage(im,f.rect.x,f.rect.y,f.rect.w,f.rect.h,dx,dy,f.rect.w*scale,f.rect.h*scale);
- ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.arc(320,250,3,0,Math.PI*2);ctx.fill();
+function loadImage(id){if(!images.has(id)){const im=new Image();im.src='assets/mounts/atlases/'+id+'.png';im.onload=draw;images.set(id,im);}return images.get(id);}
+function groupFrames(rows){
+ const by=new Map();
+ for(const f of rows){const k=Number(f.actionFrame)||0;if(!by.has(k))by.set(k,[]);by.get(k).push(f);}
+ return [...by.entries()].sort((a,b)=>a[0]-b[0]).map(([frame,parts])=>({frame,parts:parts.sort((a,b)=>String(a.imageFrame).localeCompare(String(b.imageFrame),undefined,{numeric:true}))}));
 }
-function tick(t){if(playing&&frames.length&&t-last>=DEFAULT_FRAME_MS){last=t;index=(index+1)%frames.length;draw();}raf=requestAnimationFrame(tick);}
+function selectMount(){
+ mountId=$('mount').value;const m=getMount();$('action').replaceChildren();
+ for(const a of [...new Set(m.frames.map(f=>f.action))]){const o=document.createElement('option');o.value=a;o.textContent=a;$('action').append(o);}
+ selectAction();
+}
+function selectAction(){
+ action=$('action').value;groups=groupFrames(getMount().frames.filter(f=>f.action===action));index=0;loadImage(mountId);draw();
+ const layerCount=Math.max(0,...groups.map(g=>g.parts.length));
+ setStatus('坐騎 WZ '+mountId+'｜動作 '+action+'｜'+groups.length+' 個動畫影格｜每格最多 '+layerCount+' 個圖層｜'+DEFAULT_FRAME_MS+'ms（原始 delay 未提供，使用測試預設值）。');
+}
+function draw(){
+ ctx.clearRect(0,0,640,320);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(20,GROUND_Y);ctx.lineTo(620,GROUND_Y);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='12px sans-serif';ctx.fillText('地面基準線',24,GROUND_Y+20);ctx.strokeStyle='rgba(255,210,90,.55)';ctx.beginPath();ctx.moveTo(ANCHOR_X,30);ctx.lineTo(ANCHOR_X,290);ctx.stroke();
+ const g=groups[index];if(!g)return;const im=loadImage(mountId);if(!im.complete||!im.naturalWidth)return;
+ ctx.imageSmoothingEnabled=false;
+ for(const f of g.parts){
+  const dx=ANCHOR_X-f.origin.x*SCALE,dy=GROUND_Y-f.origin.y*SCALE;
+  ctx.drawImage(im,f.rect.x,f.rect.y,f.rect.w,f.rect.h,dx,dy,f.rect.w*SCALE,f.rect.h*SCALE);
+ }
+ ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.arc(ANCHOR_X,GROUND_Y,3,0,Math.PI*2);ctx.fill();
+}
+function tick(t){if(playing&&groups.length&&t-last>=DEFAULT_FRAME_MS){last=t;index=(index+1)%groups.length;draw();}raf=requestAnimationFrame(tick);}
 $('mount').addEventListener('change',selectMount);$('action').addEventListener('change',selectAction);
 $('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'暫停動畫':'播放動畫';});
 $('restart').addEventListener('click',()=>{index=0;last=0;draw();});
-Promise.all([fetch(manifestUrl).then(r=>{if(!r.ok)throw Error('manifest HTTP '+r.status);return r.json();}),fetch(catalogUrl).then(r=>{if(!r.ok)throw Error('catalog HTTP '+r.status);return r.json();})]).then(([m,c])=>{
+Promise.all([
+ fetch(manifestUrl).then(r=>{if(!r.ok)throw Error('manifest HTTP '+r.status);return r.json();}),
+ fetch(catalogUrl).then(r=>{if(!r.ok)throw Error('catalog HTTP '+r.status);return r.json();})
+]).then(([m,c])=>{
  manifest=m;catalog=c.items||[];const names=new Map(catalog.filter(x=>x.kind==='mount').map(x=>[x.spriteId,x.name]));
  for(const id of Object.keys(manifest.mounts)){const o=document.createElement('option');o.value=id;o.textContent=(names.get(id)||id)+'（'+id+'）';$('mount').append(o);}
- if(!$('mount').options.length)throw Error('manifest 中沒有坐騎');selectMount();fitCanvas();if(!raf)raf=requestAnimationFrame(tick);
-}).catch(e=>setStatus('載入失敗：'+e.message+'。請確認此頁由 GitHub Pages 開啟，且素材已部署。'));
-window.addEventListener('resize',fitCanvas);
+ if(!$('mount').options.length)throw Error('manifest 中沒有坐騎');selectMount();if(!raf)raf=requestAnimationFrame(tick);
+}).catch(e=>setStatus('載入失敗：'+e.message+'。請確認 GitHub Pages 素材路徑。'));
+window.addEventListener('resize',draw);
 })();
 </script></body></html>
