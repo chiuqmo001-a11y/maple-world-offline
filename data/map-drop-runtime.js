@@ -14,19 +14,20 @@ function iconInfo(itemId,item){
   if(!cached){
    cached={loading:true,info:null};iconMeta.set(key,cached);
    if(!window.MapleForestWZIconIndexPromise)window.MapleForestWZIconIndexPromise=fetch("data/ems113-wz-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_WZ_ICON_INDEX=index;return index;});
+   const loadCharacterGearIcon=()=>{
+    if(source!=="Character.wz"||!meta.iconJsonPath||meta.assetIndexPresent===false){cached.loading=false;cached.failed=true;return;}
+    fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
+     const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),icon=data.icons?.icon,atlas=data.atlas||{};
+     if(actual!==expected||!icon?.url||!icon?.srcRect||!atlas.url)throw new Error("WZ icon ID mismatch");
+     cached.info={url:atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
+    }).catch(()=>{cached.loading=false;cached.failed=true;});
+   };
    window.MapleForestWZIconIndexPromise.then(index=>{
     const entry=index?.[group]?.[category+"/"+raw];
-    if(entry)cached.info={url:entry.file,rect:{x:entry.x,y:entry.y,w:32,h:32},atlasWidth:256,atlasHeight:256};
-    cached.loading=false;
-   }).catch(()=>{
-    if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false){
-     fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
-      const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),icon=data.icons?.icon,atlas=data.atlas||{};
-      if(actual!==expected||!icon?.url||!icon?.srcRect||!atlas.url)throw new Error("WZ icon ID mismatch");
-      cached.info={url:atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
-     }).catch(()=>{cached.loading=false;cached.failed=true;});
-    }else{cached.loading=false;cached.failed=true;}
-   });
+    if(entry){cached.info={url:entry.file,rect:{x:entry.x,y:entry.y,w:32,h:32},atlasWidth:256,atlasHeight:256};cached.loading=false;}
+    else if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadCharacterGearIcon();
+    else{cached.loading=false;cached.failed=true;}
+   }).catch(()=>loadCharacterGearIcon());
   }
   return cached.info;
  }
