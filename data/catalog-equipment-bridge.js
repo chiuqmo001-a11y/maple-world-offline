@@ -76,7 +76,7 @@ function renderWzItems(){
  if(counts){counts.textContent="";for(const [label,value] of [["EMS 113 道具圖鑑",rows.length],["符合條件",filtered.length],["已析出圖示",Object.keys(index).length]]){const c=document.createElement("div");c.className="stat";c.textContent=label+"："+Number(value).toLocaleString();counts.append(c);}}
  if(!visible.length){list.textContent="沒有符合條件的道具。";if(status)status.textContent="請調整搜尋條件。";return;}
  for(const src of visible){
-  const id=String(src.id||src.sourceId||""),cat=String(src.category||""),entry=index[cat+"/"+id],card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
+  const id=String(src.id||src.sourceId||""),cat=String(src.category||""),iconId=id.replace(/\D/g,"").padStart(8,"0"),entry=index[cat+"/"+iconId],card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
   const icon=document.createElement("div");icon.className="catalog-wz-item-icon";icon.style.cssText="width:38px;height:38px;flex:0 0 38px;border:1px solid #536b5c;border-radius:7px;background:#101b17 center center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#9ca99f;font-size:9px";
   if(entry){icon.style.backgroundImage='url("'+entry.file+'")';icon.style.backgroundSize="256px 256px";icon.style.backgroundPosition="-"+entry.x+"px -"+entry.y+"px";icon.style.imageRendering="pixelated";}else{icon.textContent="缺圖";icon.title="此筆原始 WZ ID 沒有析出 info/icon";}
   const content=document.createElement("div");content.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px";
