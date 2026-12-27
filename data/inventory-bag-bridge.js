@@ -40,9 +40,10 @@ function loadLegacyGearIcon(key,meta,host){
  if(!cached){
   cached={loading:true,info:null};iconCache.set(key,cached);
   fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(d=>{
-   const actual=String(d.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),icon=d.icons?.icon,atlas=d.atlas||{};
+   const actual=String(d.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),atlas=d.atlas||{};
+   const icon=[d.icons?.icon,d.icons?.iconRaw].find(value=>value?.srcRect);
    if(actual!==expected||!icon?.srcRect||!atlas.url)throw new Error("WZ item ID mismatch");
-   cached.info={url:atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
+   cached.info={url:icon.url||atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
    document.querySelectorAll('[data-item-id="'+CSS.escape(key)+'"] .mf-bag-icon').forEach(el=>applyIcon(el,cached.info));
   }).catch(()=>{cached.loading=false;cached.failed=true;});
  }
