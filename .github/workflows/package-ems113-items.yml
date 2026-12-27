@@ -120,7 +120,7 @@ jobs:
           if(!drop.supported) throw new Error('Monster drop integration test failed: '+JSON.stringify(drop));
           if(drop.picked<2||drop.remaining!==0) throw new Error('Item and meso auto pickup failed: '+JSON.stringify(drop));
           if(drop.goldAfter-drop.goldBefore!==123) throw new Error('Meso wallet credit failed: '+JSON.stringify(drop));
-          const multiDrop=await page.evaluate(()=>{
+          const multiDrop=await page.evaluate(async()=>{
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
             const candidates=mobs.filter(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{
