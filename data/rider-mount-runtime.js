@@ -1,6 +1,6 @@
 /* MapleWorld V113 rider pose + mount anchor bridge. */
 (()=>{'use strict';
-const BODY=window.MAPLE_MAP_BODY_ACTIONS||(window.MAPLE_MAP_BODY_ACTIONS={});
+const BODY=window.MAPLE_MAP_BODY_ACTIONS;
 const BODY_PNG='assets/character-rider/v113-sit-body.png';
 const ARM_PNG='assets/character-rider/v113-sit-arm.png';
 if(!BODY?.actions){console.warn('[RiderMount] MAPLE_MAP_BODY_ACTIONS unavailable');return;}
@@ -37,7 +37,8 @@ function showDiagnostic(data){
  const fmt=p=>p?('('+Number(p.x).toFixed(2)+', '+Number(p.y).toFixed(2)+')'):'未取得';
  diagnosticPanel.textContent='坐騎錨點診斷｜'+(data.spriteId||'mount')+'\n人物坐下錨點：'+fmt(data.riderLocal)+'\n人物錨點畫面座標：'+fmt(data.riderWorld)+'\n坐騎目標錨點：'+fmt(data.mountWorld)+'\n兩點差距：'+fmt(data.delta)+'\n縮放：'+data.scale.toFixed(3)+'｜面向：'+(data.face<0?'左':'右');
 }
-if(window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC){diagnosticPanel=document.createElement('div');diagnosticPanel.id='mapleMountAnchorDiagnostic';Object.assign(diagnosticPanel.style,{position:'fixed',right:'8px',top:'90px',zIndex:'999999',background:'rgba(0,0,0,.92)',color:'#fff',padding:'10px 12px',font:'12px/1.5 monospace',border:'2px solid #ffd54a',borderRadius:'8px',maxWidth:'calc(100vw - 24px)',whiteSpace:'pre-wrap',pointerEvents:'none'});diagnosticPanel.textContent='坐騎錨點診斷已啟動\n等待人物騎乘坐騎…';document.body.appendChild(diagnosticPanel);}\nfunction getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1,renderScale){
+if(window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC){diagnosticPanel=document.createElement('div');diagnosticPanel.id='mapleMountAnchorDiagnostic';Object.assign(diagnosticPanel.style,{position:'fixed',right:'8px',top:'90px',zIndex:'999999',background:'rgba(0,0,0,.92)',color:'#fff',padding:'10px 12px',font:'12px/1.5 monospace',border:'2px solid #ffd54a',borderRadius:'8px',maxWidth:'calc(100vw - 24px)',whiteSpace:'pre-wrap',pointerEvents:'none'});diagnosticPanel.textContent='坐騎錨點診斷已啟動\n等待人物騎乘坐騎…';document.body.appendChild(diagnosticPanel);}
+function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1,renderScale){
  if(!mounted||!ride)return {x:Number(ride?.x)||0,y:Number(ride?.y)||0};
  const sh=Math.max(1,Number(sourceHeight)||Number(canvas?.height)||1),scale=Number.isFinite(Number(renderScale))&&Number(renderScale)>0?Number(renderScale):Math.max(0,Number(displayHeight)||100)/sh;
  const ax=Number(canvas?.dataset?.mapRiderAnchorX),ay=Number(canvas?.dataset?.mapRiderAnchorY);
