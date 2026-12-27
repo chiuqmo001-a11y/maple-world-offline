@@ -4421,10 +4421,11 @@ function drawScene(){
    const rx=face<0?riderX+pw/2-ax*scale:riderX-pw/2+ax*scale;
    const ry=py+ay*scale;
    const mx=x+Number(ride.x||0),my=y+Number(ride.y||0);
-   window.__mountActualDiagnostic={id:ride.spriteId||ride.itemId,rider:valid?{x:rx,y:ry}:null,mount:{x:mx,y:my},rawSeat:ride.seatAnchor||null,avatarDataset:{...avatar.dataset},scale,face};
+   const key=String(ride.spriteId||ride.itemId), offsets=window.__mountTouchOffsets||(window.__mountTouchOffsets={}), off=offsets[key]||{x:0,y:0};
+   window.__mountActualDiagnostic={id:key,rider:valid?{x:rx,y:ry}:null,mount:{x:mx,y:my},adjusted:{x:mx+off.x,y:my+off.y},offset:{...off},rawSeat:ride.seatAnchor||null,avatarDataset:{...avatar.dataset},scale,face,matrix:ctx.getTransform(),canvas};
    if(window.__mountDiagnosticVisible){
     const cross=(cx,cy,color)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2/WORLD_ZOOM;ctx.beginPath();ctx.moveTo(cx-10,cy);ctx.lineTo(cx+10,cy);ctx.moveTo(cx,cy-10);ctx.lineTo(cx,cy+10);ctx.stroke();ctx.restore();};
-    cross(mx,my,'#ff3030');if(valid)cross(rx,ry,'#00ffff');
+    cross(mx,my,'#ff3030');cross(mx+off.x,my+off.y,'#ffe000');if(valid)cross(rx,ry,'#00ffff');
    }
   }else{window.__mountActualDiagnostic=null;}
   ctx.restore();
@@ -4783,18 +4784,49 @@ last=0;raf=requestAnimationFrame(step);
     panel.id='mountAnchorDebugFallback';
     panel.style.cssText='position:fixed;right:12px;bottom:65px;z-index:2147483647;background:#111;color:white;border:2px solid #ffd54a;border-radius:8px;padding:12px;font:14px/1.5 monospace;white-space:pre-wrap;max-width:85vw;pointer-events:none;';
     panel.hidden=true;
+    var marker=document.createElement('div');
+    marker.id='mountTouchAnchorMarker';
+    marker.style.cssText='position:fixed;width:44px;height:44px;display:none;z-index:2147483646;touch-action:none;pointer-events:auto;cursor:move;transform:translate(-50%,-50%);border:2px solid #ffe000;border-radius:50%;box-sizing:border-box;background:transparent;';
+    marker.innerHTML='<span style="position:absolute;left:20px;top:0;width:2px;height:40px;background:#ffe000;pointer-events:none"></span><span style="position:absolute;left:0;top:20px;width:40px;height:2px;background:#ffe000;pointer-events:none"></span>';
+    document.body.appendChild(marker);
+    var drag=null;
+    function place(){
+      var d=window.__mountActualDiagnostic;
+      if(panel.hidden||!d||!d.matrix||!d.canvas){marker.style.display='none';return;}
+      var m=d.matrix,p=d.adjusted||d.mount,rect=d.canvas.getBoundingClientRect();
+      var px=m.a*p.x+m.c*p.y+m.e,py=m.b*p.x+m.d*p.y+m.f;
+      marker.style.display='block';marker.style.left=(rect.left+px*rect.width/d.canvas.width)+'px';marker.style.top=(rect.top+py*rect.height/d.canvas.height)+'px';
+    }
+    marker.addEventListener('pointerdown',function(e){
+      var d=window.__mountActualDiagnostic;if(!d)return;
+      e.preventDefault();e.stopPropagation();
+      drag={id:d.id,x:e.clientX,y:e.clientY,ox:d.offset.x,oy:d.offset.y};
+      marker.setPointerCapture(e.pointerId);
+    });
+    marker.addEventListener('pointermove',function(e){
+      if(!drag)return;var d=window.__mountActualDiagnostic;if(!d||d.id!==drag.id)return;
+      e.preventDefault();e.stopPropagation();
+      var m=d.matrix,rect=d.canvas.getBoundingClientRect(),det=m.a*m.d-m.b*m.c;
+      if(!det||!rect.width||!rect.height)return;
+      var sx=(e.clientX-drag.x)*d.canvas.width/rect.width,sy=(e.clientY-drag.y)*d.canvas.height/rect.height;
+      var dx=(m.d*sx-m.c*sy)/det,dy=(-m.b*sx+m.a*sy)/det;
+      window.__mountTouchOffsets[drag.id]={x:Math.round((drag.ox+dx)*10)/10,y:Math.round((drag.oy+dy)*10)/10};
+      place();
+    });
+    function stop(e){if(drag){e.preventDefault();e.stopPropagation();drag=null;}}
+    marker.addEventListener('pointerup',stop);marker.addEventListener('pointercancel',stop);marker.addEventListener('lostpointercapture',function(){drag=null;});
     function refresh(){
       window.__mountDiagnosticVisible=!panel.hidden;
       var api=window.MapleMountAnchorDiagnostic;
       var d=window.__mountActualDiagnostic;
-      if(d){panel.textContent='坐騎 '+d.id+'\\n紅：坐騎錨點 '+JSON.stringify(d.mount)+'\\n藍：人物錨點 '+JSON.stringify(d.rider)+'\\n原始坐騎錨點 '+JSON.stringify(d.rawSeat)+'\\n人物資料 '+JSON.stringify(d.avatarDataset);return;}
+      if(d){panel.textContent='坐騎 '+d.id+'\n拖曳黃色十字到正確位置\n修正量 x='+d.offset.x+' y='+d.offset.y+'\n紅：原坐騎錨點 '+JSON.stringify(d.mount)+'\n黃：調整後 '+JSON.stringify(d.adjusted)+'\n藍：人物錨點 '+JSON.stringify(d.rider);return;}
       if(d){panel.textContent='坐騎 '+(d.spriteId||'未知')+'\n人物 '+JSON.stringify(d.riderWorld)+'\n坐騎 '+JSON.stringify(d.mountWorld)+'\n差距 '+JSON.stringify(d.delta);}
       else{panel.textContent='錨點診斷已開啟\n'+(api?'等待人物騎上坐騎':'尚未取得診斷資料');}
     }
-    btn.addEventListener('click',function(){panel.hidden=!panel.hidden;if(!panel.hidden)refresh();});
+    btn.addEventListener('click',function(){panel.hidden=!panel.hidden;if(!panel.hidden)refresh();else marker.style.display='none';});
     document.body.appendChild(btn);document.body.appendChild(panel);
     if(new URLSearchParams(location.search).get('mountAnchorDebug')==='1'){panel.hidden=false;refresh();}
-    window.setInterval(function(){if(!panel.hidden)refresh();},500);
+    window.setInterval(function(){if(!panel.hidden){refresh();place();}},80);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
