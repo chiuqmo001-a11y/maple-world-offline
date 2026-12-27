@@ -69,11 +69,11 @@ function renderWzItems(){
   const label=document.createElement("label");label.textContent="道具分類：";
   const select=document.createElement("select");select.id="catalogWzCategory";select.style.cssText="min-width:145px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px";
   const all=document.createElement("option");all.value="all";all.textContent="全部道具";select.appendChild(all);
-  for(const c of ["Consume","Etc","Install","Cash","Pet","Special"]){const op=document.createElement("option");op.value=c;op.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具",Pet:"寵物道具",Special:"特殊道具"})[c];select.appendChild(op);}
+  for(const c of ["Consume","Etc","Install","Cash","Special"]){const op=document.createElement("option");op.value=c;op.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具",Pet:"寵物道具",Special:"特殊道具"})[c];select.appendChild(op);}
   select.addEventListener("change",()=>{state.page=0;renderWzItems();});catBar.append(label,select);
   list.parentNode.insertBefore(catBar,list);
  }else catBar.hidden=false;
- if(counts){counts.textContent="";for(const [label,value] of [["EMS 113 道具圖鑑",rows.length],["符合條件",filtered.length],["已析出圖示",Object.keys(index).length]]){const c=document.createElement("div");c.className="stat";c.textContent=label+"："+Number(value).toLocaleString();counts.append(c);}}
+ if(counts){counts.textContent="";for(const [label,value] of [["EMS 113 一般道具圖鑑",rows.length],["符合條件",filtered.length],["已析出圖示",Object.keys(index).length]]){const c=document.createElement("div");c.className="stat";c.textContent=label+"："+Number(value).toLocaleString();counts.append(c);}}
  if(!visible.length){list.textContent="沒有符合條件的道具。";if(status)status.textContent="請調整搜尋條件。";return;}
  for(const src of visible){
   const id=String(src.id||src.sourceId||""),cat=String(src.category||""),iconId=id.replace(/\D/g,"").padStart(8,"0"),entry=index[cat+"/"+iconId],card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
