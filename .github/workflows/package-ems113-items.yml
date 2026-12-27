@@ -78,8 +78,11 @@ jobs:
             const item=created.find(x=>x.kind==='item');
             if(!item)return {supported:false,reason:'Selected monster produced no resolvable item drop',mob:mob.id};
             const beforePickup=ground.length;
+            const itemDef=(window.MAPLE_REBUILD_DATA?.resources?.items||[]).find(x=>String(x.id)===String(item.itemId));
+            const preflight=window.MapleForestInventory?.addItem?.(item.itemId,1,'自動撿取測試預檢');
+            const preflightRemove=preflight?.ok?window.MapleForestInventory?.removeItem?.(item.itemId,1):null;
             const picked=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
-            return {supported:true,mob:mob.id,itemId:item.itemId,created:created.length,beforePickup,picked,remaining:window.MapleForestMapDrops.getGround().length};
+            return {supported:true,mob:mob.id,itemId:item.itemId,itemX:item.x,itemY:item.y,itemDef:itemDef?{id:itemDef.id,name:itemDef.name,type:itemDef.type}:null,preflight,preflightRemove,created:created.length,beforePickup,picked,remaining:window.MapleForestMapDrops.getGround().length};
           });
           if(!drop.supported) throw new Error('Monster drop integration test failed: '+JSON.stringify(drop));
           if(drop.picked<1||drop.remaining>=drop.beforePickup) throw new Error('Auto pickup failed: '+JSON.stringify(drop));
