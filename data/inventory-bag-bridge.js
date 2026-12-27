@@ -60,7 +60,7 @@ function render(){
   const icon=document.createElement("span");icon.className="mf-bag-icon";icon.setAttribute("aria-hidden","true");icon.style.display="none";loadIcon(row.itemId,item,icon);
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
-  if(icon.style.display!=="none")entry.appendChild(icon);entry.append(title,meta);
+  entry.append(icon,title,meta);
   if(item?.type==="consumable"){
    const use=document.createElement("button");use.type="button";use.textContent="使用";
    use.addEventListener("click",e=>{e.stopPropagation();const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message||(result.ok?"使用成功":"使用失敗");render();});entry.appendChild(use);
