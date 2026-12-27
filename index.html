@@ -4825,6 +4825,21 @@ last=0;raf=requestAnimationFrame(step);
     }
     btn.addEventListener('click',function(){panel.hidden=!panel.hidden;if(!panel.hidden)refresh();else marker.style.display='none';});
     document.body.appendChild(btn);document.body.appendChild(panel);
+    var pad=document.createElement('div');
+    pad.id='mountTouchPadV2';
+    pad.style.cssText='position:fixed;left:12px;bottom:70px;width:150px;height:150px;z-index:2147483647;display:none;touch-action:none;pointer-events:auto;border:2px solid #ffe000;background:rgba(0,0,0,.75);border-radius:10px;color:white;';
+    var cross=document.createElement('div');
+    cross.style.cssText='position:absolute;left:75px;top:75px;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;';
+    cross.innerHTML='<span style="position:absolute;left:21px;top:0;width:3px;height:44px;background:#ffe000"></span><span style="position:absolute;left:0;top:21px;width:44px;height:3px;background:#ffe000"></span>';
+    pad.appendChild(cross);
+    var label=document.createElement('span');label.style.cssText='position:absolute;left:4px;top:4px;font:12px sans-serif;pointer-events:none';label.textContent='拖曳十字';pad.appendChild(label);
+    document.body.appendChild(pad);
+    var pd=null;
+    function padStart(e){e.preventDefault();e.stopPropagation();var d=window.__mountActualDiagnostic;pd={x:e.clientX,y:e.clientY,ox:d?.offset?.x||0,oy:d?.offset?.y||0,id:d?.id};pad.setPointerCapture?.(e.pointerId);}
+    function padMove(e){if(!pd)return;e.preventDefault();e.stopPropagation();var dx=e.clientX-pd.x,dy=e.clientY-pd.y;cross.style.transform='translate(calc(-50% + '+Math.max(-65,Math.min(65,dx))+'px),calc(-50% + '+Math.max(-65,Math.min(65,dy))+'px))';var d=window.__mountActualDiagnostic;if(!d||d.id!==pd.id){label.textContent='尚未偵測坐騎';return;}var m=d.matrix,rect=d.canvas.getBoundingClientRect(),det=m.a*m.d-m.b*m.c;if(!det||!rect.width||!rect.height)return;var sx=dx*d.canvas.width/rect.width,sy=dy*d.canvas.height/rect.height;window.__mountTouchOffsets=window.__mountTouchOffsets||{};window.__mountTouchOffsets[pd.id]={x:Math.round((pd.ox+(m.d*sx-m.c*sy)/det)*10)/10,y:Math.round((pd.oy+(-m.b*sx+m.a*sy)/det)*10)/10};label.textContent='X '+window.__mountTouchOffsets[pd.id].x+' Y '+window.__mountTouchOffsets[pd.id].y;}
+    function padStop(){pd=null;cross.style.transform='translate(-50%,-50%)';}
+    pad.addEventListener('pointerdown',padStart);pad.addEventListener('pointermove',padMove);pad.addEventListener('pointerup',padStop);pad.addEventListener('pointercancel',padStop);pad.addEventListener('lostpointercapture',padStop);
+    var oldRefresh=refresh;refresh=function(){oldRefresh();pad.style.display=panel.hidden?'none':'block';};
     if(new URLSearchParams(location.search).get('mountAnchorDebug')==='1'){panel.hidden=false;refresh();}
     window.setInterval(function(){if(!panel.hidden){refresh();place();}},80);
   }
