@@ -1,4 +1,5 @@
 name: Verify EMS113 item integration in game
+# Browser verification only; no generated distribution artifacts.
 on:
   push:
     branches:
