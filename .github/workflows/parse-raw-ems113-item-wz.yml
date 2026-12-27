@@ -1,0 +1,97 @@
+name: Parse raw EMS113 Item.wz icons
+
+on:
+  push:
+    branches:
+      - work/ems113-item-id-icon-audit
+    paths:
+      - ".github/workflows/parse-raw-ems113-item-wz.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/ems113-item-id-icon-audit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.1
+      - name: Install WZ parser
+        run: npm install --ignore-scripts --no-save libwz@0.1.1
+      - name: Parse EMS Item.wz and export only exact missing source IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports/raw-item-wz-icons
+          cat > /tmp/parse-item-wz.mjs <<'JS'
+          import fs from 'node:fs'
+          import path from 'node:path'
+          import { init, MapleVersion, ParseStatus, WzFile, WzCanvasProperty } from 'libwz'
+          const targets = [
+            '04270000','04270001','04270002','04270003','04270004','04270005',
+            '05000030','05000028','05000002','05000054','05000047','05000018','05000048','05000000'
+          ]
+          await init({ forceWasm: true })
+          const file = new WzFile('Item.wz', MapleVersion.EMS)
+          const status = file.parseWzFile()
+          if (status !== ParseStatus.SUCCESS) throw new Error('EMS Item.wz parse failed: '+status)
+          const root = file.getWzDirectory()
+          const lines = ['# Parsed raw EMS 113 Item.wz', '', '- Parser: libwz 0.1.1 WebAssembly', '- MapleVersion: EMS', '- Parse status: SUCCESS', '- Root: '+root.getName(), '', '## Root directories', '']
+          const found = new Map(targets.map(id=>[id,[]]))
+          const imageRows = []
+          function walk(dir, prefix='') {
+            for (const child of dir.wzDirectories()) {
+              lines.push('- Directory: `'+prefix+child.getName()+'`')
+              walk(child, prefix+child.getName()+'/')
+            }
+            for (const img of dir.wzImages()) {
+              const full = prefix+img.getName()
+              imageRows.push({img,full})
+              for (const id of targets) if (full.includes(id)) found.get(id).push({img,full})
+            }
+          }
+          walk(root)
+          lines.push('', '## Exact ID image nodes', '')
+          fs.mkdirSync('reports/raw-item-wz-icons',{recursive:true})
+          const exported=[]
+          for (const id of targets) {
+            const rows=found.get(id)
+            lines.push('### '+id, '')
+            if (!rows.length) { lines.push('- No exact image node path found.', ''); continue }
+            for (const row of rows) {
+              row.img.parseImage()
+              lines.push('- Image node: `'+row.full+'`')
+              for (const propPath of ['info/icon','info/iconRaw','icon','iconRaw']) {
+                const prop=row.img.getFromPath(propPath)
+                if (prop instanceof WzCanvasProperty) {
+                  const out='reports/raw-item-wz-icons/'+id+'-'+propPath.replaceAll('/','-')+'.png'
+                  const ok=prop.saveToFile(out)
+                  if(ok){exported.push({id,path:out,source:row.full+'/'+propPath});lines.push('- Exported original canvas: `'+out+'`')}
+                }
+              }
+            }
+            lines.push('')
+          }
+          lines.push('## Pet / Special path scan','')
+          for (const row of imageRows.filter(x=>/pet|special|maplepoint/i.test(x.full))) lines.push('- `'+row.full+'`')
+          lines.push('', '## Summary', '', '- Total image nodes: '+imageRows.length, '- Exact target nodes: '+[...found.values()].reduce((n,a)=>n+a.length,0), '- Exported original canvases: '+exported.length, '')
+          fs.writeFileSync('reports/ems113-raw-item-wz-parsed.md',lines.join('\n'))
+          fs.writeFileSync('reports/raw-item-wz-icons/index.json',JSON.stringify({source:'Raw EMS113 Item.wz parsed by libwz 0.1.1',exported},null,2))
+          console.log(lines.join('\n'))
+          file.close()
+          JS
+          node /tmp/parse-item-wz.mjs
+      - name: Add exact original icon files and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ems113-raw-item-wz-parsed.md reports/raw-item-wz-icons
+          if ! git diff --cached --quiet; then
+            git commit -m "Parse raw EMS113 Item.wz and export exact source icons"
+            git push origin work/ems113-item-id-icon-audit
+          fi
