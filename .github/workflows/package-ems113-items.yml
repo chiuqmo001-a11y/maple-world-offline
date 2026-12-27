@@ -56,15 +56,15 @@ jobs:
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
           await page.waitForFunction(()=>typeof window.MapleForestMapDrops?.auditDropTables==='function',{timeout:30000});
           const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTablesV2());
-          const expectedDropAudit={monsterCount:334,totalEntries:4879,uniqueIds:1368,resolvedItemWz:1024,resolvedEquipment:2916,excludedAmbiguous:694,excludedUnmatched:245,otherUnresolved:0};
+          const expectedDropAudit={monsterCount:334,totalEntries:4879,uniqueIds:1368,resolvedItemWz:1024,resolvedEquipment:2951,excludedAmbiguous:659,excludedUnmatched:245,otherUnresolved:0};
           for(const [key,value] of Object.entries(expectedDropAudit)) if(fullDropAudit[key]!==value) throw new Error('Full monster drop-table audit mismatch for '+key+': '+JSON.stringify(fullDropAudit));
-          const verifiedEquipmentAliases={'v113-item-238':'01002025','v113-item-643':'01060069','v113-item-882':'01051025','v113-item-1601':'01442008','v113-item-1477':'01312008'};
+          const verifiedEquipmentAliases={'v113-item-238':'01002025','v113-item-643':'01060069','v113-item-882':'01051025','v113-item-1601':'01442008','v113-item-1477':'01312008','v113-item-1459':'01402012','v113-item-1569':'01432007','v113-item-1769':'01382001','v113-item-1772':'01382006'};
           const dropCrosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
           for(const [legacyId,rawWzId] of Object.entries(verifiedEquipmentAliases)){const meta=dropCrosswalk[legacyId];if(meta?.source!=='Character.wz'||String(meta.rawWzId)!==rawWzId||meta.matchStatus!=='exact_curated')throw new Error('Verified Character.wz alias mismatch: '+legacyId+' '+JSON.stringify(meta));}
-          const expectedDropCategories={Etc:968,Consume:56,Coat:375,Pants:332,Weapon:601,Cap:462,Glove:287,Shoes:345,Accessory:122,Shield:88,Longcoat:241,Cape:63};
+          const expectedDropCategories={Etc:968,Consume:56,Coat:375,Pants:332,Weapon:636,Cap:462,Glove:287,Shoes:345,Accessory:122,Shield:88,Longcoat:241,Cape:63};
           for(const [category,count] of Object.entries(expectedDropCategories)) if(fullDropAudit.byCategory[category]!==count) throw new Error('Original monster drop table category distribution changed for '+category+': '+JSON.stringify(fullDropAudit));
           if(fullDropAudit.byCategory.Cash||fullDropAudit.byCategory.Install||fullDropAudit.byCategory.Pet||fullDropAudit.byCategory.PetEquip) throw new Error('Unsupported or pet category leaked into monster drop tables: '+JSON.stringify(fullDropAudit));
-          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==101||fullDropAudit.uniqueByStatus.resolvedEquipment!==986||fullDropAudit.uniqueByStatus.excludedAmbiguous!==162||fullDropAudit.uniqueByStatus.excludedUnmatched!==119) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==101||fullDropAudit.uniqueByStatus.resolvedEquipment!==990||fullDropAudit.uniqueByStatus.excludedAmbiguous!==158||fullDropAudit.uniqueByStatus.excludedUnmatched!==119) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
           await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
           await page.waitForFunction(()=>document.querySelector('#catalogWzCategory'),{timeout:30000});
@@ -249,7 +249,11 @@ jobs:
               {legacyId:'v113-item-643',raw:'01060069',category:'Pants'},
               {legacyId:'v113-item-882',raw:'01051025',category:'Longcoat'},
               {legacyId:'v113-item-1601',raw:'01442008',category:'Weapon'},
-              {legacyId:'v113-item-1477',raw:'01312008',category:'Weapon'}
+              {legacyId:'v113-item-1477',raw:'01312008',category:'Weapon'},
+              {legacyId:'v113-item-1459',raw:'01402012',category:'Weapon'},
+              {legacyId:'v113-item-1569',raw:'01432007',category:'Weapon'},
+              {legacyId:'v113-item-1769',raw:'01382001',category:'Weapon'},
+              {legacyId:'v113-item-1772',raw:'01382006',category:'Weapon'}
             ];
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const results=[];
