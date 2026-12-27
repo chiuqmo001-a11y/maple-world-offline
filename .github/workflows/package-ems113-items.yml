@@ -253,7 +253,7 @@ jobs:
                 else await new Promise(resolve=>setTimeout(resolve,100));
               }
               const removed=inventory.removeItem(item.id,1);
-              coverage.push({category,itemId:item.id,name:item.name||null,spriteJsonPath:item.spriteJsonPath,source,added:added.ok,removed:removed?.ok===true});
+              coverage.push({category,supported:true,itemId:item.id,name:item.name||null,spriteJsonPath:item.spriteJsonPath,source,added:added.ok,removed:removed?.ok===true});
             }
             return coverage;
           });
