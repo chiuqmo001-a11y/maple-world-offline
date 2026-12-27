@@ -48,6 +48,7 @@ jobs:
           const index=await page.evaluate(()=>({count:window.MAPLE_EMS113_ITEM_ICON_INDEX?.count,keys:Object.keys(window.MAPLE_EMS113_ITEM_ICON_INDEX?.item||{}).length,petRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).filter(x=>['Pet','PetEquip'].includes(x.category)).length,itemRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).length}));
           if(index.count!==5598||index.keys!==5598) throw new Error('Original EMS113 icon index count mismatch: '+JSON.stringify(index));
           if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
+          await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
           await page.waitForFunction(()=>document.querySelectorAll('#catalogList .catalog-wz-item-icon').length>0,{timeout:30000});
           const chosen=await page.evaluate(()=>{
