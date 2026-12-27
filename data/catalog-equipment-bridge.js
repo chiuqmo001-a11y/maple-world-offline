@@ -54,7 +54,7 @@ function loadCatalogIcon(src,host){
 function renderWzItems(){
  const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");if(!list)return;
  const rows=Array.isArray(window.MAPLE_V113_WZ_ITEM_CATALOG)?window.MAPLE_V113_WZ_ITEM_CATALOG:[];
- const index=window.MAPLE_EMS113_WZ_ICON_INDEX?.item||{};
+ const index=window.MAPLE_EMS113_ITEM_ICON_INDEX?.item||{};
  const query=state.query.trim().toLowerCase(),category=$("catalogWzCategory")?.value||"all";
  const filtered=rows.filter(src=>{
   if(category!=="all"&&String(src.category||"")!==category)return false;
@@ -78,7 +78,7 @@ function renderWzItems(){
  for(const src of visible){
   const id=String(src.id||src.sourceId||""),cat=String(src.category||""),iconId=id.replace(/\D/g,"").padStart(8,"0"),entry=index[cat+"/"+iconId],card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
   const icon=document.createElement("div");icon.className="catalog-wz-item-icon";icon.style.cssText="width:38px;height:38px;flex:0 0 38px;border:1px solid #536b5c;border-radius:7px;background:#101b17 center center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#9ca99f;font-size:9px";
-  if(entry){icon.style.backgroundImage='url("'+entry.file+'")';icon.style.backgroundSize="256px 256px";icon.style.backgroundPosition="-"+entry.x+"px -"+entry.y+"px";icon.style.imageRendering="pixelated";}else{icon.textContent="缺圖";icon.title="此筆原始 WZ ID 沒有析出 info/icon";}
+  if(entry){icon.style.backgroundImage='url("'+entry.file+'")';icon.style.backgroundSize="contain";icon.style.backgroundPosition="center";icon.style.backgroundRepeat="no-repeat";icon.style.imageRendering="pixelated";}else{icon.textContent="缺圖";icon.title="此筆原始 WZ ID 沒有對應的 EMS 113 Item.wz icon";}
   const content=document.createElement("div");content.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px";
   const title=document.createElement("b");title.textContent=String(src.name||("WZ "+id));
   const meta=document.createElement("small");meta.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具",Pet:"寵物道具",Special:"特殊道具"})[cat]||cat+"｜道具";
