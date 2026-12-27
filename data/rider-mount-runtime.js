@@ -1,6 +1,6 @@
 /* MapleWorld V113 rider pose + mount anchor bridge. */
 (()=>{'use strict';
-const BODY=window.MAPLE_MAP_BODY_ACTIONS;
+const BODY=window.MAPLE_MAP_BODY_ACTIONS||(window.MAPLE_MAP_BODY_ACTIONS={});
 const BODY_PNG='assets/character-rider/v113-sit-body.png';
 const ARM_PNG='assets/character-rider/v113-sit-arm.png';
 if(!BODY?.actions){console.warn('[RiderMount] MAPLE_MAP_BODY_ACTIONS unavailable');return;}
