@@ -259,7 +259,7 @@ jobs:
                 if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
                 else await new Promise(resolve=>setTimeout(resolve,100));
               }
-              coverage.push({category,mob:mob.id,itemId:item.itemId,name:item.name,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length});
+              coverage.push({category,supported:true,mob:mob.id,itemId:item.itemId,name:item.name,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length});
             }
             return coverage;
           });
