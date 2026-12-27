@@ -22,7 +22,7 @@ jobs:
           archive="$(find . -maxdepth 1 -type f -name 'MapleForest_EMS113_WZ_*.zip' -print -quit)"
           test -n "$archive"
           mkdir -p assets/wz-items-extracted
-          unzip -q "$archive" -d assets/wz-items-extracted
+          unzip -oq "$archive" -d assets/wz-items-extracted
           echo "Extracted archive: $archive"
           echo "Extracted files: $(find assets/wz-items-extracted -type f | wc -l)"
           python3 - <<'PY'
