@@ -199,7 +199,7 @@ jobs:
           });
           if(!equipmentDrop.supported||equipmentDrop.pickup<1||equipmentDrop.remaining!==0) throw new Error('Character.wz equipment ground drop/auto-pickup failed: '+JSON.stringify(equipmentDrop));
           if(!equipmentDrop.iconSources.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})) throw new Error('Equipment drop icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
-          if(!equipmentDrop.bagIconSource||!(()=>{try{const u=new URL(equipmentDrop.bagIconSource);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})()) throw new Error('Picked-up equipment backpack icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
+          if(!equipmentDrop.bagIconSource||!(()=>{try{const u=new URL(equipmentDrop.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})()) throw new Error('Picked-up equipment backpack icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
           console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,stackTest},null,2));
           await browser.close();
