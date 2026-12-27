@@ -106,7 +106,33 @@ jobs:
           if(!drop.supported) throw new Error('Monster drop integration test failed: '+JSON.stringify(drop));
           if(drop.picked<2||drop.remaining!==0) throw new Error('Item and meso auto pickup failed: '+JSON.stringify(drop));
           if(drop.goldAfter-drop.goldBefore!==123) throw new Error('Meso wallet credit failed: '+JSON.stringify(drop));
+          const multiDrop=await page.evaluate(()=>{
+            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
+            const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
+            const candidates=mobs.filter(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{
+              const meta=crosswalk[String(d.itemId||d.item||'')];
+              return meta?.source==='Item.wz'&&meta?.rawWzId&&!['Pet','PetEquip'].includes(String(meta.category||''))&&(Number(d.chance)||0)>0;
+            })).slice(0,5);
+            const before=window.MapleForestMapDrops.getGround().length;
+            const originalRandom=Math.random;Math.random=()=>0;
+            try{
+              for(let i=0;i<candidates.length;i++){
+                const mob=candidates[i];
+                window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:360+i*90,y:320}}));
+              }
+            }finally{Math.random=originalRandom;}
+            const created=window.MapleForestMapDrops.getGround().slice(before).filter(x=>x.kind==='item');
+            const ids=[...new Set(created.map(x=>String(x.itemId)))];
+            const definitions=ids.map(id=>{
+              const row=(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).find(x=>String(x.id)===id);
+              return {id,name:row?.name||null,category:row?.category||null};
+            });
+            let picked=0;
+            for(const d of created)picked+=window.MapleForestMapDrops.updatePlayerPosition(d.x,d.y);
+            return {monsterCount:candidates.length,monsterIds:candidates.map(m=>m.id),dropCount:created.length,uniqueItemCount:ids.length,definitions,picked,remaining:window.MapleForestMapDrops.getGround().length};
+          });
+          if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop},null,2));
+          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop},null,2));
           await browser.close();
           JS
