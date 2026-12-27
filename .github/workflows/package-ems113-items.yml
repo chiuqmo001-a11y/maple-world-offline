@@ -2,6 +2,7 @@ name: Verify EMS113 item integration in game
 # Browser verification only; no generated distribution artifacts.
 # Keep unnamed non-follow items; exclude only six follow-only placeholders.
 # Verify unresolved monster drop IDs never appear as nameless ground loot.
+# Verify inventory merges repeated item quantities into a stack.
 on:
   push:
     branches:
@@ -135,7 +136,17 @@ jobs:
           });
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
+          const stackTest=await page.evaluate(()=>{
+            const api=window.MapleForestInventory,id='04000003';
+            const first=api.addItem(id,2,'背包堆疊測試');
+            const second=api.addItem(id,3,'背包堆疊測試');
+            const rows=(api.getItems()||[]).filter(x=>String(x.itemId)===id);
+            const total=rows.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+            const cleanup=api.removeItem(id,5);
+            return {first,second,rowCount:rows.length,total,cleanup};
+          });
+          if(!stackTest.first?.ok||!stackTest.second?.ok||stackTest.total!==5||!stackTest.cleanup?.ok) throw new Error('Inventory stack/merge test failed: '+JSON.stringify(stackTest));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop},null,2));
+          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop,stackTest},null,2));
           await browser.close();
           JS
