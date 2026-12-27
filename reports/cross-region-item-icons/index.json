@@ -1,0 +1,593 @@
+{
+  "source": "MapleStory.io cross-region comparison only; not wired into game unless reviewed",
+  "rows": [
+    {
+      "id": "4270000",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270000",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270000",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270001",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270001",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270002",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270002",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270003",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270003",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270004",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270004",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "EMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "EMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "GMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "GMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "TWMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "TWMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "MSEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "MSEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "SEA",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "SEA",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "KMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "KMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    },
+    {
+      "id": "4270005",
+      "region": "JMS",
+      "version": "113",
+      "status": 404,
+      "contentType": "application/json"
+    },
+    {
+      "id": "4270005",
+      "region": "JMS",
+      "version": "latest",
+      "status": 404,
+      "contentType": ""
+    }
+  ]
+}
