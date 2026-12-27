@@ -36,7 +36,7 @@ function loadIcon(itemId,item,host){
 }
 function detailText(item,row,meta){
  const lines=[],desc=item?.description||item?.desc||item?.tooltip||item?.info?.description||item?.spec?.description||"目前資料沒有可驗證的原始文字說明。";
- lines.push(desc);lines.push("原始 WZ ID："+(meta?.rawWzId||item?.wzId||item?.sourceId||"尚未配對"));
+ lines.push(desc);lines.push("原始 WZ ID："+(meta?.rawWzId||"尚未配對"));
  if(meta?.source)lines.push("素材來源："+meta.source+"｜"+(meta.sourceRegion||"")+" v"+(meta.sourceVersion||""));else lines.push("素材來源：尚未完成原始 WZ ID 配對");
  if(meta?.matchStatus==="unique_name_candidate")lines.push("配對狀態：唯一名稱候選，仍待逐筆確認");
  const stats=item?.info||item?.spec||{};
