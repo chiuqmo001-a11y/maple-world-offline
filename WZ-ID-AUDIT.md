@@ -88,3 +88,19 @@ Evidence:
 - 白色工地手套 is documented as a level-10 glove; the classic item code is `1082002`, present in EMS 113 Character.wz as a Glove. Sources: https://maple.yampiz.com/tw/p/strategy-equipment/gl_0001 and https://forum.ragezone.com/threads/wg-maker.405013/.
 
 Updated monster-drop audit target: 3,122 resolved Character.wz equipment entries, 658 ambiguous entries, and 75 unmatched entries. Remaining ambiguous and unmatched records stay excluded until independently verified.
+
+
+## 2026-12-27 follow-up: verified Silver Armor and Court Robe drops
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-397 | 銀製鎧甲 | 01051016 | 銀制鎧甲 | Longcoat |
+| v113-item-647 | 青宮庭之袍 | 01050052 | 青仙白宮 | Longcoat |
+| v113-item-648 | 赤宮庭之袍 | 01050051 | 赤仙白宮 | Longcoat |
+
+Evidence:
+- 銀製鎧甲 is the level-35 Silver Armor / 銀制鎧甲, WZ item ID `1051016`; EMS 113 has the same ID in the Longcoat slot. Sources: https://bingfong.com/wz/217.3/item.html and https://piglife.tw/maplestory-classic/armors/.
+- 青宮庭之袍 and 赤宮庭之袍 are level-50 male Archer suits. The Red listing explicitly gives the alias 赤仙白宮; EMS 113 WZ lists 赤仙白宮 as `1050051` and 青仙白宮 as `1050052`. Sources: https://maple.yampiz.com/en/w/strategy-equipment/su_ar and https://bingfong.com/wz/217.3/item.html.
+- Each target has a local Character.wz JSON and atlas image. The browser workflow checks ground rendering, backpack icon rendering, and automatic pickup for all three.
+
+Updated full monster-drop audit target: 3,134 resolved Character.wz equipment entries, 658 ambiguous entries, and 63 unmatched entries. These three Longcoat IDs account for 12 drop-table rows (4 Silver Armor, 5 Blue Court Robe, 3 Red Court Robe).
