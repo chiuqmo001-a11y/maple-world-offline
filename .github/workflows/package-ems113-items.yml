@@ -56,10 +56,12 @@ jobs:
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
           await page.waitForFunction(()=>typeof window.MapleForestMapDrops?.auditDropTables==='function',{timeout:30000});
           const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTables());
-          const expectedDropAudit={monsterCount:435,totalEntries:4879,uniqueIds:1368,resolvedItemWz:894,excludedEquipment:2875,excludedAmbiguous:715,excludedUnmatched:395,otherUnresolved:0};
+          const expectedDropAudit={monsterCount:435,totalEntries:4879,uniqueIds:1368,resolvedItemWz:894,resolvedEquipment:2875,excludedAmbiguous:715,excludedUnmatched:395,otherUnresolved:0};
           for(const [key,value] of Object.entries(expectedDropAudit)) if(fullDropAudit[key]!==value) throw new Error('Full monster drop-table audit mismatch for '+key+': '+JSON.stringify(fullDropAudit));
-          if(fullDropAudit.byCategory.Etc!==893||fullDropAudit.byCategory.Consume!==1||fullDropAudit.byCategory.Cash||fullDropAudit.byCategory.Install) throw new Error('Original monster drop table category distribution changed or includes unsupported categories: '+JSON.stringify(fullDropAudit));
-          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==49||fullDropAudit.uniqueByStatus.excludedEquipment!==981||fullDropAudit.uniqueByStatus.excludedAmbiguous!==164||fullDropAudit.uniqueByStatus.excludedUnmatched!==174) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
+          const expectedDropCategories={Etc:893,Consume:1,Coat:375,Pants:326,Weapon:580,Cap:454,Glove:287,Shoes:345,Accessory:122,Shield:88,Longcoat:235,Cape:63};
+          for(const [category,count] of Object.entries(expectedDropCategories)) if(fullDropAudit.byCategory[category]!==count) throw new Error('Original monster drop table category distribution changed for '+category+': '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.byCategory.Cash||fullDropAudit.byCategory.Install||fullDropAudit.byCategory.Pet||fullDropAudit.byCategory.PetEquip) throw new Error('Unsupported or pet category leaked into monster drop tables: '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==49||fullDropAudit.uniqueByStatus.resolvedEquipment!==981||fullDropAudit.uniqueByStatus.excludedAmbiguous!==164||fullDropAudit.uniqueByStatus.excludedUnmatched!==174) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
           await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
           await page.waitForFunction(()=>document.querySelector('#catalogWzCategory'),{timeout:30000});
