@@ -48,8 +48,8 @@ function iconInfo(itemId,item){
  let cached=iconMeta.get(key);
  if(!cached){
   cached={loading:true,info:null};iconMeta.set(key,cached);
-  fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
-   const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),icon=data.icons?.icon,atlas=data.atlas||{};
+  fetch(gearIconPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
+   const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(expectedRaw||"").replace(/^0+/,""),icon=data.icons?.icon,atlas=data.atlas||{};
    if(actual!==expected||!icon?.url||!icon?.srcRect||!atlas.url)throw new Error("WZ icon ID mismatch");
    cached.info={url:atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
   }).catch(()=>{cached.loading=false;cached.failed=true;});
