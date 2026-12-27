@@ -4195,7 +4195,6 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
  const viewCenter=getWorldViewCenter(),zoom=getWorldZoom();const wx=viewCenter.x+(sx-canvas.width/2)/zoom,wy=viewCenter.y+(sy-canvas.height/2)/zoom;
- const groundDropHit=window.MapleForestMapDrops?.hitTest?.(wx,wy);if(groundDropHit!==null&&groundDropHit!==undefined){window.MapleForestMapDrops.pickOne(groundDropHit);return;}
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
   if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
@@ -4739,6 +4738,7 @@ function step(t){
   const viewW=canvas.width/getWorldZoom(),viewH=canvas.height/getWorldZoom();
   cameraX=x-viewW*.5;cameraY=y-viewH*.5;
  }
+ if(current&&bounds&&!worldPlayerDead)window.MapleForestMapDrops?.updatePlayerPosition?.(x,y);
  if(!worldAutoMode||t-worldLowPowerLastDraw>=100){drawScene();worldLowPowerLastDraw=t;}raf=requestAnimationFrame(step);
 }
 select.addEventListener('change',()=>selectMap(select.value));
@@ -4756,6 +4756,7 @@ last=0;raf=requestAnimationFrame(step);
 <script id="map105040316-v32-background">(()=>{const img=new Image();window.MAP105040316_BG=img;img.onload=()=>console.info("105040316 reconstructed background loaded",img.naturalWidth,img.naturalHeight);img.src='assets/inline/bcce8c174d4dc7fcba692a8e59874db2cf0e72e2ca7e45507d5a149dca121b49.webp';})();</script>
 <script src="data/job-progression.js"></script>
 <script src="data/quest-reward-wallet.js"></script><script src="data/map-progression-runtime.js"></script>
+<script src="data/ems113-item-crosswalk.js"></script>
 <script src="data/map-drop-runtime.js"></script>
 <script src="data/quest-runtime.js"></script>
 <script src="data/npc-button-center.js"></script>
