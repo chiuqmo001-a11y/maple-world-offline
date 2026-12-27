@@ -8,6 +8,10 @@ const $=id=>document.getElementById(id);
 const state={query:"",filter:"all",page:0,pageSize:60};
 const data=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=Array.isArray(data.items)?data.items:[];
+const wzItems=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
+const wzByName=new Map();wzItems.forEach(w=>{if(!w?.name)return;const k=String(w.name).trim();if(!wzByName.has(k))wzByName.set(k,[]);wzByName.get(k).push(w);});
+const uniqueWzMatch=item=>{if(!item)return null;const direct=String(item.rawWzId||item.wzId||'');if(direct){const exact=wzItems.find(w=>String(w.id)===direct);if(exact)return exact;}const matches=wzByName.get(String(item.name||'').trim())||[];return matches.length===1?matches[0]:null;};
+const iconPath=(item,wz)=>{if(!wz||!wz.id||!wz.category)return '';return 'assets/wz-item-icons/Item/'+wz.category+'/icon/'+String(wz.id)+'.png';};
 const lookupItems=[...items,...(Array.isArray(data.equipment)?data.equipment:[]),...(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[]),...(Array.isArray(window.MAPLE_V113_CANONICAL_EQUIPMENT)?window.MAPLE_V113_CANONICAL_EQUIPMENT:[])];
 const normalizeId=id=>String(id??"").replace(/^v113-wz-/,"").replace(/^0+(?=\\d)/,"");
 const find=id=>{const key=normalizeId(id),all=[...lookupItems,...(Array.isArray(window.MAPLE_V113_MOUNT_ITEMS)?window.MAPLE_V113_MOUNT_ITEMS:[])];return all.find(x=>normalizeId(x?.id)===key)||all.find(x=>normalizeId(x?.wzId||x?.sourceId)===key)||null;};
@@ -30,7 +34,8 @@ function render(){
  const pages=Math.max(1,Math.ceil(filtered.length/state.pageSize));state.page=Math.min(state.page,pages-1);const visible=filtered.slice(state.page*state.pageSize,(state.page+1)*state.pageSize);
  if(!filtered.length){list.textContent="目前沒有符合條件的共用背包道具。任務獎勵、怪物掉落及商店購買都會顯示在這裡。";}
  for(const row of visible){
-  const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
+  const item=find(row.itemId),wz=uniqueWzMatch(item||{name:row.name}),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
+  const icon=iconPath(item,wz);if(icon){const image=document.createElement('img');image.src=icon;image.alt='';image.loading='lazy';image.width=42;image.height=42;image.style.cssText='width:42px;height:42px;object-fit:contain;image-rendering:pixelated;align-self:center';image.onerror=()=>image.remove();entry.appendChild(image);}
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
@@ -51,6 +56,7 @@ function render(){
   }else if(isWearable(item)){
    const note=document.createElement("small");note.textContent="正式裝備：可穿戴到對應裝備格";entry.appendChild(note);
   }
+  const detail=document.createElement('div');detail.className='muted';detail.hidden=true;const rawId=wz?.id||item?.rawWzId||item?.wzId||'';const detailLines=[];detailLines.push('遊戲內部 ID：'+String(row.itemId));detailLines.push('原始 WZ ID：'+(rawId||'尚未唯一配對'));detailLines.push('素材來源：'+(wz?.sourceVersion||item?.sourceVersion||'未確認'));detailLines.push('WZ 分類：'+(wz?.category||'未確認'));detailLines.push('道具說明：'+(item?.description||wz?.description||'原始資料未提供文字說明'));if(wz?.slotMax!=null)detailLines.push('堆疊上限：'+wz.slotMax);if(wz?.price!=null)detailLines.push('商店價格：'+wz.price);if(wz?.info)detailLines.push('WZ Info：'+JSON.stringify(wz.info));if(wz?.spec&&Object.keys(wz.spec).length)detailLines.push('WZ Spec：'+JSON.stringify(wz.spec));detail.textContent=detailLines.join('｜');entry.appendChild(detail);entry.addEventListener('click',e=>{if(e.target.closest('button'))return;detail.hidden=!detail.hidden;});
   list.appendChild(entry);
  }
  if(filtered.length>state.pageSize){
