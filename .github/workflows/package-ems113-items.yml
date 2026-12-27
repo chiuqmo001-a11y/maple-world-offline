@@ -200,7 +200,43 @@ jobs:
           if(!equipmentDrop.supported||equipmentDrop.pickup<1||equipmentDrop.remaining!==0) throw new Error('Character.wz equipment ground drop/auto-pickup failed: '+JSON.stringify(equipmentDrop));
           if(!equipmentDrop.iconSources.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})) throw new Error('Equipment drop icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
           if(!equipmentDrop.bagIconSource||!(()=>{try{const u=new URL(equipmentDrop.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})()) throw new Error('Picked-up equipment backpack icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
+          const gearCategoryCoverage=await page.evaluate(async()=>{
+            const categories=['Cap','Coat','Pants','Shoes','Glove','Cape','Shield','Accessory','Longcoat','Weapon'];
+            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
+            const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
+            const coverage=[];
+            for(const category of categories){
+              const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{const meta=crosswalk[String(d.itemId||d.item||'')];return meta?.source==='Character.wz'&&meta?.category===category&&meta?.rawWzId&&(Number(d.chance)||0)>0;}));
+              if(!mob){coverage.push({category,supported:false,reason:'No exact WZ drop candidate'});continue;}
+              const before=window.MapleForestMapDrops.getGround().length;
+              const originalRandom=Math.random;Math.random=()=>0;
+              try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:540,y:460}}));}
+              finally{Math.random=originalRandom;}
+              const created=window.MapleForestMapDrops.getGround().slice(before).filter(x=>x.kind==='item');
+              const item=created.find(x=>String(x.wzCategory||'')===category);
+              if(!item){coverage.push({category,supported:false,mob:mob.id,reason:'Monster did not create the category item'});continue;}
+              const iconSources=[];
+              const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
+              for(let attempt=0;attempt<30&&!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/'+category+'/');}catch(e){return false;}});attempt++){
+                window.MapleForestMapDrops.draw(drawCtx);
+                if(!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/'+category+'/');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
+              }
+              const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+              window.MapleForestUnifiedBag?.refresh?.();
+              let bagIconSource='';
+              for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
+                const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
+                const bg=node?.style?.backgroundImage||'',prefix='url("',suffix='")';
+                if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
+                else await new Promise(resolve=>setTimeout(resolve,100));
+              }
+              coverage.push({category,mob:mob.id,itemId:item.itemId,name:item.name,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length});
+            }
+            return coverage;
+          });
+          const missingGearCategories=gearCategoryCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
+          if(missingGearCategories.length) throw new Error('Equipment drop, local icon, bag icon, or pickup coverage failed: '+JSON.stringify(missingGearCategories));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,stackTest},null,2));
+          console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,gearCategoryCoverage,stackTest},null,2));
           await browser.close();
           JS
