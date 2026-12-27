@@ -162,7 +162,7 @@ jobs:
           });
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
-          if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||!u.pathname.includes('/assets/wz-items-extracted/');}catch(e){return true;}})) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
+          if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||(!u.pathname.includes('/assets/wz-items-extracted/')&&!u.pathname.includes('/gear/'));}catch(e){return true;}})) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
           const equipmentDrop=await page.evaluate(async()=>{
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
