@@ -65,10 +65,10 @@ jobs:
           const bagIcon=await page.locator('#bagList .mf-bag-icon').evaluateAll(els=>els.some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage!=='none'));
           if(!bagIcon) throw new Error('Added item did not render its original icon in backpack');
           const drop=await page.evaluate(()=>{
-            const mobs=window.MAPLE_WZ_GAMEPLAY_DATA?.monsters||[];
-            const catalog=window.MAPLE_V113_WZ_ITEM_CATALOG||[];
-            const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{const id=String(d.itemId||d.item||'');const item=catalog.find(x=>String(x.id)===id||String(x.sourceId)===id);return item&&!['Pet','PetEquip'].includes(String(item.category||''));}));
-            if(!mob) return {supported:false,reason:'No monster drop table matched a non-pet EMS113 catalog item'};
+            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
+            const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
+            const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{const meta=crosswalk[String(d.itemId||d.item||'')];return meta?.source==='Item.wz'&&meta?.rawWzId&&!['Pet','PetEquip'].includes(String(meta.category||''));}));
+            if(!mob) return {supported:false,reason:'No existing monster drop table matched a verified non-pet EMS113 Item.wz crosswalk'};
             const before=window.MapleForestMapDrops.getGround().length;
             const originalRandom=Math.random;Math.random=()=>0;
             try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:240,y:240}}));}
