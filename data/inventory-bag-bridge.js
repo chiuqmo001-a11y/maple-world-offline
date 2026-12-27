@@ -24,7 +24,7 @@ function loadIcon(itemId,item,host){
  const category=String(meta.category||item?.wzCategory||"");
  if(["Pet","PetEquip"].includes(category))return; // Pet bodies and pet equipment are intentionally excluded from this integration.
  const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
- const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"";
+ const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"",gearMeta={...meta,iconJsonPath:meta.iconJsonPath||item?.spriteJsonPath||item?.iconJsonPath,rawWzId:meta.rawWzId||item?.wzId||item?.sourceId};
  if(source==="Item.wz"&&raw&&category){
   if(!window.MapleForestItemIconIndexPromise)window.MapleForestItemIconIndexPromise=fetch("data/ems113-item-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Item.wz icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_ITEM_ICON_INDEX=index;return index;});
   window.MapleForestItemIconIndexPromise.then(index=>{
@@ -38,8 +38,8 @@ function loadIcon(itemId,item,host){
   window.MapleForestWZIconIndexPromise.then(index=>{
    const entry=index?.[group]?.[category+"/"+raw];
    if(entry){applyIcon(host,{url:entry.file,rect:{x:entry.x,y:entry.y,w:32,h:32},atlasWidth:256,atlasHeight:256});return;}
-   if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);
-  }).catch(()=>{if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);});
+   if(source==="Character.wz"&&gearMeta.iconJsonPath&&gearMeta.assetIndexPresent!==false)loadLegacyGearIcon(key,gearMeta,host);
+  }).catch(()=>{if(source==="Character.wz"&&gearMeta.iconJsonPath&&gearMeta.assetIndexPresent!==false)loadLegacyGearIcon(key,gearMeta,host);});
   return;
  }
  if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);
