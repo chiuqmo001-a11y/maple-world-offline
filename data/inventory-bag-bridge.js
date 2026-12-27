@@ -7,7 +7,7 @@ const data=window.MAPLE_REBUILD_DATA?.resources||{};
 const items=Array.isArray(data.items)?data.items:[];
 const lookupItems=[...items,...(Array.isArray(data.equipment)?data.equipment:[]),...(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[]),...(Array.isArray(window.MAPLE_V113_CANONICAL_EQUIPMENT)?window.MAPLE_V113_CANONICAL_EQUIPMENT:[])];
 const normalizeId=id=>String(id??"").replace(/^v113-wz-/,"").replace(/^0+(?=[0-9])/,"");
-const find=id=>{const key=normalizeId(id),all=[...lookupItems,...(Array.isArray(window.MAPLE_V113_MOUNT_ITEMS)?window.MAPLE_V113_MOUNT_ITEMS:[])];return all.find(x=>normalizeId(x?.id)===key)||all.find(x=>normalizeId(x?.wzId||x?.sourceId)===key)||null;};
+const find=id=>{const key=normalizeId(id),all=[...lookupItems,...(Array.isArray(window.MAPLE_V113_MOUNT_ITEMS)?window.MAPLE_V113_MOUNT_ITEMS:[]),...(Array.isArray(window.MAPLE_V113_WZ_ITEM_CATALOG)?window.MAPLE_V113_WZ_ITEM_CATALOG:[])];return all.find(x=>normalizeId(x?.id)===key)||all.find(x=>normalizeId(x?.wzId||x?.sourceId)===key)||null;};
 const crosswalk=()=>window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{},iconCache=new Map();
 const wearableGroups=new Set(["hat","top","overall","pants","shoes","gloves","cape","shield","accessory","ring","weapon"]);
 const wearableSlots=new Set(["capId","hatId","coatId","topId","longcoatId","overallId","pantsId","bottomId","shoesId","shoeId","gloveId","glovesId","capeId","shieldId","accessoryId","ringId","weaponId"]);
