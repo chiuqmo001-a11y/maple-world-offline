@@ -10,10 +10,10 @@ function resolveWz(item){
  let matches=wzItems.filter(v=>normName(v.name)===name);
  if(matches.length===1)return {rawWzId:String(matches[0].sourceId||matches[0].id),category:matches[0].category,version:matches[0].sourceVersion||'EMS113',source:'Item.wz',match:'unique-name'};
  if(matches.length>1)return {match:'ambiguous-name',candidates:matches.map(v=>String(v.sourceId||v.id))};
- const ordinary=Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[];
+ const ordinary=Array.isArray(window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG)?window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG:(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[]);
  matches=ordinary.filter(v=>normName(v.name)===name);
- if(matches.length===1)return {rawWzId:String(matches[0].sourceId||matches[0].id).padStart(8,'0'),category:matches[0].wzCategory||'Equipment',version:matches[0].spriteSource||'EMS113',source:'Character.wz',match:'unique-name'};
- if(matches.length>1)return {match:'ambiguous-name',candidates:matches.map(v=>String(v.sourceId||v.id))};
+ if(matches.length===1)return {rawWzId:String(matches[0].wz_id||matches[0].sourceId||matches[0].id).padStart(8,'0'),category:matches[0].category||'Equipment',version:'EMS113',source:'Character.wz',match:'unique-name'};
+ if(matches.length>1)return {match:'ambiguous-name',candidates:matches.map(v=>String(v.wz_id||v.sourceId||v.id).padStart(8,'0'))};
  return {match:'unmatched'};
 }
 function iconInfo(item,drop){
