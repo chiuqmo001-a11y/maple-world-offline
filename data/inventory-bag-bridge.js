@@ -24,6 +24,14 @@ function loadIcon(itemId,item,host){
  const category=String(meta.category||item?.wzCategory||"");
  const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
  const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"";
+ if(source==="Item.wz"&&raw&&category){
+  if(!window.MapleForestItemIconIndexPromise)window.MapleForestItemIconIndexPromise=fetch("data/ems113-item-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Item.wz icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_ITEM_ICON_INDEX=index;return index;});
+  window.MapleForestItemIconIndexPromise.then(index=>{
+   const entry=index?.item?.[category+"/"+String(raw).padStart(8,"0")];
+   if(entry)applyIcon(host,{url:entry.file});
+  }).catch(()=>{});
+  return;
+ }
  if(group&&raw&&category){
   if(!window.MapleForestWZIconIndexPromise)window.MapleForestWZIconIndexPromise=fetch("data/ems113-wz-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_WZ_ICON_INDEX=index;return index;});
   window.MapleForestWZIconIndexPromise.then(index=>{
