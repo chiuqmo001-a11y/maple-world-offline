@@ -163,7 +163,34 @@ jobs:
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
           if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||!u.pathname.includes('/assets/wz-items-extracted/');}catch(e){return true;}})) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
+          const equipmentDrop=await page.evaluate(async()=>{
+            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
+            const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
+            const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{const meta=crosswalk[String(d.itemId||d.item||'')];return meta?.source==='Character.wz'&&meta?.rawWzId&&(Number(d.chance)||0)>0;}));
+            if(!mob)return {supported:false,reason:'No existing monster has a verified Character.wz equipment drop'};
+            const before=window.MapleForestMapDrops.getGround().length;
+            const originalRandom=Math.random;Math.random=()=>0;
+            try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:520,y:420}}));}
+            finally{Math.random=originalRandom;}
+            const created=window.MapleForestMapDrops.getGround().slice(before).filter(x=>x.kind==='item');
+            const item=created.find(x=>{
+              const row=(window.MAPLE_V113_CANONICAL_EQUIPMENT||[]).find(e=>String(e.id)===String(x.itemId));
+              return row?.type==='equipment';
+            });
+            if(!item)return {supported:false,reason:'Verified Character.wz equipment did not resolve into a canonical ground item',mob:mob.id,created};
+            const row=(window.MAPLE_V113_CANONICAL_EQUIPMENT||[]).find(e=>String(e.id)===String(item.itemId));
+            const iconSources=[];
+            const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
+            for(let attempt=0;attempt<30&&!iconSources.length;attempt++){
+              window.MapleForestMapDrops.draw(drawCtx);
+              if(!iconSources.length)await new Promise(resolve=>setTimeout(resolve,100));
+            }
+            const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+            return {supported:true,mob:mob.id,itemId:item.itemId,name:item.name,wzCategory:row.wzCategory,spriteJsonPath:row.spriteJsonPath,iconSources,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length};
+          });
+          if(!equipmentDrop.supported||equipmentDrop.pickup<1||equipmentDrop.remaining!==0) throw new Error('Character.wz equipment ground drop/auto-pickup failed: '+JSON.stringify(equipmentDrop));
+          if(!equipmentDrop.iconSources.length||equipmentDrop.iconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||!u.pathname.includes('/gear/');}catch(e){return true;}})) throw new Error('Equipment drop icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,stackTest},null,2));
+          console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,stackTest},null,2));
           await browser.close();
           JS
