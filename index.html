@@ -4735,6 +4735,7 @@ function step(t){
   }
   if(fallRespawnLock>0)fallRespawnLock=Math.max(0,fallRespawnLock-dt);
   try{updateWorldMobAI(dt,t);}catch(aiError){console.warn('怪物AI暫時略過本幀，地圖控制繼續運作：',aiError);}
+  try{window.MapleForestMapDrops?.updateAutoPickup?.(x,y);}catch(pickupError){console.warn('地圖掉落自動拾取暫時略過本幀：',pickupError);}
   if(worldAutoMode&&!worldPlayerDead&&!isZakumMap()&&worldMobAttackCooldown<=0&&t-worldAutoLastAttack>=180){worldAutoLastAttack=t;const target=worldMobTargetForAttack();if(target){selectedWorldMob=target.uid;attackSelectedWorldMob();}else{worldMobNotice='目前平台沒有怪物，原地等待重生…';}}
   const viewW=canvas.width/getWorldZoom(),viewH=canvas.height/getWorldZoom();
   cameraX=x-viewW*.5;cameraY=y-viewH*.5;
