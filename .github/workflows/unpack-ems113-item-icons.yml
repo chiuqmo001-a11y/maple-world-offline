@@ -78,8 +78,8 @@ jobs:
           catalog = Path("data/catalog-equipment-bridge.js").read_text(encoding="utf-8")
           bag = Path("data/inventory-bag-bridge.js").read_text(encoding="utf-8")
           drops = Path("data/map-drop-runtime.js").read_text(encoding="utf-8")
-          assert '.filter(src=>!["Pet","PetEquip"].includes(String(src.category||"")))' in loader, "pet entries are not excluded from the catalog"
-          assert '["Consume","Etc","Install","Cash","Special"]' in catalog, "pet category is still exposed in the item encyclopedia"
+          assert 'ordinaryItemCategories=new Set(["Cash","Consume","Etc","Install"])' in loader, "ordinary catalog categories are not restricted to Cash/Consume/Etc/Install"
+          assert '["Consume","Etc","Install","Cash"]' in catalog, "special records must remain outside the ordinary item encyclopedia"
           assert 'if(["Pet","PetEquip"].includes(category))return;' in bag, "pet icons are not excluded from the bag icon resolver"
           assert 'if(["Pet","PetEquip"].includes(String(it.wzCategory||it.category||"")))continue;' in drops, "pet drops are not excluded"
           print(f"PASS: {len(entries)} original icons, all files exist; categories: {', '.join(categories)}; Pet/PetEquip excluded")
