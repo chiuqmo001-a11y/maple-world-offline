@@ -50,7 +50,7 @@ function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1
  const riderWorld={x:placed.x+anchorX,y:placed.y+ay*scale};
  const mountWorld={x:(Number(ride.x)||0)+width/2,y:(Number(ride.y)||0)+Number(displayHeight||100)};
  const seatOffset=riderSeatOffsets[String(ride.spriteId||ride.mountSpriteId||'')];
- if(seatOffset){placed.x+=seatOffset[0];placed.y+=seatOffset[1];riderWorld.x+=seatOffset[0];riderWorld.y+=seatOffset[1];}
+ if(seatOffset){const dx=(face<0?-1:1)*seatOffset[0];placed.x+=dx;placed.y+=seatOffset[1];riderWorld.x+=dx;riderWorld.y+=seatOffset[1];}
  showDiagnostic({spriteId:ride.spriteId||ride.mountSpriteId||'',riderLocal:{x:face<0?width/scale-ax:ax,y:ay},riderWorld,mountWorld,delta:{x:riderWorld.x-mountWorld.x,y:riderWorld.y-mountWorld.y},scale,face});
  return placed;
 }
