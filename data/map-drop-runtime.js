@@ -3,7 +3,7 @@
 const R=window.MAPLE_REBUILD_DATA?.resources||{},mobs=Array.isArray(R.monsters)?R.monsters:[],wzMobs=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.monsters)?window.MAPLE_WZ_GAMEPLAY_DATA.monsters:[],items=Array.isArray(R.items)?R.items:[],KEY='mf_map_ground_drops_v1',OLD='mf_hunt_ground_drops_v1',$=id=>document.getElementById(id);
 let ground=[];try{const v=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||'[]');if(Array.isArray(v))ground=v;}catch(e){}
 const images=new Map(),save=()=>localStorage.setItem(KEY,JSON.stringify(ground)),itemById=id=>items.find(x=>String(x.id)===String(id))||items.find(x=>String(x.sourceId)===String(id))||(Array.isArray(window.MAPLE_V113_MOUNT_ITEMS)?window.MAPLE_V113_MOUNT_ITEMS.find(x=>String(x.id)===String(id)||String(x.sourceId)===String(id)):null),mobById=(id,name)=>mobs.find(m=>String(m.id)===String(id)||String(m.sourceId)===String(id))||mobs.find(m=>m.name===name)||wzMobs.find(m=>String(m.id)===String(id)||m.name===name)||null;
-const normName=v=>String(v||'').normalize('NFKC').trim().replace(/\\s+/g,' ');
+const normName=v=>String(v||'').normalize('NFKC').trim().replace(/\s+/g,' ');
 function resolveWz(item){
  if(!item)return null;
  const name=normName(item.name),wzItems=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
@@ -20,9 +20,9 @@ function iconInfo(item,drop){
  const icon=item?.icons?.icon||item?.icon||item?.iconUrl||item?.image;
  if(typeof icon==='string')return {url:icon};
  if(icon&&typeof icon==='object')return {url:icon.url||icon.src,rect:icon.srcRect||null};
- const raw=drop?.rawWzId||resolveWz(item)?.rawWzId;
- const category=drop?.rawWzCategory||resolveWz(item)?.category;
- const resolved=raw&&window.MapleForestWzItemIcons?.getIcon?.(raw,category);
+ const wz=drop?.rawWzId?{rawWzId:drop.rawWzId,category:drop.rawWzCategory,source:drop.rawWzSource}:resolveWz(item);
+ const raw=wz?.rawWzId,category=wz?.category,source=wz?.source;
+ const resolved=raw&&window.MapleForestWzItemIcons?.getIcon?.(raw,category,source);
  if(typeof resolved==='string')return {url:resolved};
  if(resolved&&typeof resolved==='object')return {url:resolved.url||resolved.src,rect:resolved.srcRect||null};
  return null;
