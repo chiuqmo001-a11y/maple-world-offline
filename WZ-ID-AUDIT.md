@@ -67,3 +67,24 @@ The Item.wz icon extraction is included in the separate offline audit pack. Its 
 - 現有怪物資料：435 monsters、4,879 drop rows、1,368 unique drop item IDs；未唯一對應到 raw WZ ID 的道具仍保留無圖狀態，不猜測 ID。
 - 驗證：本次修改的五個 JS 檔通過 JavaScript syntax compilation；尚未做完整瀏覽器流程或 iPhone Safari 實機測試。
 - 只更新 `work/ems113-item-id-icon-audit`；未修改 main、未合併。
+
+
+## 2026-12-27 follow-up: five additional EMS 113 equipment drop mappings
+
+Five legacy drop IDs are now tied to local EMS 113 Character.wz gear records. All target JSON files and atlas images exist in the repository; runtime image paths remain local/offline.
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-940 | 魔法手套 | 01082019 | 魔法手套 | Glove |
+| v113-item-1189 | 褐敏捷褲 | 01060038 | 褐敏捷之褲 | Pants |
+| v113-item-1187 | 黑褐敏捷褲 | 01060037 | 黑褐敏捷之褲 | Pants |
+| v113-item-845 | 綠棉製長裙 | 01061011 | 綠棉製緊身裙 | Pants |
+| v113-item-73 | 白色工地手套 | 01082002 | 工地手套 | Glove |
+
+Evidence:
+- 魔法手套 has two exact-name candidates, but the legacy record uses `gloveId`; only `01082019` is a Glove. The Weapon candidate `01472063` is excluded.
+- 褐敏捷褲 and 黑褐敏捷褲 correspond to WZ IDs `1060038` and `1060037`; the EMS 113 source contains those same IDs in the Pants slot. Cross-region listing: https://bingfong.com/wz/217.3/item.html.
+- 綠棉製長裙 is listed as a classic level-8 skirt; the cross-region WZ listing identifies `1061011` as 綠棉製緊身裙, and EMS 113 contains that ID in Pants. Sources: https://maple.yampiz.com/tw/w/strategy-equipment?e=pa and https://bingfong.com/wz/217.3/item.html.
+- 白色工地手套 is documented as a level-10 glove; the classic item code is `1082002`, present in EMS 113 Character.wz as a Glove. Sources: https://maple.yampiz.com/tw/p/strategy-equipment/gl_0001 and https://forum.ragezone.com/threads/wg-maker.405013/.
+
+Updated monster-drop audit target: 3,122 resolved Character.wz equipment entries, 658 ambiguous entries, and 75 unmatched entries. Remaining ambiguous and unmatched records stay excluded until independently verified.
