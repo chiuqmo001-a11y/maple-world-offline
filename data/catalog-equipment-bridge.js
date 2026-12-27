@@ -42,8 +42,10 @@ function loadCatalogIcon(src,host){
  const path="gear/"+category+"/items/"+id+".json";
  if(!catalogIconPromises.has(path))catalogIconPromises.set(path,fetch(path,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}));
  catalogIconPromises.get(path).then(data=>{
-  const icon=data?.icons?.icon||data?.icons?.iconRaw,atlas=data?.atlas||{},rect=icon?.srcRect;
-  if(!icon?.url||!rect||String(data.itemId||"").replace(/^0+/,"")!==String(src.wz_id||"").replace(/^0+/,""))throw new Error("裝備圖示 ID 或圖集資料不符");
+  const candidates=[data?.icons?.icon,data?.icons?.iconRaw].filter(Boolean);
+  const icon=candidates.find(value=>value?.url&&value?.srcRect);
+  const atlas=data?.atlas||{},rect=icon?.srcRect;
+  if(!icon||!rect||String(data.itemId||"").replace(/^0+/,"")!==String(src.wz_id||"").replace(/^0+/,""))throw new Error("裝備圖示 ID 或圖集資料不符");
   host.textContent="";host.style.backgroundImage="url(\""+icon.url+"\")";host.style.backgroundSize=(Number(atlas.width)||128)+"px "+(Number(atlas.height)||128)+"px";host.style.backgroundPosition="-"+(Number(rect.x)||0)+"px -"+(Number(rect.y)||0)+"px";host.style.backgroundRepeat="no-repeat";host.style.backgroundColor="transparent";
   host.style.width=(Number(icon.w)||32)+"px";host.style.height=(Number(icon.h)||32)+"px";host.style.flex="0 0 "+(Number(icon.w)||32)+"px";
  }).catch(error=>{host.textContent="缺圖";host.title=String(error.message||error);});
