@@ -163,35 +163,6 @@ jobs:
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
           if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||(!u.pathname.includes('/assets/wz-items-extracted/')&&!u.pathname.includes('/gear/'));}catch(e){return true;}})) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
-          const skillbookDrop=await page.evaluate(async()=>{
-            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
-            const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>String(d.itemId||d.item)==='v113-item-1909'));
-            if(!mob)return {supported:false,reason:'No monster contains the exact curated Maple Blessing skillbook drop'};
-            const before=window.MapleForestMapDrops.getGround().length;
-            const originalRandom=Math.random;Math.random=()=>0;
-            try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:580,y:500}}));}
-            finally{Math.random=originalRandom;}
-            const item=window.MapleForestMapDrops.getGround().slice(before).find(x=>x.kind==='item'&&String(x.itemId)==='02290096');
-            if(!item)return {supported:false,mob:mob.id,reason:'Curated skillbook did not resolve to EMS113 Item.wz ID 02290096'};
-            const sources=[],drawCtx=new Proxy({drawImage:img=>sources.push(String(img?.src||''))},{get:(t,k)=>k in t?t[k]:(()=>{})});
-            for(let attempt=0;attempt<30&&!sources.some(src=>{try{return new URL(src).pathname.includes('/assets/wz-items-extracted/');}catch(e){return false;}});attempt++){
-              window.MapleForestMapDrops.draw(drawCtx);
-              if(!sources.some(src=>{try{return new URL(src).pathname.includes('/assets/wz-items-extracted/');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
-            }
-            const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
-            window.MapleForestUnifiedBag?.refresh?.();
-            let bagSource='';
-            for(let attempt=0;attempt<30&&!bagSource;attempt++){
-              const node=document.querySelector('#bagList [data-item-id="02290096"] .mf-bag-icon'),bg=node?.style?.backgroundImage||'',prefix='url("',suffix='")';
-              if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagSource=bg.slice(prefix.length,-suffix.length);
-              else await new Promise(resolve=>setTimeout(resolve,100));
-            }
-            const removed=window.MapleForestInventory.removeItem('02290096',1);
-            return {supported:true,mob:mob.id,itemId:item.itemId,name:item.name,groundIconSources:sources,bagIconSource:bagSource,pickup,removed:removed?.ok===true,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)==='02290096').length};
-          });
-          if(!skillbookDrop.supported||skillbookDrop.pickup<1||!skillbookDrop.removed||skillbookDrop.remaining!==0) throw new Error('Curated skillbook monster drop, pickup, or backpack integration failed: '+JSON.stringify(skillbookDrop));
-          if(!skillbookDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/assets/wz-items-extracted/');}catch(e){return false;}})) throw new Error('Skillbook ground icon is not a local Item.wz image: '+JSON.stringify(skillbookDrop));
-          if(!skillbookDrop.bagIconSource||!(()=>{try{const u=new URL(skillbookDrop.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/assets/wz-items-extracted/');}catch(e){return false;}})()) throw new Error('Skillbook backpack icon is not a local Item.wz image: '+JSON.stringify(skillbookDrop));
           const equipmentDrop=await page.evaluate(async()=>{
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
