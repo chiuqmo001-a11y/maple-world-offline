@@ -191,8 +191,8 @@ jobs:
             for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
               const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
               const bg=node?.style?.backgroundImage||'';
-              const match=bg.match(/url\\(["']?(.*?)["']?\\)/);
-              if(match?.[1])bagIconSource=match[1];
+              const prefix='url("',suffix='")';
+              if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
               else await new Promise(resolve=>setTimeout(resolve,100));
             }
             return {supported:true,mob:mob.id,itemId:item.itemId,name:item.name,wzCategory:row.wzCategory,spriteJsonPath:row.spriteJsonPath,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length};
