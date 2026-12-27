@@ -1,0 +1,69 @@
+name: Audit secondary MapleForest item archives
+
+on:
+  push:
+    branches:
+      - work/ems113-item-id-icon-audit
+    paths:
+      - ".github/workflows/audit-secondary-item-archives.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/ems113-item-id-icon-audit
+      - name: Inspect all repository ZIP archives for missing original icons
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile, os, hashlib
+          targets = {
+              "5000030","5000028","5000002","5000054","5000047","5000018","5000048","5000000",
+              "04270000","04270001","04270002","04270003","04270004","04270005"
+          }
+          report = ["# Secondary archive audit: missing EMS113 item icons", "",
+                    "Scope: ZIP archives already present at repository root. No other WZ version is used as a replacement.",
+                    ""]
+          archives = sorted(glob.glob("*.zip"))
+          report += [f"Root ZIP archives inspected: **{len(archives)}**", ""]
+          for path in archives:
+              try:
+                  with zipfile.ZipFile(path) as z:
+                      names = z.namelist()
+                      lower = [(n, n.lower()) for n in names]
+                      petwz = [n for n,l in lower if "pet.wz" in l or "/pet/" in l or l.startswith("pet/")]
+                      hits = [n for n in names if any(t in os.path.basename(n) for t in targets)]
+                      pet_png = [n for n in names if n.lower().endswith(".png") and ("pet" in n.lower() or any(t in os.path.basename(n) for t in targets))]
+                      special = [n for n in names if "special/" in n.lower() or "special.wz" in n.lower()]
+                      report += [f"## {path}", f"- Archive entries: {len(names)}",
+                                 f"- Pet.wz / Pet directory entries: {len(petwz)}",
+                                 f"- Exact target-ID filename candidates: {len(hits)}",
+                                 f"- Pet/target PNG candidates: {len(pet_png)}",
+                                 f"- Special-path entries: {len(special)}"]
+                      if petwz: report += ["", "Pet paths:", *[f"- `{n}`" for n in petwz[:30]]]
+                      if hits: report += ["", "Target-ID paths:", *[f"- `{n}`" for n in hits[:100]]]
+                      if pet_png and not hits: report += ["", "Pet PNG candidates:", *[f"- `{n}`" for n in pet_png[:50]]]
+                      if special: report += ["", "Special paths:", *[f"- `{n}`" for n in special[:30]]]
+                      report += [""]
+              except Exception as e:
+                  report += [f"## {path}", f"- ERROR: {e}", ""]
+          os.makedirs("reports", exist_ok=True)
+          with open("reports/ems113-secondary-archive-audit.md","w",encoding="utf-8") as f:
+              f.write("\n".join(report)+"\n")
+          print("\n".join(report))
+          PY
+      - name: Commit audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ems113-secondary-archive-audit.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Audit secondary archives for missing EMS113 item icons"
+            git push origin work/ems113-item-id-icon-audit
+          fi
