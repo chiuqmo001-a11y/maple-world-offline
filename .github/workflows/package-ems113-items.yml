@@ -48,46 +48,64 @@ jobs:
           await page.waitForFunction(()=>window.MAPLE_V113_CATALOG_READY && window.MAPLE_EMS113_ITEM_ICON_INDEX,{timeout:120000});
           const index=await page.evaluate(()=>({count:window.MAPLE_EMS113_ITEM_ICON_INDEX?.count,keys:Object.keys(window.MAPLE_EMS113_ITEM_ICON_INDEX?.item||{}).length,petRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).filter(x=>['Pet','PetEquip'].includes(x.category)).length,itemRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).length}));
           if(index.count!==5598||index.keys!==5598) throw new Error('Original EMS113 icon index count mismatch: '+JSON.stringify(index));
+          if(index.itemRows!==5604) throw new Error('Ordinary item catalog must contain only Cash/Consume/Etc/Install: '+JSON.stringify(index));
           if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
+          if((window.MAPLE_V113_WZ_ITEM_CATALOG||[]).some(x=>x.category==='Special')) throw new Error('Special records must remain outside ordinary item catalog');
           await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
-          await page.waitForFunction(()=>document.querySelectorAll('#catalogList .catalog-wz-item-icon').length>0,{timeout:30000});
-          const chosen=await page.evaluate(()=>{
-            const cards=[...document.querySelectorAll('#catalogList .item')];
-            const card=cards.find(c=>{const i=c.querySelector('.catalog-wz-item-icon');return i&&i.style.backgroundImage&&i.style.backgroundImage!=='none';});
-            if(!card)return null;
-            return {index:cards.indexOf(card),name:card.querySelector('b')?.textContent||'',id:card.querySelector('small')?.textContent||'',background:card.querySelector('.catalog-wz-item-icon').style.backgroundImage};
-          });
-          if(!chosen) throw new Error('No original offline icon appeared in item catalog');
-          const chosenCard=page.locator('#catalogList .item').nth(chosen.index);
-          await chosenCard.getByRole('button',{name:'放入背包'}).click();
-          await page.locator('[data-tab="bag"]').click();
-          await page.waitForFunction(()=>[...document.querySelectorAll('#bagList .mf-bag-icon')].some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage&&el.style.backgroundImage!=='none'),{timeout:30000});
-          const bagIcon=await page.locator('#bagList .mf-bag-icon').evaluateAll(els=>els.some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage!=='none'));
-          if(!bagIcon) throw new Error('Added item did not render its original icon in backpack');
+          await page.waitForFunction(()=>document.querySelector('#catalogWzCategory'),{timeout:30000});
+          const categoryResults=[];
+          for(const category of ['Cash','Consume','Etc','Install']){
+            await page.selectOption('#catalogWzCategory',category);
+            await page.waitForTimeout(200);
+            const chosen=await page.evaluate(()=>{
+              const cards=[...document.querySelectorAll('#catalogList .item')];
+              const index=cards.findIndex(c=>{const i=c.querySelector('.catalog-wz-item-icon');return i&&i.style.backgroundImage&&i.style.backgroundImage!=='none';});
+              if(index<0)return null;
+              const card=cards[index],icon=card.querySelector('.catalog-wz-item-icon');
+              return {index,name:card.querySelector('b')?.textContent||'',background:icon.style.backgroundImage};
+            });
+            if(!chosen)throw new Error('No original offline icon in '+category+' category');
+            await page.locator('#catalogList .item').nth(chosen.index).getByRole('button',{name:'放入背包'}).click();
+            const added=await page.evaluate(()=>window.MapleForestInventory?.getItems?.().slice(-1)[0]||null);
+            if(!added?.itemId)throw new Error('Catalog add-to-bag failed for '+category);
+            await page.locator('[data-tab="bag"]').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('#bagList .mf-bag-icon')].some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage&&el.style.backgroundImage!=='none'),{timeout:30000});
+            const bagIcon=await page.locator('#bagList .mf-bag-icon').evaluateAll(els=>els.some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage!=='none'));
+            if(!bagIcon)throw new Error('Backpack original icon missing for '+category);
+            categoryResults.push({category,name:chosen.name,itemId:added.itemId,bagIcon});
+            const removed=await page.evaluate(id=>window.MapleForestInventory.removeItem(id,1),added.itemId);
+            if(!removed?.ok)throw new Error('Test cleanup failed for '+category);
+            await page.locator('[data-tab="catalog"]').click();
+            await page.selectOption('#catalogType','items');
+          }
           const drop=await page.evaluate(()=>{
+            const goldBefore=window.MapleForestRewards?.getState?.().gold||0;
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const crosswalk=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};
             const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>{const meta=crosswalk[String(d.itemId||d.item||'')];return meta?.source==='Item.wz'&&meta?.rawWzId&&!['Pet','PetEquip'].includes(String(meta.category||''));}));
             if(!mob) return {supported:false,reason:'No existing monster drop table matched a verified non-pet EMS113 Item.wz crosswalk'};
             const before=window.MapleForestMapDrops.getGround().length;
             const originalRandom=Math.random;Math.random=()=>0;
-            try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:240,y:240}}));}
+            try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:123,x:240,y:240}}));}
             finally{Math.random=originalRandom;}
             const ground=window.MapleForestMapDrops.getGround();
             const created=ground.slice(before);
             const item=created.find(x=>x.kind==='item');
-            if(!item)return {supported:false,reason:'Selected monster produced no resolvable item drop',mob:mob.id};
+            const meso=created.find(x=>x.kind==='meso');
+            if(!item||!meso)return {supported:false,reason:'Selected monster produced no resolvable item drop',mob:mob.id};
             const beforePickup=ground.length;
             const itemDef=(window.MAPLE_REBUILD_DATA?.resources?.items||[]).find(x=>String(x.id)===String(item.itemId));
             const preflight=window.MapleForestInventory?.addItem?.(item.itemId,1,'自動撿取測試預檢');
             const preflightRemove=preflight?.ok?window.MapleForestInventory?.removeItem?.(item.itemId,1):null;
-            const picked=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
-            return {supported:true,mob:mob.id,itemId:item.itemId,itemX:item.x,itemY:item.y,itemDef:itemDef?{id:itemDef.id,name:itemDef.name,type:itemDef.type}:null,preflight,preflightRemove,created:created.length,beforePickup,picked,remaining:window.MapleForestMapDrops.getGround().length};
+            const picked=window.MapleForestMapDrops.updatePlayerPosition(meso.x,meso.y);
+            const goldAfter=window.MapleForestRewards?.getState?.().gold||0;
+            return {supported:true,mob:mob.id,itemId:item.itemId,itemX:item.x,itemY:item.y,itemDef:itemDef?{id:itemDef.id,name:itemDef.name,type:itemDef.type}:null,preflight,preflightRemove,created:created.length,beforePickup,picked,remaining:window.MapleForestMapDrops.getGround().length,mesoAmount:meso.amount,goldBefore,goldAfter};
           });
           if(!drop.supported) throw new Error('Monster drop integration test failed: '+JSON.stringify(drop));
-          if(drop.picked<1||drop.remaining>=drop.beforePickup) throw new Error('Auto pickup failed: '+JSON.stringify(drop));
+          if(drop.picked<2||drop.remaining!==0) throw new Error('Item and meso auto pickup failed: '+JSON.stringify(drop));
+          if(drop.goldAfter-drop.goldBefore!==123) throw new Error('Meso wallet credit failed: '+JSON.stringify(drop));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,chosen,bagIcon,drop},null,2));
+          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop},null,2));
           await browser.close();
           JS
