@@ -7,14 +7,24 @@ const normName=v=>String(v||'').normalize('NFKC').trim().replace(/\s+/g,' ');
 function resolveWz(item){
  if(!item)return null;
  const name=normName(item.name),wzItems=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
- let matches=wzItems.filter(v=>normName(v.name)===name);
- if(matches.length===1)return {rawWzId:String(matches[0].sourceId||matches[0].id),category:matches[0].category,version:matches[0].sourceVersion||'EMS113',source:'Item.wz',match:'unique-name'};
- if(matches.length>1)return {match:'ambiguous-name',candidates:matches.map(v=>String(v.sourceId||v.id))};
  const ordinary=Array.isArray(window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG)?window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG:(Array.isArray(window.MAPLE_REBUILD_DATA?.ordinaryEquipment)?window.MAPLE_REBUILD_DATA.ordinaryEquipment:[]);
- matches=ordinary.filter(v=>normName(v.name)===name);
- if(matches.length===1)return {rawWzId:String(matches[0].wz_id||matches[0].sourceId||matches[0].id).padStart(8,'0'),category:matches[0].category||'Equipment',version:'EMS113',source:'Character.wz',match:'unique-name'};
- if(matches.length>1)return {match:'ambiguous-name',candidates:matches.map(v=>String(v.wz_id||v.sourceId||v.id).padStart(8,'0'))};
- return {match:'unmatched'};
+ const equipmentLike=item.type==="equipment"||!!item.slot||item.category==="防具";
+ const itemMatches=wzItems.filter(v=>normName(v.name)===name);
+ const equipmentMatches=ordinary.filter(v=>normName(v.name)===name);
+ const fromEquipment=()=>{
+  if(equipmentMatches.length===1)return {rawWzId:String(equipmentMatches[0].wz_id||equipmentMatches[0].sourceId||equipmentMatches[0].id).padStart(8,'0'),category:equipmentMatches[0].category||'Equipment',version:'EMS113',source:'Character.wz',match:'unique-name'};
+  if(equipmentMatches.length>1)return {match:'ambiguous-name',source:'Character.wz',candidates:equipmentMatches.map(v=>String(v.wz_id||v.sourceId||v.id).padStart(8,'0'))};
+  return null;
+ };
+ const fromItem=()=>{
+  if(itemMatches.length===1)return {rawWzId:String(itemMatches[0].sourceId||itemMatches[0].id),category:itemMatches[0].category,version:itemMatches[0].sourceVersion||'EMS113',source:'Item.wz',match:'unique-name'};
+  if(itemMatches.length>1)return {match:'ambiguous-name',source:'Item.wz',candidates:itemMatches.map(v=>String(v.sourceId||v.id))};
+  return null;
+ };
+ const first=equipmentLike?fromEquipment():fromItem();
+ if(first)return first;
+ const second=equipmentLike?fromItem():fromEquipment();
+ return second||{match:'unmatched'};
 }
 function iconInfo(item,drop){
  const icon=item?.icons?.icon||item?.icon||item?.iconUrl||item?.image;
