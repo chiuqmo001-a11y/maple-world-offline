@@ -243,6 +243,50 @@ jobs:
           });
           const missingGearCategories=gearCategoryCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
           if(missingGearCategories.length) throw new Error('Equipment drop, local icon, bag icon, or pickup coverage failed: '+JSON.stringify(missingGearCategories));
+          const curatedEquipmentDropCoverage=await page.evaluate(async()=>{
+            const cases=[
+              {legacyId:'v113-item-238',raw:'01002025',category:'Cap'},
+              {legacyId:'v113-item-643',raw:'01060069',category:'Pants'},
+              {legacyId:'v113-item-882',raw:'01051025',category:'Longcoat'},
+              {legacyId:'v113-item-1601',raw:'01442008',category:'Weapon'},
+              {legacyId:'v113-item-1477',raw:'01312008',category:'Weapon'}
+            ];
+            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
+            const results=[];
+            for(const test of cases){
+              const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>String(d.itemId||d.item||'')===test.legacyId&&(Number(d.chance)||0)>0));
+              if(!mob){results.push({...test,supported:false,reason:'No monster drop entry'});continue;}
+              const before=window.MapleForestMapDrops.getGround().length;
+              const originalRandom=Math.random;Math.random=()=>0;
+              try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:590,y:500}}));}
+              finally{Math.random=originalRandom;}
+              const created=window.MapleForestMapDrops.getGround().slice(before).filter(x=>x.kind==='item');
+              const item=created.find(x=>String(x.rawWzId||'').replace(/^0+/,'')===String(test.raw).replace(/^0+/,'')&&String(x.wzCategory||'')===test.category);
+              if(!item){results.push({...test,supported:false,mob:mob.id,reason:'Curated Character.wz item did not appear on ground'});continue;}
+              const iconSources=[];
+              const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
+              const expectedSuffix='/'+test.raw+'.png';
+              for(let attempt=0;attempt<30&&!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes('/gear/'+test.category+'/')&&u.pathname.endsWith(expectedSuffix);}catch(e){return false;}});attempt++){
+                window.MapleForestMapDrops.draw(drawCtx);
+                if(!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes('/gear/'+test.category+'/')&&u.pathname.endsWith(expectedSuffix);}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
+              }
+              const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+              const bagSearch=document.getElementById('bagSearch');
+              if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
+              window.MapleForestUnifiedBag?.refresh?.();
+              let bagIconSource='';
+              for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
+                const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
+                const bg=node?.style?.backgroundImage||'',prefix='url("',suffix='")';
+                if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
+                else await new Promise(resolve=>setTimeout(resolve,100));
+              }
+              results.push({legacyId:test.legacyId,raw:test.raw,category:test.category,mob:mob.id,itemId:item.itemId,name:item.name,supported:true,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length});
+            }
+            return results;
+          });
+          const badCuratedEquipmentDrops=curatedEquipmentDropCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/')&&u.pathname.endsWith('/'+x.raw+'.png');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/')&&u.pathname.endsWith('/'+x.raw+'.png');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
+          if(badCuratedEquipmentDrops.length) throw new Error('Curated Character.wz equipment drops failed ground icon, backpack icon, or pickup verification: '+JSON.stringify(badCuratedEquipmentDrops));
           const gearBagCategoryCoverage=await page.evaluate(async()=>{
             const categories=['Cap','Coat','Pants','Shoes','Glove','Cape','Shield','Accessory','Longcoat','Weapon'];
             const rows=window.MAPLE_V113_CANONICAL_EQUIPMENT||[],inventory=window.MapleForestInventory,coverage=[];
