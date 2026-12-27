@@ -44,7 +44,12 @@ if(window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC){diagnosticPanel=document.createElement(
  if(!Number.isFinite(ax)||!Number.isFinite(ay))return {x:Number(ride.x)||0,y:Number(ride.y)||0};
  const width=Math.max(1,Number(displayWidth)||((Number(canvas?.width)||1)*scale));
  const anchorX=face<0?width-ax*scale:ax*scale;
- const placed={x:(Number(ride.x)||0)+width/2-anchorX,y:(Number(ride.y)||0)+Number(displayHeight||100)-ay*scale};
+ const seatOffsets={'01902005':[-1,15],'01902020':[-24,0.7],'01902014':[-16.4,11.7],'01902023':[-32,36.7],'01902022':[-50.1,-8],'01902038':[-77.5,-6],'01902039':[-72.7,4.7],'01902015':[-27.4,24],'01902016':[-72.1,-1.7],'01902017':[-76.1,14.7],'01902018':[-56.7,20],'01902036':[-67.8,-40.1],'01902045':[-4,12]};
+ const id=String(ride.spriteId||ride.itemId||'');
+ const target=seatOffsets[id];
+ const live=target?window.__mountTouchOffsets?.[id]:null;
+ const dx=target?Number(live?.x??target[0]):0,dy=target?Number(live?.y??target[1]):0;
+ const placed=target?{x:(Number(ride.x)||0)+dx+width/2-anchorX,y:(Number(ride.y)||0)+dy+Number(displayHeight||100)-ay*scale}:{x:(Number(ride.x)||0)+width/2-anchorX,y:(Number(ride.y)||0)+Number(displayHeight||100)-ay*scale};
  const riderWorld={x:placed.x+anchorX,y:placed.y+ay*scale};
  const mountWorld={x:(Number(ride.x)||0)+width/2,y:(Number(ride.y)||0)+Number(displayHeight||100)};
  showDiagnostic({spriteId:ride.spriteId||ride.mountSpriteId||'',riderLocal:{x:face<0?width/scale-ax:ax,y:ay},riderWorld,mountWorld,delta:{x:riderWorld.x-mountWorld.x,y:riderWorld.y-mountWorld.y},scale,face});
