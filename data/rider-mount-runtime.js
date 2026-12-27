@@ -38,6 +38,7 @@ function showDiagnostic(data){
  diagnosticPanel.textContent='坐騎錨點診斷｜'+(data.spriteId||'mount')+'\n人物坐下錨點：'+fmt(data.riderLocal)+'\n人物錨點畫面座標：'+fmt(data.riderWorld)+'\n坐騎目標錨點：'+fmt(data.mountWorld)+'\n兩點差距：'+fmt(data.delta)+'\n縮放：'+data.scale.toFixed(3)+'｜面向：'+(data.face<0?'左':'右');
 }
 if(window.MAPLE_MOUNT_ANCHOR_DIAGNOSTIC){diagnosticPanel=document.createElement('div');diagnosticPanel.id='mapleMountAnchorDiagnostic';Object.assign(diagnosticPanel.style,{position:'fixed',right:'8px',top:'90px',zIndex:'999999',background:'rgba(0,0,0,.92)',color:'#fff',padding:'10px 12px',font:'12px/1.5 monospace',border:'2px solid #ffd54a',borderRadius:'8px',maxWidth:'calc(100vw - 24px)',whiteSpace:'pre-wrap',pointerEvents:'none'});diagnosticPanel.textContent='坐騎錨點診斷已啟動\n等待人物騎乘坐騎…';document.body.appendChild(diagnosticPanel);}
+const riderSeatOffsets={"01902005":[-1,15],"01902020":[-24,0.7],"01902014":[-16.4,11.7],"01902023":[-32,36.7],"01902022":[-50.1,-8],"01902038":[-77.5,-6],"01902039":[-72.7,4.7],"01902015":[-27.4,24],"01902016":[-72.1,-1.7],"01902017":[-76.1,14.7],"01902018":[-56.7,20],"01902036":[-67.8,-40.1],"01902045":[-4,12]};
 function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1,renderScale){
  if(!mounted||!ride)return {x:Number(ride?.x)||0,y:Number(ride?.y)||0};
  const sh=Math.max(1,Number(sourceHeight)||Number(canvas?.height)||1),scale=Number.isFinite(Number(renderScale))&&Number(renderScale)>0?Number(renderScale):Math.max(0,Number(displayHeight)||100)/sh;
@@ -48,6 +49,8 @@ function getPlacement(ride,canvas,displayHeight,sourceHeight,displayWidth,face=1
  const placed={x:(Number(ride.x)||0)+width/2-anchorX,y:(Number(ride.y)||0)+Number(displayHeight||100)-ay*scale};
  const riderWorld={x:placed.x+anchorX,y:placed.y+ay*scale};
  const mountWorld={x:(Number(ride.x)||0)+width/2,y:(Number(ride.y)||0)+Number(displayHeight||100)};
+ const seatOffset=riderSeatOffsets[String(ride.spriteId||ride.mountSpriteId||'')];
+ if(seatOffset){placed.x+=seatOffset[0];placed.y+=seatOffset[1];riderWorld.x+=seatOffset[0];riderWorld.y+=seatOffset[1];}
  showDiagnostic({spriteId:ride.spriteId||ride.mountSpriteId||'',riderLocal:{x:face<0?width/scale-ax:ax,y:ay},riderWorld,mountWorld,delta:{x:riderWorld.x-mountWorld.x,y:riderWorld.y-mountWorld.y},scale,face});
  return placed;
 }
