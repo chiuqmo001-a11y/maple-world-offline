@@ -54,6 +54,12 @@ jobs:
           if(index.itemRows!==5598) throw new Error('Ordinary item catalog must contain only named Cash/Consume/Etc/Install records; follow-only placeholders are excluded: '+JSON.stringify(index));
           if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
+          await page.waitForFunction(()=>typeof window.MapleForestMapDrops?.auditDropTables==='function',{timeout:30000});
+          const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTables());
+          const expectedDropAudit={monsterCount:435,totalEntries:4879,uniqueIds:1368,resolvedItemWz:894,excludedEquipment:2875,excludedAmbiguous:715,excludedUnmatched:395,otherUnresolved:0};
+          for(const [key,value] of Object.entries(expectedDropAudit)) if(fullDropAudit[key]!==value) throw new Error('Full monster drop-table audit mismatch for '+key+': '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.byCategory.Etc!==893||fullDropAudit.byCategory.Consume!==1||fullDropAudit.byCategory.Cash||fullDropAudit.byCategory.Install) throw new Error('Original monster drop table category distribution changed or includes unsupported categories: '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==49||fullDropAudit.uniqueByStatus.excludedEquipment!==981||fullDropAudit.uniqueByStatus.excludedAmbiguous!==164||fullDropAudit.uniqueByStatus.excludedUnmatched!==174) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
           await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
           await page.waitForFunction(()=>document.querySelector('#catalogWzCategory'),{timeout:30000});
@@ -156,6 +162,6 @@ jobs:
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
           if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||!u.pathname.includes('/assets/wz-items-extracted/');}catch(e){return true;}})) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
-          console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop,stackTest},null,2));
+          console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,stackTest},null,2));
           await browser.close();
           JS
