@@ -104,3 +104,13 @@ Evidence:
 - Each target has a local Character.wz JSON and atlas image. The browser workflow checks ground rendering, backpack icon rendering, and automatic pickup for all three.
 
 Updated full monster-drop audit target: 3,134 resolved Character.wz equipment entries, 658 ambiguous entries, and 63 unmatched entries. These three Longcoat IDs account for 12 drop-table rows (4 Silver Armor, 5 Blue Court Robe, 3 Red Court Robe).
+
+
+## 2026-12-27 follow-up: Green Able Armor drop mapping
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-572 | 綠皮製旅行服 | 01041008 | 皮製旅行服 | Coat |
+
+The legacy item drops from 刺菇菇. The classic item database lists 皮製旅行服 (English: Green Able Armor) with the same monster as its drop source, and EMS 113 Character.wz contains the same item code `1041008` in the Coat/top slot. Source: https://treelazy.com/artale/item/%E7%9A%AE%E8%A3%BD%E6%97%85%E8%A1%8C%E6%9C%8D. The extracted local Character.wz JSON and atlas image are present, so the ground-drop and backpack icon tests use local assets.
+Updated full drop audit target: 3,135 resolved Character.wz equipment entries, 658 ambiguous entries, and 62 unmatched entries.
