@@ -25,12 +25,30 @@ jobs:
           unzip -q "$archive" -d assets/wz-items-extracted
           echo "Extracted archive: $archive"
           echo "Extracted files: $(find assets/wz-items-extracted -type f | wc -l)"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("assets/wz-items-extracted/MapleForest_EMS113_WZ_全部圖示完整析出包/EMS113/Item.wz")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          prefix = "assets/wz-items-extracted/MapleForest_EMS113_WZ_全部圖示完整析出包/EMS113/Item.wz/icons"
+          entries = {}
+          for row in manifest.get("entries", []):
+              if row.get("variant") != "icon":
+                  continue
+              category, item_id = row["category"], str(row["itemId"]).zfill(8)
+              file_path = f"{prefix}/{category}/icon/{item_id}.png"
+              if (Path(file_path)).is_file():
+                  entries[f"{category}/{item_id}"] = {"file": file_path, "itemId": item_id, "category": category}
+          output = {"schemaVersion": 1, "source": "EMS 113 Item.wz original extracted icon", "count": len(entries), "item": entries}
+          Path("data/ems113-item-icon-index.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          print(f"Verified Item.wz icon index: {len(entries)} original icons")
+          PY
       - name: Commit extracted assets to working branch
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/wz-items-extracted
+          git add assets/wz-items-extracted data/ems113-item-icon-index.json
           if git diff --cached --quiet; then
             echo "No extracted asset changes."
             exit 0
