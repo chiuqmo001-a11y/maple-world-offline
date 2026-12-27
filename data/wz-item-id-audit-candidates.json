@@ -1,0 +1,1492 @@
+{
+  "schemaVersion": 1,
+  "project": "MapleForest",
+  "purpose": "Audited candidate index only; not runtime mapping",
+  "warning": "Unique Chinese-name matches are candidates, not verified raw WZ ID matches. Do not use these rows to load icons until source ID/structure is independently confirmed.",
+  "source": {
+    "gameData": "data/rebuild-data.js",
+    "wzData": "data/wz-gameplay-data.js",
+    "wzVersion": "EMS113"
+  },
+  "summary": {
+    "gameItemRows": 2005,
+    "wzItemRows": 6035,
+    "uniqueNameCandidates": 90,
+    "ambiguousNames": 2,
+    "unmatched": 1913
+  },
+  "uniqueNameCandidates": [
+    {
+      "gameInternalId": "v113-item-191",
+      "gameSourceId": 191,
+      "gameSourceVersion": "MSv113",
+      "name": "鬼怪披風",
+      "candidateRawWzIds": [
+        "04031234"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031234",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1526",
+      "gameSourceId": 1526,
+      "gameSourceVersion": "MSv113",
+      "name": "鬼怪棍棒",
+      "candidateRawWzIds": [
+        "04031233"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031233",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1539",
+      "gameSourceId": 1539,
+      "gameSourceVersion": "MSv113",
+      "name": "板手",
+      "candidateRawWzIds": [
+        "04031942"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031942",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1564",
+      "gameSourceId": 1564,
+      "gameSourceVersion": "MSv113",
+      "name": "釣竿",
+      "candidateRawWzIds": [
+        "05340000"
+      ],
+      "candidateCategories": [
+        "Cash"
+      ],
+      "rawWzId": "05340000",
+      "wzCategory": "Cash",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1826",
+      "gameSourceId": 1826,
+      "gameSourceVersion": "MSv113",
+      "name": "樹枝",
+      "candidateRawWzIds": [
+        "04000003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04000003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1827",
+      "gameSourceId": 1827,
+      "gameSourceVersion": "MSv113",
+      "name": "木柴",
+      "candidateRawWzIds": [
+        "04000018"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04000018",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1829",
+      "gameSourceId": 1829,
+      "gameSourceVersion": "MSv113",
+      "name": "怪物卡",
+      "candidateRawWzIds": [
+        "04030012"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04030012",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1830",
+      "gameSourceId": 1830,
+      "gameSourceVersion": "MSv113",
+      "name": "動物皮",
+      "candidateRawWzIds": [
+        "04000021"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04000021",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1831",
+      "gameSourceId": 1831,
+      "gameSourceVersion": "MSv113",
+      "name": "火焰羽毛",
+      "candidateRawWzIds": [
+        "04001006"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04001006",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1832",
+      "gameSourceId": 1832,
+      "gameSourceVersion": "MSv113",
+      "name": "堅硬的羽毛",
+      "candidateRawWzIds": [
+        "04003004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04003004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1833",
+      "gameSourceId": 1833,
+      "gameSourceVersion": "MSv113",
+      "name": "柔軟的羽毛",
+      "candidateRawWzIds": [
+        "04003005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04003005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1834",
+      "gameSourceId": 1834,
+      "gameSourceVersion": "MSv113",
+      "name": "黑羽毛",
+      "candidateRawWzIds": [
+        "04031042"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031042",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1836",
+      "gameSourceId": 1836,
+      "gameSourceVersion": "MSv113",
+      "name": "冰塊",
+      "candidateRawWzIds": [
+        "04003002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04003002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1837",
+      "gameSourceId": 1837,
+      "gameSourceVersion": "MSv113",
+      "name": "異次元鑰匙",
+      "candidateRawWzIds": [
+        "04001023"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04001023",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1838",
+      "gameSourceId": 1838,
+      "gameSourceVersion": "MSv113",
+      "name": "通行證",
+      "candidateRawWzIds": [
+        "04001008"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04001008",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1839",
+      "gameSourceId": 1839,
+      "gameSourceVersion": "MSv113",
+      "name": "蝴蝶精的觸角",
+      "candidateRawWzIds": [
+        "04000068"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04000068",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1840",
+      "gameSourceId": 1840,
+      "gameSourceVersion": "MSv113",
+      "name": "鑰匙",
+      "candidateRawWzIds": [
+        "02051000"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02051000",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1843",
+      "gameSourceId": 1843,
+      "gameSourceVersion": "MSv113",
+      "name": "妖精之翼",
+      "candidateRawWzIds": [
+        "04003003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04003003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1855",
+      "gameSourceId": 1855,
+      "gameSourceVersion": "MSv113",
+      "name": "守護聖水",
+      "candidateRawWzIds": [
+        "04031345"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031345",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1856",
+      "gameSourceId": 1856,
+      "gameSourceVersion": "MSv113",
+      "name": "舊金錶",
+      "candidateRawWzIds": [
+        "04031007"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031007",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1857",
+      "gameSourceId": 1857,
+      "gameSourceVersion": "MSv113",
+      "name": "溫斯頓的推薦書",
+      "candidateRawWzIds": [
+        "04031148"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031148",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1858",
+      "gameSourceId": 1858,
+      "gameSourceVersion": "MSv113",
+      "name": "化石箱",
+      "candidateRawWzIds": [
+        "04031149"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031149",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1859",
+      "gameSourceId": 1859,
+      "gameSourceVersion": "MSv113",
+      "name": "變異菇菇的血",
+      "candidateRawWzIds": [
+        "04031005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1862",
+      "gameSourceId": 1862,
+      "gameSourceVersion": "MSv113",
+      "name": "艾斯達的特製醬汁",
+      "candidateRawWzIds": [
+        "04031154"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031154",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1863",
+      "gameSourceId": 1863,
+      "gameSourceVersion": "MSv113",
+      "name": "鍋子",
+      "candidateRawWzIds": [
+        "04031629"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031629",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1864",
+      "gameSourceId": 1864,
+      "gameSourceVersion": "MSv113",
+      "name": "鏟子",
+      "candidateRawWzIds": [
+        "04031632"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04031632",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1870",
+      "gameSourceId": 1870,
+      "gameSourceVersion": "MSv113",
+      "name": "機器人召喚袋",
+      "candidateRawWzIds": [
+        "02100018"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02100018",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1871",
+      "gameSourceId": 1871,
+      "gameSourceVersion": "MSv113",
+      "name": "木馬士兵召喚袋",
+      "candidateRawWzIds": [
+        "02100019"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02100019",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1872",
+      "gameSourceId": 1872,
+      "gameSourceVersion": "MSv113",
+      "name": "綠水靈/菇菇五子棋",
+      "candidateRawWzIds": [
+        "04080000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04080000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1873",
+      "gameSourceId": 1873,
+      "gameSourceVersion": "MSv113",
+      "name": "綠水靈/三眼章魚五子棋",
+      "candidateRawWzIds": [
+        "04080001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04080001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1874",
+      "gameSourceId": 1874,
+      "gameSourceVersion": "MSv113",
+      "name": "綠水靈/肥肥五子棋",
+      "candidateRawWzIds": [
+        "04080002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04080002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1875",
+      "gameSourceId": 1875,
+      "gameSourceVersion": "MSv113",
+      "name": "三眼章魚/菇菇五子棋",
+      "candidateRawWzIds": [
+        "04080003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04080003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1876",
+      "gameSourceId": 1876,
+      "gameSourceVersion": "MSv113",
+      "name": "弓製造方法",
+      "candidateRawWzIds": [
+        "04131010"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131010",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1877",
+      "gameSourceId": 1877,
+      "gameSourceVersion": "MSv113",
+      "name": "矛製造方法",
+      "candidateRawWzIds": [
+        "04131007"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131007",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1878",
+      "gameSourceId": 1878,
+      "gameSourceVersion": "MSv113",
+      "name": "弩製造方法",
+      "candidateRawWzIds": [
+        "04131011"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131011",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1879",
+      "gameSourceId": 1879,
+      "gameSourceVersion": "MSv113",
+      "name": "長杖製造方法",
+      "candidateRawWzIds": [
+        "04131009"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131009",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1880",
+      "gameSourceId": 1880,
+      "gameSourceVersion": "MSv113",
+      "name": "拳套製造方法",
+      "candidateRawWzIds": [
+        "04131013"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131013",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1881",
+      "gameSourceId": 1881,
+      "gameSourceVersion": "MSv113",
+      "name": "單手斧製造方法",
+      "candidateRawWzIds": [
+        "04131001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1882",
+      "gameSourceId": 1882,
+      "gameSourceVersion": "MSv113",
+      "name": "單手棍製造方法",
+      "candidateRawWzIds": [
+        "04131002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1883",
+      "gameSourceId": 1883,
+      "gameSourceVersion": "MSv113",
+      "name": "單手劍製造方法",
+      "candidateRawWzIds": [
+        "04131000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1884",
+      "gameSourceId": 1884,
+      "gameSourceVersion": "MSv113",
+      "name": "短杖製造方法",
+      "candidateRawWzIds": [
+        "04131008"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131008",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1886",
+      "gameSourceId": 1886,
+      "gameSourceVersion": "MSv113",
+      "name": "雙手斧製造方法",
+      "candidateRawWzIds": [
+        "04131004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1887",
+      "gameSourceId": 1887,
+      "gameSourceVersion": "MSv113",
+      "name": "雙手棍製造方法",
+      "candidateRawWzIds": [
+        "04131005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1888",
+      "gameSourceId": 1888,
+      "gameSourceVersion": "MSv113",
+      "name": "雙手劍製造方法",
+      "candidateRawWzIds": [
+        "04131003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1890",
+      "gameSourceId": 1890,
+      "gameSourceVersion": "MSv113",
+      "name": "短劍製造方法",
+      "candidateRawWzIds": [
+        "04131012"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04131012",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1908",
+      "gameSourceId": 1908,
+      "gameSourceVersion": "MSv113",
+      "name": "螺絲釘",
+      "candidateRawWzIds": [
+        "04003000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04003000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1959",
+      "gameSourceId": 1959,
+      "gameSourceVersion": "MSv113",
+      "name": "青銅",
+      "candidateRawWzIds": [
+        "04011000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1960",
+      "gameSourceId": 1960,
+      "gameSourceVersion": "MSv113",
+      "name": "鋼鐵",
+      "candidateRawWzIds": [
+        "04011001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1961",
+      "gameSourceId": 1961,
+      "gameSourceVersion": "MSv113",
+      "name": "紫礦石",
+      "candidateRawWzIds": [
+        "04011005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1962",
+      "gameSourceId": 1962,
+      "gameSourceVersion": "MSv113",
+      "name": "鋰礦石",
+      "candidateRawWzIds": [
+        "04011002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1963",
+      "gameSourceId": 1963,
+      "gameSourceVersion": "MSv113",
+      "name": "銀",
+      "candidateRawWzIds": [
+        "04011004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1964",
+      "gameSourceId": 1964,
+      "gameSourceVersion": "MSv113",
+      "name": "朱礦石",
+      "candidateRawWzIds": [
+        "04011003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1965",
+      "gameSourceId": 1965,
+      "gameSourceVersion": "MSv113",
+      "name": "黃金",
+      "candidateRawWzIds": [
+        "04011006"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011006",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1966",
+      "gameSourceId": 1966,
+      "gameSourceVersion": "MSv113",
+      "name": "紫水晶",
+      "candidateRawWzIds": [
+        "04021001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1967",
+      "gameSourceId": 1967,
+      "gameSourceVersion": "MSv113",
+      "name": "黃晶",
+      "candidateRawWzIds": [
+        "04021006"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021006",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1968",
+      "gameSourceId": 1968,
+      "gameSourceVersion": "MSv113",
+      "name": "鑽石",
+      "candidateRawWzIds": [
+        "04021007"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021007",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1969",
+      "gameSourceId": 1969,
+      "gameSourceVersion": "MSv113",
+      "name": "祖母綠",
+      "candidateRawWzIds": [
+        "04021003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1970",
+      "gameSourceId": 1970,
+      "gameSourceVersion": "MSv113",
+      "name": "石榴石",
+      "candidateRawWzIds": [
+        "04021000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1971",
+      "gameSourceId": 1971,
+      "gameSourceVersion": "MSv113",
+      "name": "蛋白石",
+      "candidateRawWzIds": [
+        "04021004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1972",
+      "gameSourceId": 1972,
+      "gameSourceVersion": "MSv113",
+      "name": "藍寶石",
+      "candidateRawWzIds": [
+        "04021005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1974",
+      "gameSourceId": 1974,
+      "gameSourceVersion": "MSv113",
+      "name": "黑水晶",
+      "candidateRawWzIds": [
+        "04021008"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021008",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1975",
+      "gameSourceId": 1975,
+      "gameSourceVersion": "MSv113",
+      "name": "力量水晶",
+      "candidateRawWzIds": [
+        "04005000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04005000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1976",
+      "gameSourceId": 1976,
+      "gameSourceVersion": "MSv113",
+      "name": "幸運水晶",
+      "candidateRawWzIds": [
+        "04005003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04005003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1977",
+      "gameSourceId": 1977,
+      "gameSourceVersion": "MSv113",
+      "name": "智慧水晶",
+      "candidateRawWzIds": [
+        "04005001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04005001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1978",
+      "gameSourceId": 1978,
+      "gameSourceVersion": "MSv113",
+      "name": "敏捷水晶",
+      "candidateRawWzIds": [
+        "04005002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04005002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1979",
+      "gameSourceId": 1979,
+      "gameSourceVersion": "MSv113",
+      "name": "黑暗水晶",
+      "candidateRawWzIds": [
+        "04005004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04005004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1980",
+      "gameSourceId": 1980,
+      "gameSourceVersion": "MSv113",
+      "name": "月石",
+      "candidateRawWzIds": [
+        "04011007"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04011007",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1981",
+      "gameSourceId": 1981,
+      "gameSourceVersion": "MSv113",
+      "name": "星石",
+      "candidateRawWzIds": [
+        "04021009"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04021009",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1982",
+      "gameSourceId": 1982,
+      "gameSourceVersion": "MSv113",
+      "name": "召喚石",
+      "candidateRawWzIds": [
+        "04006001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04006001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1983",
+      "gameSourceId": 1983,
+      "gameSourceVersion": "MSv113",
+      "name": "魔法石",
+      "candidateRawWzIds": [
+        "04006000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04006000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1984",
+      "gameSourceId": 1984,
+      "gameSourceVersion": "MSv113",
+      "name": "龍魂石",
+      "candidateRawWzIds": [
+        "04000244"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04000244",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1986",
+      "gameSourceId": 1986,
+      "gameSourceVersion": "MSv113",
+      "name": "青銅母礦",
+      "candidateRawWzIds": [
+        "04010000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1987",
+      "gameSourceId": 1987,
+      "gameSourceVersion": "MSv113",
+      "name": "鋼鐵母礦",
+      "candidateRawWzIds": [
+        "04010001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1988",
+      "gameSourceId": 1988,
+      "gameSourceVersion": "MSv113",
+      "name": "紫礦石母礦",
+      "candidateRawWzIds": [
+        "04010005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1989",
+      "gameSourceId": 1989,
+      "gameSourceVersion": "MSv113",
+      "name": "鋰礦石母礦",
+      "candidateRawWzIds": [
+        "04010002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1990",
+      "gameSourceId": 1990,
+      "gameSourceVersion": "MSv113",
+      "name": "銀的母礦",
+      "candidateRawWzIds": [
+        "04010004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1991",
+      "gameSourceId": 1991,
+      "gameSourceVersion": "MSv113",
+      "name": "朱礦石母礦",
+      "candidateRawWzIds": [
+        "04010003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1992",
+      "gameSourceId": 1992,
+      "gameSourceVersion": "MSv113",
+      "name": "黃金母礦",
+      "candidateRawWzIds": [
+        "04010006"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04010006",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1993",
+      "gameSourceId": 1993,
+      "gameSourceVersion": "MSv113",
+      "name": "紫水晶母礦",
+      "candidateRawWzIds": [
+        "04020001"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020001",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1994",
+      "gameSourceId": 1994,
+      "gameSourceVersion": "MSv113",
+      "name": "黃晶母礦",
+      "candidateRawWzIds": [
+        "04020006"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020006",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1995",
+      "gameSourceId": 1995,
+      "gameSourceVersion": "MSv113",
+      "name": "鑽石母礦",
+      "candidateRawWzIds": [
+        "04020007"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020007",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1996",
+      "gameSourceId": 1996,
+      "gameSourceVersion": "MSv113",
+      "name": "祖母綠母礦",
+      "candidateRawWzIds": [
+        "04020003"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020003",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1997",
+      "gameSourceId": 1997,
+      "gameSourceVersion": "MSv113",
+      "name": "石榴石母礦",
+      "candidateRawWzIds": [
+        "04020000"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020000",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1998",
+      "gameSourceId": 1998,
+      "gameSourceVersion": "MSv113",
+      "name": "蛋白石母礦",
+      "candidateRawWzIds": [
+        "04020004"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020004",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-1999",
+      "gameSourceId": 1999,
+      "gameSourceVersion": "MSv113",
+      "name": "藍寶石母礦",
+      "candidateRawWzIds": [
+        "04020005"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020005",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-2000",
+      "gameSourceId": 2000,
+      "gameSourceVersion": "MSv113",
+      "name": "海藍石母礦",
+      "candidateRawWzIds": [
+        "04020002"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020002",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "v113-item-2001",
+      "gameSourceId": 2001,
+      "gameSourceVersion": "MSv113",
+      "name": "黑水晶母礦",
+      "candidateRawWzIds": [
+        "04020008"
+      ],
+      "candidateCategories": [
+        "Etc"
+      ],
+      "rawWzId": "04020008",
+      "wzCategory": "Etc",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "custom-紅色藥水",
+      "gameSourceId": null,
+      "gameSourceVersion": "V61-custom",
+      "name": "紅色藥水",
+      "candidateRawWzIds": [
+        "02000000"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02000000",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "custom-藍色藥水",
+      "gameSourceId": null,
+      "gameSourceVersion": "V61-custom",
+      "name": "藍色藥水",
+      "candidateRawWzIds": [
+        "02000003"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02000003",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    },
+    {
+      "gameInternalId": "custom-橘色藥水",
+      "gameSourceId": null,
+      "gameSourceVersion": "V61-custom",
+      "name": "橘色藥水",
+      "candidateRawWzIds": [
+        "02000001"
+      ],
+      "candidateCategories": [
+        "Consume"
+      ],
+      "rawWzId": "02000001",
+      "wzCategory": "Consume",
+      "wzSourceVersion": "EMS113",
+      "matchStatus": "candidate_unique_name_not_verified"
+    }
+  ],
+  "ambiguousNames": [
+    {
+      "gameInternalId": "v113-item-1907",
+      "gameSourceId": 1907,
+      "gameSourceVersion": "MSv113",
+      "name": "木材",
+      "candidateRawWzIds": [
+        "04003001",
+        "04032310"
+      ],
+      "candidateCategories": [
+        "Etc",
+        "Etc"
+      ],
+      "matchStatus": "ambiguous_name_do_not_auto_use"
+    },
+    {
+      "gameInternalId": "custom-白色藥水",
+      "gameSourceId": null,
+      "gameSourceVersion": "V61-custom",
+      "name": "白色藥水",
+      "candidateRawWzIds": [
+        "02000002",
+        "02022174"
+      ],
+      "candidateCategories": [
+        "Consume",
+        "Consume"
+      ],
+      "matchStatus": "ambiguous_name_do_not_auto_use"
+    }
+  ]
+}
