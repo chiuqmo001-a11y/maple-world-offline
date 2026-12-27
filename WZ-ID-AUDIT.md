@@ -53,3 +53,17 @@ The Item.wz icon extraction is included in the separate offline audit pack. Its 
 - Integrate the 49 Item.wz drop icons (and the remaining Item.wz candidates) into the game's static offline assets.
 - Run an actual iPhone Safari gameplay test. The checks above are static and simulated tests, not a device test.
 - Do not merge this branch until the remaining image assets and iPhone Safari behavior have been verified.
+
+
+## 2026-12-27：完整道具圖鑑／地圖掉落整合進度
+- 已在本分支更新：
+  - `data/v113-equipment-catalog-loader.js`：載入 EMS 113 Item.wz 全部 6,035 筆名稱／道具資料；載入離線圖示索引（若素材尚未放入，保留警告並繼續載入其他功能）。
+  - `data/catalog-equipment-bridge.js`：資料圖鑑新增 Item.wz 道具分類，支援分類、搜尋、小圖示及單件「放入背包」。
+  - `data/quest-reward-wallet.js`：背包查找器可辨識 EMS 113 原始 WZ 道具 ID。
+  - `data/inventory-bag-bridge.js`：背包小圖改用本機 Item.wz／Character.wz atlas index；既有 Character gear JSON 作 fallback。
+  - `data/map-drop-runtime.js`：怪物掉落物在地圖生成；楓幣不再直接入帳，改為地圖楓幣掉落，人物靠近後自動拾取並入帳。
+- 離線素材包：`MapleForest_遊戲道具圖鑑_完整圖示整合素材.zip`，包含 Item.wz 5,598 張及 Character.wz 5,233 張 info/icon 的 32×32 sprite atlas，共 178 張 atlas PNG，以及 `data/ems113-wz-icon-index.json`。
+- 素材包需合併至 repo 根目錄的 `assets/` 與 `data/`；目前 GitHub 分支程式已更新，但這次對話尚未把 ZIP 內的二進位 atlas PNG 與 JSON index 上傳至 repo，因此未安裝素材前，新增 Item.wz 圖鑑會顯示缺圖提示，原有 Character gear JSON fallback 保留。
+- 現有怪物資料：435 monsters、4,879 drop rows、1,368 unique drop item IDs；未唯一對應到 raw WZ ID 的道具仍保留無圖狀態，不猜測 ID。
+- 驗證：本次修改的五個 JS 檔通過 JavaScript syntax compilation；尚未做完整瀏覽器流程或 iPhone Safari 實機測試。
+- 只更新 `work/ems113-item-id-icon-audit`；未修改 main、未合併。
