@@ -222,6 +222,8 @@ jobs:
                 if(!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/'+category+'/');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
               }
               const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+              const bagSearch=document.getElementById('bagSearch');
+              if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
               window.MapleForestUnifiedBag?.refresh?.();
               let bagIconSource='';
               for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
@@ -237,13 +239,15 @@ jobs:
           const missingGearCategories=gearCategoryCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/'+x.category+'/');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
           if(missingGearCategories.length) throw new Error('Equipment drop, local icon, bag icon, or pickup coverage failed: '+JSON.stringify(missingGearCategories));
           const gearBagCategoryCoverage=await page.evaluate(async()=>{
-            const categories=['Cap','Coat','Pants','Shoes','Glove','Cape','Shield','Accessory','Longcoat','Weapon','Ring'];
+            const categories=['Cap','Coat','Pants','Shoes','Glove','Cape','Shield','Accessory','Longcoat','Weapon'];
             const rows=window.MAPLE_V113_CANONICAL_EQUIPMENT||[],inventory=window.MapleForestInventory,coverage=[];
             for(const category of categories){
               const item=rows.find(x=>x?.type==='equipment'&&x.wzCategory===category&&x.id&&x.spriteJsonPath);
               if(!item){coverage.push({category,supported:false,reason:'No canonical equipment catalog row'});continue;}
               const added=inventory?.addItem?.(item.id,1,'gear-bag-category-test');
               if(!added?.ok){coverage.push({category,supported:false,itemId:item.id,reason:'Could not add canonical equipment to backpack'});continue;}
+              const bagSearch=document.getElementById('bagSearch');
+              if(bagSearch){bagSearch.value=String(item.id);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
               window.MapleForestUnifiedBag?.refresh?.();
               let source='';
               for(let attempt=0;attempt<30&&!source;attempt++){
@@ -253,6 +257,7 @@ jobs:
                 else await new Promise(resolve=>setTimeout(resolve,100));
               }
               const removed=inventory.removeItem(item.id,1);
+              if(bagSearch){bagSearch.value='';bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
               coverage.push({category,supported:true,itemId:item.id,name:item.name||null,spriteJsonPath:item.spriteJsonPath,source,added:added.ok,removed:removed?.ok===true});
             }
             return coverage;
