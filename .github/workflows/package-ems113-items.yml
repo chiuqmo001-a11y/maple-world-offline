@@ -186,10 +186,20 @@ jobs:
               if(!iconSources.length)await new Promise(resolve=>setTimeout(resolve,100));
             }
             const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
-            return {supported:true,mob:mob.id,itemId:item.itemId,name:item.name,wzCategory:row.wzCategory,spriteJsonPath:row.spriteJsonPath,iconSources,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length};
+            window.MapleForestUnifiedBag?.refresh?.();
+            let bagIconSource='';
+            for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
+              const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
+              const bg=node?.style?.backgroundImage||'';
+              const match=bg.match(/url\\(["']?(.*?)["']?\\)/);
+              if(match?.[1])bagIconSource=match[1];
+              else await new Promise(resolve=>setTimeout(resolve,100));
+            }
+            return {supported:true,mob:mob.id,itemId:item.itemId,name:item.name,wzCategory:row.wzCategory,spriteJsonPath:row.spriteJsonPath,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length};
           });
           if(!equipmentDrop.supported||equipmentDrop.pickup<1||equipmentDrop.remaining!==0) throw new Error('Character.wz equipment ground drop/auto-pickup failed: '+JSON.stringify(equipmentDrop));
           if(!equipmentDrop.iconSources.length||equipmentDrop.iconSources.some(src=>{try{const u=new URL(src);return u.origin!=='http://127.0.0.1:4173'||!u.pathname.includes('/gear/');}catch(e){return true;}})) throw new Error('Equipment drop icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
+          if(!equipmentDrop.bagIconSource||!(()=>{try{const u=new URL(equipmentDrop.bagIconSource);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/gear/');}catch(e){return false;}})()) throw new Error('Picked-up equipment backpack icon did not render from local Character.wz assets: '+JSON.stringify(equipmentDrop));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
           console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,stackTest},null,2));
           await browser.close();
