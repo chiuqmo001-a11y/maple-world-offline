@@ -4040,6 +4040,7 @@ function updateWorldMobAI(dt,time){
   updateWorldMobTargetLabel();
   return;
  }
+ window.MapleForestMapDrops?.collectNearby?.(playerX,playerY);
  for(const mob of worldMobInstances){
   if(mob.dead)continue;
   mob.attackCooldown=Math.max(0,(Number(mob.attackCooldown)||0)-dt*1000);
@@ -4195,7 +4196,6 @@ window.addEventListener('mapleforest:cast-skill',function(ev){
 canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*(canvas.width/r.width),sy=(e.clientY-r.top)*(canvas.height/r.height);
  const viewCenter=getWorldViewCenter(),zoom=getWorldZoom();const wx=viewCenter.x+(sx-canvas.width/2)/zoom,wy=viewCenter.y+(sy-canvas.height/2)/zoom;
- const groundDropHit=window.MapleForestMapDrops?.hitTest?.(wx,wy);if(groundDropHit!==null&&groundDropHit!==undefined){window.MapleForestMapDrops.pickOne(groundDropHit);return;}
  if(isZakumMap()&&window.MapleForestZakumEncounter?.isActive()){
   const partId=window.MapleForestZakumEncounter.selectAt(wx,wy,performance.now());
   if(partId){selectedWorldMob=null;worldMobNotice='已選取炎魔部位 '+partId+'｜可按攻擊或開啟自動練功';updateWorldMobTargetLabel();return;}
