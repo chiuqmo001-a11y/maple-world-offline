@@ -1,0 +1,101 @@
+name: Test and package EMS113 item integration
+on:
+  push:
+    branches:
+      - work/ems113-item-id-icon-audit
+    paths:
+      - .github/workflows/package-ems113-items.yml
+      - index.html
+      - data/**
+      - assets/wz-items-extracted/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/ems113-item-id-icon-audit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local offline-game web server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/mapleforest-http.log 2>&1 &
+          echo $! > /tmp/mapleforest-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/mapleforest-http.log
+          exit 1
+      - name: Test catalog, bag icons, monster drops, and auto pickup
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+          const errors=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          await page.goto('http://127.0.0.1:4173/index.html',{waitUntil:'domcontentloaded',timeout:120000});
+          await page.waitForFunction(()=>window.MAPLE_V113_CATALOG_READY && window.MAPLE_EMS113_ITEM_ICON_INDEX,{timeout:120000});
+          const index=await page.evaluate(()=>({count:window.MAPLE_EMS113_ITEM_ICON_INDEX?.count,keys:Object.keys(window.MAPLE_EMS113_ITEM_ICON_INDEX?.item||{}).length,petRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).filter(x=>['Pet','PetEquip'].includes(x.category)).length,itemRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).length}));
+          if(index.count!==5598||index.keys!==5598) throw new Error('Original EMS113 icon index count mismatch: '+JSON.stringify(index));
+          if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
+          await page.selectOption('#catalogType','items');
+          await page.waitForFunction(()=>document.querySelectorAll('#catalogList .catalog-wz-item-icon').length>0,{timeout:30000});
+          const chosen=await page.evaluate(()=>{
+            const cards=[...document.querySelectorAll('#catalogList .item')];
+            const card=cards.find(c=>{const i=c.querySelector('.catalog-wz-item-icon');return i&&i.style.backgroundImage&&i.style.backgroundImage!=='none';});
+            if(!card)return null;
+            return {name:card.querySelector('b')?.textContent||'',id:card.querySelector('small')?.textContent||'',background:card.querySelector('.catalog-wz-item-icon').style.backgroundImage};
+          });
+          if(!chosen) throw new Error('No original offline icon appeared in item catalog');
+          const chosenCard=page.locator('#catalogList .item').filter({has:page.locator('.catalog-wz-item-icon[style*="background-image"]')}).first();
+          await chosenCard.getByRole('button',{name:'放入背包'}).click();
+          await page.locator('[data-tab="bag"]').click();
+          await page.waitForFunction(()=>[...document.querySelectorAll('#bagList .mf-bag-icon')].some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage&&el.style.backgroundImage!=='none'),{timeout:30000});
+          const bagIcon=await page.locator('#bagList .mf-bag-icon').evaluateAll(els=>els.some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage!=='none'));
+          if(!bagIcon) throw new Error('Added item did not render its original icon in backpack');
+          const drop=await page.evaluate(()=>{
+            const mobs=window.MAPLE_WZ_GAMEPLAY_DATA?.monsters||[];
+            const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>d.itemId||d.item));
+            if(!mob) return {supported:false,reason:'No monster with a WZ drop table in gameplay data'};
+            const before=window.MapleForestMapDrops.getGround().length;
+            const originalRandom=Math.random;Math.random=()=>0;
+            try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:240,y:240}}));}
+            finally{Math.random=originalRandom;}
+            const ground=window.MapleForestMapDrops.getGround();
+            const created=ground.slice(before);
+            const item=created.find(x=>x.kind==='item');
+            if(!item)return {supported:false,reason:'Selected monster produced no resolvable item drop',mob:mob.id};
+            const beforePickup=ground.length;
+            const picked=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+            return {supported:true,mob:mob.id,itemId:item.itemId,created:created.length,beforePickup,picked,remaining:window.MapleForestMapDrops.getGround().length};
+          });
+          if(!drop.supported) throw new Error('Monster drop integration test failed: '+JSON.stringify(drop));
+          if(drop.picked<1||drop.remaining>=drop.beforePickup) throw new Error('Auto pickup failed: '+JSON.stringify(drop));
+          if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
+          console.log(JSON.stringify({status:'PASS',index,chosen,bagIcon,drop},null,2));
+          await browser.close();
+          JS
+      - name: Build offline package
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          zip -qr build/MapleForest-EMS113-Items-Offline.zip . \
+            -x '.git/*' 'build/*' 'node_modules/*' 'reports/*' 'MapleForest_EMS113_WZ_*.zip'
+          unzip -tq build/MapleForest-EMS113-Items-Offline.zip
+          ls -lh build/MapleForest-EMS113-Items-Offline.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MapleForest-EMS113-Items-Offline
+          path: build/MapleForest-EMS113-Items-Offline.zip
+          if-no-files-found: error
+          retention-days: 30
