@@ -81,9 +81,9 @@ function draw(ctx,x,y,face=1,action='stand1'){
  const key=String(mountMeta.spriteId);
  const offsets=window.__mountTouchOffsets||(window.__mountTouchOffsets={});
  const off=offsets[key]||(offsets[key]=defaults[key]||{x:0,y:0});
- runtime.drawAt(ctx,x+off.x,y+off.y,scale,face,'back');
+ runtime.drawAt(ctx,x,y,scale,face,'back');
  const anchor=runtime.getSeatAnchor(face)||{x:0,y:0};
- return {x:anchor.x*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,seatAnchor:{x:anchor.x,y:anchor.y},drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx+off.x,ty+off.y,scale,direction,'front')};
+ return {x:anchor.x*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,seatAnchor:{x:anchor.x,y:anchor.y},drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx,ty,scale,direction,'front')};
 }
 async function init(){
  const select=$('mountWorldSelect'),equipButton=$('mountWorldEquip'),offButton=$('mountWorldUnequip');
