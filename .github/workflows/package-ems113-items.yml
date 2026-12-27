@@ -1,6 +1,7 @@
 name: Verify EMS113 item integration in game
 # Browser verification only; no generated distribution artifacts.
 # Keep unnamed non-follow items; exclude only six follow-only placeholders.
+# Verify unresolved legacy monster drop IDs never appear as nameless ground loot.
 on:
   push:
     branches:
@@ -132,6 +133,7 @@ jobs:
             return {monsterCount:candidates.length,monsterIds:candidates.map(m=>m.id),dropCount:created.length,uniqueItemCount:ids.length,definitions,picked,remaining:window.MapleForestMapDrops.getGround().length};
           });
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
+          if(multiDrop.definitions.some(d=>!d.name||!d.category)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.name||!d.category)));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
           console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop},null,2));
           await browser.close();
