@@ -1,0 +1,54 @@
+name: Package MapleForest offline build
+on:
+  push:
+    branches:
+      - work/ems113-item-id-icon-audit
+    paths:
+      - .github/workflows/package-mapleforest-offline.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/ems113-item-id-icon-audit
+          lfs: true
+      - name: Verify offline item assets and runtime files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -f data/ems113-item-icon-index.json
+          test -f data/map-drop-runtime.js
+          test -f data/catalog-equipment-bridge.js
+          test -f data/inventory-bag-bridge.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          index=json.loads(Path("data/ems113-item-icon-index.json").read_text(encoding="utf-8"))
+          assert index.get("count")==5598 and len(index.get("item",{}))==5598
+          missing=[v["file"] for v in index["item"].values() if not Path(v["file"]).is_file()]
+          assert not missing, f"Missing original icon files: {missing[:10]}"
+          html=Path("index.html").read_text(encoding="utf-8")
+          for script in ["data/map-drop-runtime.js","data/v113-equipment-catalog-loader.js","data/catalog-equipment-bridge.js","data/inventory-bag-bridge.js"]:
+              assert f'src="{script}"' in html, f"index.html does not load {script}"
+          print("PASS: index.html, runtime scripts, and all 5,598 original icon files verified.")
+          PY
+          node --check data/map-drop-runtime.js
+          node --check data/v113-equipment-catalog-loader.js
+          node --check data/catalog-equipment-bridge.js
+          node --check data/inventory-bag-bridge.js
+      - name: Create complete offline project ZIP
+        run: |
+          set -euo pipefail
+          zip -qr MapleForest-EMS113-items-offline.zip . -x './.git/*'
+          ls -lh MapleForest-EMS113-items-offline.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MapleForest-EMS113-items-offline
+          path: MapleForest-EMS113-items-offline.zip
+          if-no-files-found: error
+          retention-days: 14
