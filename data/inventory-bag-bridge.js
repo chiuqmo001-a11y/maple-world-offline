@@ -35,7 +35,7 @@ function render(){
  if(!filtered.length){list.textContent="目前沒有符合條件的共用背包道具。任務獎勵、怪物掉落及商店購買都會顯示在這裡。";}
  for(const row of visible){
   const item=find(row.itemId),wz=uniqueWzMatch(item||{name:row.name}),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
-  const icon=iconPath(item,wz);if(icon){const image=document.createElement('img');image.src=icon;image.alt='';image.loading='lazy';image.width=42;image.height=42;image.style.cssText='width:42px;height:42px;object-fit:contain;image-rendering:pixelated;align-self:center';image.onerror=()=>image.remove();entry.appendChild(image);}
+  const icon=iconPath(item,wz);if(icon){const image=document.createElement('img');image.src=icon;image.alt='';image.loading='lazy';image.width=42;image.height=42;image.style.cssText='width:42px;height:42px;object-fit:contain;image-rendering:pixelated;align-self:center';image.onerror=()=>{image.remove();const pending=document.createElement('small');pending.textContent='原始圖示檔案尚未安裝';entry.insertBefore(pending,title);};entry.appendChild(image);}else{const pending=document.createElement('small');pending.textContent='圖示待原始 WZ ID 驗證';pending.style.cssText='min-width:42px;max-width:72px;align-self:center;text-align:center';entry.appendChild(pending);}
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
