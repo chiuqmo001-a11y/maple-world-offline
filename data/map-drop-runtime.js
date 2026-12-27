@@ -63,7 +63,7 @@ function render(){const oldPanel=$('mapGroundDrops');if(oldPanel)oldPanel.remove
 function draw(ctx){
  if(!ctx||!ground.length)return;
  for(let i=0;i<ground.length;i++){
-  const d=ground[i],item=d.kind==="meso"?{wzId:"04032181",sourceId:"04032181",wzCategory:"Etc",source:"Item.wz + String.wz"}:itemById(d.itemId);
+  const d=ground[i],gearRows=Array.isArray(window.MAPLE_V113_CANONICAL_EQUIPMENT)?window.MAPLE_V113_CANONICAL_EQUIPMENT:[],gearItem=d.wzSource==="Character.wz"?gearRows.find(x=>String(x.wzId||x.sourceId||"").replace(/^0+/,"")===String(d.rawWzId||"").replace(/^0+/,"")&&String(x.wzCategory||"")===String(d.wzCategory||"")):null,item=d.kind==="meso"?{wzId:"04032181",sourceId:"04032181",wzCategory:"Etc",source:"Item.wz + String.wz"}:(gearItem||itemById(d.itemId));
   const info=iconInfo(d.itemId,item),im=getImage(info?.url),x=Number(d.x)||0,y=Number(d.y)||0;
   ctx.save();ctx.globalAlpha=1;
   if(im){if(info?.rect){const r=info.rect;ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||im.width,Number(r.h)||im.height,x-13,y-34,26,26);}else{ctx.drawImage(im,x-13,y-34,26,26);}}
