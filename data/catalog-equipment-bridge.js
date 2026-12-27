@@ -95,6 +95,7 @@ function render(){
  if(!list)return;
  if(($("catalogType")?.value||"equipment")==="items"){renderWzItems();return;}
  const wzBar=$("catalogWzFilterBar");if(wzBar)wzBar.hidden=true;
+ const slotBar=$("catalogSlotFilterBar");if(slotBar)slotBar.hidden=false;
  ensureSlotFilter(list);
  const catalog=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
  if(!Array.isArray(catalog)){list.textContent="裝備圖鑑載入中…";return;}
