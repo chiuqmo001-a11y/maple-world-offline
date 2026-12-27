@@ -1,0 +1,85 @@
+{
+  "source_region": "EMS",
+  "wz_version": 113,
+  "Item.wz": {
+    "icon_total": 5598,
+    "iconRaw_total": 5561,
+    "categories": {
+      "Cash": {
+        "icon": 506,
+        "iconRaw": 506
+      },
+      "Consume": {
+        "icon": 2376,
+        "iconRaw": 2376
+      },
+      "Etc": {
+        "icon": 2339,
+        "iconRaw": 2339
+      },
+      "Install": {
+        "icon": 377,
+        "iconRaw": 340
+      }
+    }
+  },
+  "Character.wz": {
+    "icon_total": 5233,
+    "iconRaw_total": 5229,
+    "categories": {
+      "Accessory": {
+        "icon": 519,
+        "iconRaw": 519
+      },
+      "Cap": {
+        "icon": 920,
+        "iconRaw": 920
+      },
+      "Cape": {
+        "icon": 195,
+        "iconRaw": 195
+      },
+      "Coat": {
+        "icon": 462,
+        "iconRaw": 462
+      },
+      "Glove": {
+        "icon": 230,
+        "iconRaw": 230
+      },
+      "Longcoat": {
+        "icon": 513,
+        "iconRaw": 513
+      },
+      "Pants": {
+        "icon": 385,
+        "iconRaw": 385
+      },
+      "PetEquip": {
+        "icon": 62,
+        "iconRaw": 62
+      },
+      "Ring": {
+        "icon": 118,
+        "iconRaw": 118
+      },
+      "Shield": {
+        "icon": 63,
+        "iconRaw": 63
+      },
+      "Shoes": {
+        "icon": 410,
+        "iconRaw": 410
+      },
+      "TamingMob": {
+        "icon": 55,
+        "iconRaw": 51
+      },
+      "Weapon": {
+        "icon": 1301,
+        "iconRaw": 1301
+      }
+    }
+  },
+  "note": "Each PNG filename is the original raw WZ ID. icon and iconRaw are kept separately. Counts are extracted image files, not a claim that every file maps to a current in-game inventory record."
+}
