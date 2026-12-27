@@ -1,0 +1,60 @@
+name: Inspect raw EMS113 Item.wz and item patch archive
+
+on:
+  push:
+    branches:
+      - work/ems113-item-id-icon-audit
+    paths:
+      - ".github/workflows/inspect-raw-item-wz.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/ems113-item-id-icon-audit
+      - name: Inspect raw WZ IDs and patch archive members
+        shell: bash
+        run: |
+          set -euo pipefail
+          file Item.wz | tee /tmp/wz-file.txt
+          strings -a Item.wz > /tmp/item-wz-strings.txt
+          python3 - <<'PY'
+          import zipfile, glob, os, re, subprocess
+          targets = ["04270000","04270001","04270002","04270003","04270004","04270005",
+                     "05000030","05000028","05000002","05000054","05000047","05000018","05000048","05000000"]
+          report = ["# Raw EMS113 Item.wz and patch archive inspection", "",
+                    "The original root Item.wz is inspected as supplied. No files are extracted into game runtime and no alternate-version images are used.", "",
+                    "## Raw Item.wz", ""]
+          report += ["- " + x for x in open("/tmp/wz-file.txt",encoding="utf-8").read().splitlines()]
+          data = open("/tmp/item-wz-strings.txt",encoding="latin1").read()
+          for target in targets:
+              report.append(f"- `{target}`: {'string hit' if target in data else 'no literal string hit'}")
+          report += ["", "## ZIP archive members", ""]
+          for zpath in sorted(glob.glob("*.zip")):
+              with zipfile.ZipFile(zpath) as z:
+                  names=z.namelist()
+                  report += [f"### {zpath}", f"- Entries: {len(names)}"]
+                  if "49道具圖接入補丁" in zpath:
+                      report += ["- Exact member listing:", *[f"  - `{n}`" for n in names]]
+                  if "資料圖鑑" in zpath:
+                      report += ["- Relevant member paths:", *[f"  - `{n}`" for n in names if any(k in n.lower() for k in ["item","pet","special","icon","wz"])]]
+                  report += [""]
+          os.makedirs("reports",exist_ok=True)
+          open("reports/ems113-raw-item-wz-inspection.md","w",encoding="utf-8").write("\n".join(report)+"\n")
+          print("\n".join(report))
+          PY
+      - name: Commit inspection report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ems113-raw-item-wz-inspection.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Inspect raw EMS113 Item.wz and patch archive contents"
+            git push origin work/ems113-item-id-icon-audit
+          fi
