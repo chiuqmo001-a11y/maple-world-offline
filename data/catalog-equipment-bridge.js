@@ -69,7 +69,7 @@ function renderWzItems(){
   const label=document.createElement("label");label.textContent="道具分類：";
   const select=document.createElement("select");select.id="catalogWzCategory";select.style.cssText="min-width:145px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px";
   const all=document.createElement("option");all.value="all";all.textContent="全部道具";select.appendChild(all);
-  for(const c of ["Consume","Etc","Install","Cash"]){const op=document.createElement("option");op.value=c;op.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具"})[c];select.appendChild(op);}
+  for(const c of ["Consume","Etc","Install","Cash","Pet","Special"]){const op=document.createElement("option");op.value=c;op.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具",Pet:"寵物道具",Special:"特殊道具"})[c];select.appendChild(op);}
   select.addEventListener("change",()=>{state.page=0;renderWzItems();});catBar.append(label,select);
   list.parentNode.insertBefore(catBar,list);
  }else catBar.hidden=false;
@@ -81,7 +81,7 @@ function renderWzItems(){
   if(entry){icon.style.backgroundImage='url("'+entry.file+'")';icon.style.backgroundSize="256px 256px";icon.style.backgroundPosition="-"+entry.x+"px -"+entry.y+"px";icon.style.imageRendering="pixelated";}else{icon.textContent="缺圖";icon.title="此筆原始 WZ ID 沒有析出 info/icon";}
   const content=document.createElement("div");content.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px";
   const title=document.createElement("b");title.textContent=String(src.name||("WZ "+id));
-  const meta=document.createElement("small");meta.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具"})[cat]||cat+"｜道具";
+  const meta=document.createElement("small");meta.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具",Pet:"寵物道具",Special:"特殊道具"})[cat]||cat+"｜道具";
   const detail=document.createElement("small");detail.textContent="Item.wz EMS 113｜原始 WZ ID："+id+"｜"+(entry?"有離線小圖":"尚無圖示");
   content.append(title,meta,detail);
   const button=document.createElement("button");button.type="button";button.textContent="放入背包";button.disabled=!window.MapleForestInventory?.addItem;
