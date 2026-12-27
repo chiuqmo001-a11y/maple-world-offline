@@ -142,12 +142,19 @@ jobs:
               const groundRow=created.find(x=>String(x.itemId)===id);
               return {id,name:row?.name||null,groundName:groundRow?.name||null,category:row?.category||null};
             });
+            const groundIconSources=[];
+            const drawCtx=new Proxy({drawImage:(img)=>groundIconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
+            for(let attempt=0;attempt<30&&!groundIconSources.length;attempt++){
+              window.MapleForestMapDrops.draw(drawCtx);
+              if(!groundIconSources.length)await new Promise(resolve=>setTimeout(resolve,100));
+            }
             let picked=0;
             for(const d of created)picked+=window.MapleForestMapDrops.updatePlayerPosition(d.x,d.y);
-            return {monsterCount:candidates.length,monsterIds:candidates.map(m=>m.id),dropCount:created.length,uniqueItemCount:ids.length,definitions,picked,remaining:window.MapleForestMapDrops.getGround().length};
+            return {monsterCount:candidates.length,monsterIds:candidates.map(m=>m.id),dropCount:created.length,uniqueItemCount:ids.length,definitions,groundIconSources,picked,remaining:window.MapleForestMapDrops.getGround().length};
           });
           if(multiDrop.monsterCount<2||multiDrop.dropCount<2||multiDrop.picked<multiDrop.dropCount||multiDrop.remaining!==0) throw new Error('Multi-monster item drop/auto-pickup failed: '+JSON.stringify(multiDrop));
           if(multiDrop.definitions.some(d=>!d.groundName)) throw new Error('Unresolved unnamed legacy drop leaked into ground loot: '+JSON.stringify(multiDrop.definitions.filter(d=>!d.groundName)));
+          if(!multiDrop.groundIconSources.length||multiDrop.groundIconSources.some(src=>src.startsWith('http://')||src.startsWith('https://'))) throw new Error('Ground loot icon did not render from local offline image assets: '+JSON.stringify(multiDrop.groundIconSources));
           if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
           console.log(JSON.stringify({status:'PASS',index,categoryResults,drop,multiDrop,stackTest},null,2));
           await browser.close();
