@@ -4758,5 +4758,33 @@ last=0;raf=requestAnimationFrame(step);
 <script src="data/rider-mount-runtime.js?v=mount-align-debug-3"></script>
 <script src="data/mount-world-runtime.js?v=mount-world-debug-3"></script>
 
+<script>
+(function(){
+  function start(){
+    if(document.getElementById('mountAnchorDebugLauncher'))return;
+    var btn=document.createElement('button');
+    btn.id='mountAnchorDebugLauncher';
+    btn.type='button';
+    btn.textContent='錨點診斷';
+    btn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#ffd54a;color:#111;border:2px solid #111;border-radius:8px;padding:12px;font:bold 16px sans-serif;pointer-events:auto;display:block;';
+    var panel=document.createElement('pre');
+    panel.id='mountAnchorDebugFallback';
+    panel.style.cssText='position:fixed;right:12px;bottom:65px;z-index:2147483647;background:#111;color:white;border:2px solid #ffd54a;border-radius:8px;padding:12px;font:14px/1.5 monospace;white-space:pre-wrap;max-width:85vw;pointer-events:none;';
+    panel.hidden=true;
+    function refresh(){
+      var api=window.MapleMountAnchorDiagnostic;
+      var d;
+      try{d=api&&api.getLast();}catch(e){}
+      if(d){panel.textContent='坐騎 '+(d.spriteId||'未知')+'\n人物 '+JSON.stringify(d.riderWorld)+'\n坐騎 '+JSON.stringify(d.mountWorld)+'\n差距 '+JSON.stringify(d.delta);}
+      else{panel.textContent='錨點診斷已開啟\n'+(api?'等待人物騎上坐騎':'尚未取得診斷資料');}
+    }
+    btn.addEventListener('click',function(){panel.hidden=!panel.hidden;if(!panel.hidden)refresh();});
+    document.body.appendChild(btn);document.body.appendChild(panel);
+    if(new URLSearchParams(location.search).get('mountAnchorDebug')==='1'){panel.hidden=false;refresh();}
+    window.setInterval(function(){if(!panel.hidden)refresh();},500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 </body></html>
 
