@@ -4415,6 +4415,18 @@ function drawScene(){
   }else if(face<0){ctx.save();ctx.translate(riderX,0);ctx.scale(-1,1);ctx.drawImage(avatar,0,0,avatar.width,sourceH,-pw/2,py,pw,ph);ctx.restore();}
   else ctx.drawImage(avatar,0,0,avatar.width,sourceH,px,py,pw,ph);
   ride?.drawFront?.(ctx,x,y,face);
+  if(ride){
+   const ax=Number(avatar.dataset.mapRiderAnchorX),ay=Number(avatar.dataset.mapRiderAnchorY);
+   const valid=Number.isFinite(ax)&&Number.isFinite(ay);
+   const rx=face<0?riderX+pw/2-ax*scale:riderX-pw/2+ax*scale;
+   const ry=py+ay*scale;
+   const mx=x+Number(ride.x||0),my=y+Number(ride.y||0);
+   window.__mountActualDiagnostic={id:ride.spriteId||ride.itemId,rider:valid?{x:rx,y:ry}:null,mount:{x:mx,y:my},rawSeat:ride.seatAnchor||null,avatarDataset:{...avatar.dataset},scale,face};
+   if(window.__mountDiagnosticVisible){
+    const cross=(cx,cy,color)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2/WORLD_ZOOM;ctx.beginPath();ctx.moveTo(cx-10,cy);ctx.lineTo(cx+10,cy);ctx.moveTo(cx,cy-10);ctx.lineTo(cx,cy+10);ctx.stroke();ctx.restore();};
+    cross(mx,my,'#ff3030');if(valid)cross(rx,ry,'#00ffff');
+   }
+  }else{window.__mountActualDiagnostic=null;}
   ctx.restore();
  }
  // 座標與怪物數量移至畫布外的狀態列，不覆蓋地圖場景。
@@ -4772,9 +4784,10 @@ last=0;raf=requestAnimationFrame(step);
     panel.style.cssText='position:fixed;right:12px;bottom:65px;z-index:2147483647;background:#111;color:white;border:2px solid #ffd54a;border-radius:8px;padding:12px;font:14px/1.5 monospace;white-space:pre-wrap;max-width:85vw;pointer-events:none;';
     panel.hidden=true;
     function refresh(){
+      window.__mountDiagnosticVisible=!panel.hidden;
       var api=window.MapleMountAnchorDiagnostic;
-      var d;
-      try{d=api&&api.getLast();}catch(e){}
+      var d=window.__mountActualDiagnostic;
+      if(d){panel.textContent='坐騎 '+d.id+'\\n紅：坐騎錨點 '+JSON.stringify(d.mount)+'\\n藍：人物錨點 '+JSON.stringify(d.rider)+'\\n原始坐騎錨點 '+JSON.stringify(d.rawSeat)+'\\n人物資料 '+JSON.stringify(d.avatarDataset);return;}
       if(d){panel.textContent='坐騎 '+(d.spriteId||'未知')+'\n人物 '+JSON.stringify(d.riderWorld)+'\n坐騎 '+JSON.stringify(d.mountWorld)+'\n差距 '+JSON.stringify(d.delta);}
       else{panel.textContent='錨點診斷已開啟\n'+(api?'等待人物騎上坐騎':'尚未取得診斷資料');}
     }
