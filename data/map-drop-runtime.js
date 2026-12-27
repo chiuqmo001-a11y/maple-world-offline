@@ -9,6 +9,18 @@ function iconInfo(itemId,item){
  const category=String(meta.category||item?.wzCategory||"");
  const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
  const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"";
+ if(source==="Item.wz"&&raw&&category){
+  let cached=iconMeta.get(key);
+  if(!cached){
+   cached={loading:true,info:null};iconMeta.set(key,cached);
+   if(!window.MapleForestItemIconIndexPromise)window.MapleForestItemIconIndexPromise=fetch("data/ems113-item-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Item.wz icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_ITEM_ICON_INDEX=index;return index;});
+   window.MapleForestItemIconIndexPromise.then(index=>{
+    const entry=index?.item?.[category+"/"+String(raw).padStart(8,"0")];
+    if(entry){cached.info={url:entry.file};cached.loading=false;}else{cached.loading=false;cached.failed=true;}
+   }).catch(()=>{cached.loading=false;cached.failed=true;});
+  }
+  return cached.info;
+ }
  if(group&&raw&&category){
   let cached=iconMeta.get(key);
   if(!cached){
@@ -52,7 +64,7 @@ function draw(ctx){
   const d=ground[i],item=d.kind==="meso"?{wzId:"04032181",sourceId:"04032181",wzCategory:"Etc",source:"Item.wz + String.wz"}:itemById(d.itemId);
   const info=iconInfo(d.itemId,item),im=getImage(info?.url),x=Number(d.x)||0,y=Number(d.y)||0;
   ctx.save();ctx.globalAlpha=1;
-  if(im&&info?.rect){const r=info.rect;ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||im.width,Number(r.h)||im.height,x-13,y-34,26,26);}
+  if(im){if(info?.rect){const r=info.rect;ctx.drawImage(im,Number(r.x)||0,Number(r.y)||0,Number(r.w)||im.width,Number(r.h)||im.height,x-13,y-34,26,26);}else{ctx.drawImage(im,x-13,y-34,26,26);}}
   else if(d.kind==="meso"){ctx.fillStyle="#e7b83f";ctx.strokeStyle="#fff0a8";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-21,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#805516";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillText("楓",x,y-17);}
   ctx.shadowBlur=0;ctx.fillStyle="rgba(18,25,20,.9)";ctx.strokeStyle="rgba(242,211,137,.9)";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-23,y-8,46,14,4);ctx.fill();ctx.stroke();ctx.fillStyle="#fff4d0";ctx.font="bold 10px sans-serif";ctx.textAlign="center";
   ctx.fillText(d.kind==="meso"?"楓幣 "+Math.max(1,Number(d.amount)||1):String(Math.max(1,Number(d.amount)||1)),x,y+2);ctx.restore();
