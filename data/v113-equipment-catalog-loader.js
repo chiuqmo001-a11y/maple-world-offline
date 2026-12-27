@@ -48,18 +48,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Icon index and atlas PNGs are local project assets; missing images remain visibly unassigned.
  try{window.MAPLE_EMS113_WZ_ICON_INDEX=await getJson("data/ems113-wz-icon-index.json");}catch(error){console.warn("EMS113 WZ icon index is not installed yet:",error.message);}
  const wzItemRows=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
- const wzItemById=new Map(resources.items.map(item=>[String(item.id),item]));
- let wzItemsAdded=0;
- for(const src of wzItemRows){
-  const id=String(src.id||src.sourceId||"");if(!/^\d{8}$/.test(id))continue;
-  let item=wzItemById.get(id);
-  if(!item){
-   item={...src,id,sourceId:id,wzId:id,wzCategory:String(src.category||""),category:String(src.category||"一般道具"),source:"Item.wz + String.wz",sourceRegion:"EMS",sourceVersion:113,type:String(src.type||"item")};
-   resources.items.push(item);wzItemById.set(id,item);wzItemsAdded++;
-  }else{
-   item.wzId=id;item.wzCategory=String(src.category||item.wzCategory||"");item.sourceRegion="EMS";item.sourceVersion=113;
-  }
- }
+ for(const src of wzItemRows){src.wzId=String(src.id||src.sourceId||"");src.wzCategory=String(src.category||"");src.sourceRegion="EMS";src.sourceVersion=113;src.source=src.source||"Item.wz + String.wz";}
  window.MAPLE_V113_WZ_ITEM_CATALOG=wzItemRows;
 
  // Load the original v113 layer order table for the live character renderer.
