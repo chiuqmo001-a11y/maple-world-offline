@@ -150,3 +150,17 @@ Updated full drop audit target: 3,141 resolved Character.wz equipment entries, 6
 
 EMS 113 has separate Sword and Blunt skill-book records (`02290018` and `02290019`), but their extracted icon PNGs are byte-identical. The legacy combined Sword/Blunt skill-book drop therefore uses `02290018` as the shared local icon source. The drop remains an ordinary Consume item and is now included in the browser ground-icon, backpack-icon, and automatic-pickup coverage.
 Updated full drop audit target: 1,026 resolved Item.wz entries, 3,141 resolved Character.wz equipment entries, 658 ambiguous entries, and 54 unmatched entries.
+
+
+## 2026-12-27 follow-up: Golden Hammer and Fairy Hammer
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-1545 | 黃金鎚 | 01422023 | 黃金錘 | Weapon |
+| v113-item-1546 | 妖精之鎚 | 01422024 | 妖精之錘 | Weapon |
+
+The WZ names differ only by the traditional character 鎚/錘. Each name has three EMS 113 WZ variants, but all three variants share identical atlas PNG bytes:
+- 黃金錘: `01422015`, `01422019`, `01422023` all use atlas SHA `3b374cd800c0135efafabd54026ca366caa792b2`.
+- 妖精之錘: `01422016`, `01422020`, `01422024` all use atlas SHA `f56922bfc5b02b402f2822ac88edebe2f2b132d0`.
+The crosswalk uses `01422023` and `01422024` as canonical IDs; ground-drop and backpack tests verify the local images and pickup behavior.
+Updated full drop audit target: 1,026 resolved Item.wz entries, 3,148 resolved Character.wz equipment entries, 658 ambiguous entries, and 47 unmatched entries.
