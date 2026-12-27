@@ -8,7 +8,7 @@ function iconInfo(itemId,item){
  const raw=String(meta.rawWzId||item?.wzId||item?.sourceId||"");
  const category=String(meta.category||item?.wzCategory||"");
  const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
- const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"";
+ const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"",gearIconPath=meta.iconJsonPath||item?.spriteJsonPath||item?.iconJsonPath,expectedRaw=meta.rawWzId||item?.wzId||item?.sourceId;
  if(source==="Item.wz"&&raw&&category){
   let cached=iconMeta.get(key);
   if(!cached){
@@ -27,9 +27,9 @@ function iconInfo(itemId,item){
    cached={loading:true,info:null};iconMeta.set(key,cached);
    if(!window.MapleForestWZIconIndexPromise)window.MapleForestWZIconIndexPromise=fetch("data/ems113-wz-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_WZ_ICON_INDEX=index;return index;});
    const loadCharacterGearIcon=()=>{
-    if(source!=="Character.wz"||!meta.iconJsonPath||meta.assetIndexPresent===false){cached.loading=false;cached.failed=true;return;}
-    fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
-     const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),atlas=data.atlas||{};
+    if(source!=="Character.wz"||!gearIconPath||meta.assetIndexPresent===false){cached.loading=false;cached.failed=true;return;}
+    fetch(gearIconPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(data=>{
+     const actual=String(data.itemId||"").replace(/^0+/,""),expected=String(expectedRaw||"").replace(/^0+/,""),atlas=data.atlas||{};
      const icon=[data.icons?.icon,data.icons?.iconRaw].find(value=>value?.url&&value?.srcRect);
      if(actual!==expected||!icon||!atlas.url)throw new Error("WZ icon ID mismatch");
      cached.info={url:icon.url||atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
@@ -38,13 +38,13 @@ function iconInfo(itemId,item){
    window.MapleForestWZIconIndexPromise.then(index=>{
     const entry=index?.[group]?.[category+"/"+raw];
     if(entry){cached.info={url:entry.file,rect:{x:entry.x,y:entry.y,w:32,h:32},atlasWidth:256,atlasHeight:256};cached.loading=false;}
-    else if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadCharacterGearIcon();
+    else if(source==="Character.wz"&&gearIconPath&&meta.assetIndexPresent!==false)loadCharacterGearIcon();
     else{cached.loading=false;cached.failed=true;}
    }).catch(()=>loadCharacterGearIcon());
   }
   return cached.info;
  }
- if(source!=="Character.wz"||!meta.iconJsonPath||meta.assetIndexPresent===false)return null;
+ if(source!=="Character.wz"||!gearIconPath||meta.assetIndexPresent===false)return null;
  let cached=iconMeta.get(key);
  if(!cached){
   cached={loading:true,info:null};iconMeta.set(key,cached);
