@@ -69,7 +69,7 @@ jobs:
               return {index,name:card.querySelector('b')?.textContent||'',background:icon.style.backgroundImage};
             });
             if(!chosen)throw new Error('No original offline icon in '+category+' category');
-            if(/^url\\([\"']?https?:/i.test(chosen.background))throw new Error('Catalog icon must be local/offline: '+chosen.background);
+            if(chosen.background.includes('http://')||chosen.background.includes('https://'))throw new Error('Catalog icon must be local/offline: '+chosen.background);
             await page.locator('#catalogList .item').nth(chosen.index).getByRole('button',{name:'放入背包'}).click();
             const added=await page.evaluate(()=>window.MapleForestInventory?.getItems?.().slice(-1)[0]||null);
             if(!added?.itemId)throw new Error('Catalog add-to-bag failed for '+category);
@@ -85,11 +85,14 @@ jobs:
           }
           const stackTest=await page.evaluate(()=>{
             const api=window.MapleForestInventory,id='02000000';
+            const beforeRows=api.getItems().filter(x=>String(x.itemId)===id);
+            const before=beforeRows.reduce((n,x)=>n+(Number(x.amount)||0),0);
             const first=api.addItem(id,1,'stack-test'),second=api.addItem(id,1,'stack-test');
             const rows=api.getItems().filter(x=>String(x.itemId)===id);
-            return {first,second,rows:rows.map(x=>({itemId:x.itemId,amount:x.amount})),total:rows.reduce((n,x)=>n+(Number(x.amount)||0),0)};
+            const after=rows.reduce((n,x)=>n+(Number(x.amount)||0),0);
+            return {first,second,rows:rows.map(x=>({itemId:x.itemId,amount:x.amount})),before,after,added:after-before};
           });
-          if(!stackTest.first?.ok||!stackTest.second?.ok||stackTest.rows.length!==1||stackTest.total!==2) throw new Error('Duplicate consumables did not stack into one backpack slot: '+JSON.stringify(stackTest));
+          if(!stackTest.first?.ok||!stackTest.second?.ok||stackTest.rows.length!==1||stackTest.added!==2) throw new Error('Duplicate consumables did not stack into one backpack slot: '+JSON.stringify(stackTest));
           await page.evaluate(()=>window.MapleForestInventory.removeItem('02000000',2));
           const drop=await page.evaluate(()=>{
             const goldBefore=window.MapleForestRewards?.getState?.().gold||0;
