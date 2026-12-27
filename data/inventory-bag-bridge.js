@@ -31,9 +31,19 @@ function render(){
  if(!filtered.length){list.textContent="目前沒有符合條件的共用背包道具。任務獎勵、怪物掉落及商店購買都會顯示在這裡。";}
  for(const row of visible){
   const item=find(row.itemId),entry=document.createElement("div");entry.className="item";entry.dataset.itemId=String(row.itemId);
+  const wz=window.MapleForestMapDrops?.resolveWz?.(item)||null;
+  const icon= item?.icon||item?.iconUrl||item?.image|| (wz?.rawWzId?window.MapleForestWzItemIcons?.getIcon?.(wz.rawWzId,wz.category,wz.source):null);
+  const iconUrl=typeof icon==="string"?icon:(icon?.url||icon?.src||"");
+  if(iconUrl){const pic=document.createElement("img");pic.src=iconUrl;pic.alt=item?.name||row.name||"道具圖示";pic.loading="lazy";pic.width=42;pic.height=42;pic.style.cssText="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:8px";entry.appendChild(pic);}
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
+  const detail=document.createElement("div");detail.className="notice";detail.hidden=true;
+  const description=String(item?.description||item?.desc||"尚無 WZ 道具說明資料。");
+  detail.textContent=description+"\n原始 WZ ID："+(wz?.rawWzId||"尚未唯一確認")+"\n素材來源："+(wz?.source||"尚未確認")+"\n素材版本："+(wz?.version||"尚未確認");
+  const detailButton=document.createElement("button");detailButton.type="button";detailButton.textContent="詳細資料";
+  detailButton.addEventListener("click",()=>{detail.hidden=!detail.hidden;detailButton.textContent=detail.hidden?"詳細資料":"收起資料";});
+  entry.append(detailButton,detail);
   if(item?.type==="consumable"){
    const use=document.createElement("button");use.type="button";use.textContent="使用";
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message|| (result.ok?"使用成功":"使用失敗");render();});
