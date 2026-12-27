@@ -186,6 +186,8 @@ jobs:
               if(!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
             }
             const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+            const bagSearch=document.getElementById('bagSearch');
+            if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
             window.MapleForestUnifiedBag?.refresh?.();
             let bagIconSource='';
             for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
@@ -291,6 +293,8 @@ jobs:
                 if(!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes(expectedPath)&&u.pathname.endsWith('/'+test.raw+'.png');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
               }
               const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
+              const bagSearch=document.getElementById('bagSearch');
+              if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
               window.MapleForestUnifiedBag?.refresh?.();
               let bagIconSource='';
               for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
