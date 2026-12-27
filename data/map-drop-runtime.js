@@ -92,7 +92,7 @@ function onDefeat(ev){
  if(gold)ground.push({kind:'meso',itemId:'04032181',name:'楓幣',amount:gold,mobName:mob.name||d.name||'怪物',x:(Number(d.x)||0)+Math.round((Math.random()-.5)*28),y:(Number(d.y)||0)});
  for(const e of (Array.isArray(mob.dropTable)?mob.dropTable:[])){
   const chance=Math.max(0,Math.min(1,Number(e.chance)||0));if(Math.random()>chance)continue;
-  const it=itemById(e.itemId||e.item);if(!it)continue;
+  const it=itemById(e.itemId||e.item);if(!it)continue;if(["Pet","PetEquip"].includes(String(it.wzCategory||it.category||"")))continue;
   const min=Math.max(1,Math.floor(Number(e.min)||1)),max=Math.max(min,Math.floor(Number(e.max)||min)),amount=min+Math.floor(Math.random()*(max-min+1));
   const meta=crosswalk()[String(it.id)]||{};
   ground.push({kind:'item',itemId:it.id,name:it.name||String(it.id),amount,mobName:mob.name||d.name||'怪物',x:(Number(d.x)||0)+Math.round((Math.random()-.5)*44),y:(Number(d.y)||0),rawWzId:meta.rawWzId||it.wzId||it.sourceId||null,wzSource:meta.source||it.source||null,wzCategory:meta.category||it.wzCategory||null,wzRegion:meta.sourceRegion||it.sourceRegion||null,wzVersion:meta.sourceVersion||it.sourceVersion||null});
