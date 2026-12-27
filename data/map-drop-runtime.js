@@ -56,6 +56,7 @@ function iconInfo(itemId,item){
  }
  return cached.info;
 }
+function canonicalDropItem(value){const item=itemById(value);if(!item)return null;const rows=Array.isArray(window.MAPLE_V113_WZ_ITEM_CATALOG)?window.MAPLE_V113_WZ_ITEM_CATALOG:[];const key=String(value??"");const direct=rows.find(x=>String(x.id)===key||String(x.sourceId)===key||String(x.wzId)===key);if(direct)return direct;const name=String(item.name||"").trim();if(!name)return item;const matches=rows.filter(x=>String(x.name||"").trim()===name&&!["Pet","PetEquip"].includes(String(x.category||"")));return matches.length===1?matches[0]:item;}
 function getImage(url){if(!url)return null;let im=images.get(url);if(!im){im=new Image();im.src=url;images.set(url,im);}return im.complete&&im.naturalWidth?im:null;}
 function render(){const oldPanel=$('mapGroundDrops');if(oldPanel)oldPanel.remove();}
 function draw(ctx){
@@ -92,7 +93,7 @@ function onDefeat(ev){
  if(gold)ground.push({kind:'meso',itemId:'04032181',name:'楓幣',amount:gold,mobName:mob.name||d.name||'怪物',x:(Number(d.x)||0)+Math.round((Math.random()-.5)*28),y:(Number(d.y)||0)});
  for(const e of (Array.isArray(mob.dropTable)?mob.dropTable:[])){
   const chance=Math.max(0,Math.min(1,Number(e.chance)||0));if(Math.random()>chance)continue;
-  const it=itemById(e.itemId||e.item);if(!it)continue;if(["Pet","PetEquip"].includes(String(it.wzCategory||it.category||"")))continue;
+  const it=canonicalDropItem(e.itemId||e.item);if(!it)continue;if(["Pet","PetEquip"].includes(String(it.wzCategory||it.category||"")))continue;
   const min=Math.max(1,Math.floor(Number(e.min)||1)),max=Math.max(min,Math.floor(Number(e.max)||min)),amount=min+Math.floor(Math.random()*(max-min+1));
   const meta=crosswalk()[String(it.id)]||{};
   ground.push({kind:'item',itemId:it.id,name:it.name||String(it.id),amount,mobName:mob.name||d.name||'怪物',x:(Number(d.x)||0)+Math.round((Math.random()-.5)*44),y:(Number(d.y)||0),rawWzId:meta.rawWzId||it.wzId||it.sourceId||null,wzSource:meta.source||it.source||null,wzCategory:meta.category||it.wzCategory||null,wzRegion:meta.sourceRegion||it.sourceRegion||null,wzVersion:meta.sourceVersion||it.sourceVersion||null});
