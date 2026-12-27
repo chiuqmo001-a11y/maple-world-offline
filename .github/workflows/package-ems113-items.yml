@@ -56,15 +56,15 @@ jobs:
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
           await page.waitForFunction(()=>typeof window.MapleForestMapDrops?.auditDropTables==='function',{timeout:30000});
           const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTablesV2());
-          const expectedDropAudit={monsterCount:334,totalEntries:4879,uniqueIds:1368,resolvedItemWz:1024,resolvedEquipment:3104,excludedAmbiguous:659,excludedUnmatched:92,otherUnresolved:0};
+          const expectedDropAudit={monsterCount:334,totalEntries:4879,uniqueIds:1368,resolvedItemWz:1024,resolvedEquipment:3107,excludedAmbiguous:659,excludedUnmatched:89,otherUnresolved:0};
           for(const [key,value] of Object.entries(expectedDropAudit)) if(fullDropAudit[key]!==value) throw new Error('Full monster drop-table audit mismatch for '+key+': '+JSON.stringify(fullDropAudit));
           const verifiedEquipmentAliases={'v113-item-238':'01002025','v113-item-643':'01060069','v113-item-882':'01051025','v113-item-1601':'01442008','v113-item-1477':'01312008','v113-item-1459':'01402012','v113-item-1569':'01432007','v113-item-1769':'01382001','v113-item-1772':'01382006','v113-item-1024':'01092021','v113-item-1044':'01002146','v113-item-251':'01002084','v113-item-1333':'01072193','v113-item-1334':'01072194','v113-item-642':'01060070','v113-item-641':'01060068','v113-item-615':'01061006','v113-item-1549':'01422013','v113-item-843':'01041051','v113-item-842':'01041052','v113-item-841':'01041053','v113-item-880':'01051026','v113-item-881':'01051023','v113-item-883':'01051024','v113-item-884':'01051027','v113-item-638':'01061082','v113-item-639':'01061081','v113-item-640':'01061080','v113-item-1332':'01072192','v113-item-247':'01002028','v113-item-1067':'01002249','v113-item-1190':'01061044','v113-item-1191':'01061046','v113-item-1143':'01041102','v113-item-1221':'01061101','v113-item-464':'01072127','v113-item-463':'01072126','v113-item-462':'01072000','v113-item-288':'01040029','v113-item-289':'01040030','v113-item-1527':'01322026'};
           const verifiedEquipmentAliasAudit=await page.evaluate(expected=>{const cross=window.MAPLE_EMS113_ITEM_CROSSWALK?.items||{};return Object.entries(expected).map(([legacyId,rawWzId])=>({legacyId,rawWzId,meta:cross[legacyId]||null}));},verifiedEquipmentAliases);
           for(const check of verifiedEquipmentAliasAudit){const meta=check.meta;if(meta?.source!=='Character.wz'||String(meta.rawWzId)!==check.rawWzId||meta.matchStatus!=='exact_curated')throw new Error('Verified Character.wz alias mismatch: '+check.legacyId+' '+JSON.stringify(meta));}
-          const expectedDropCategories={Etc:968,Consume:56,Coat:395,Pants:384,Weapon:653,Cap:480,Glove:293,Shoes:368,Accessory:122,Shield:91,Longcoat:255,Cape:63};
+          const expectedDropCategories={Etc:968,Consume:56,Coat:395,Pants:386,Weapon:653,Cap:480,Glove:293,Shoes:368,Accessory:123,Shield:91,Longcoat:255,Cape:63};
           for(const [category,count] of Object.entries(expectedDropCategories)) if(fullDropAudit.byCategory[category]!==count) throw new Error('Original monster drop table category distribution changed for '+category+': '+JSON.stringify(fullDropAudit));
           if(fullDropAudit.byCategory.Cash||fullDropAudit.byCategory.Install||fullDropAudit.byCategory.Pet||fullDropAudit.byCategory.PetEquip) throw new Error('Unsupported or pet category leaked into monster drop tables: '+JSON.stringify(fullDropAudit));
-          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==101||fullDropAudit.uniqueByStatus.resolvedEquipment!==1053||fullDropAudit.uniqueByStatus.excludedAmbiguous!==158||fullDropAudit.uniqueByStatus.excludedUnmatched!==56) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
+          if(fullDropAudit.uniqueByStatus.resolvedItemWz!==101||fullDropAudit.uniqueByStatus.resolvedEquipment!==1056||fullDropAudit.uniqueByStatus.excludedAmbiguous!==158||fullDropAudit.uniqueByStatus.excludedUnmatched!==53) throw new Error('Unique monster drop ID audit mismatch: '+JSON.stringify(fullDropAudit));
           await page.locator('[data-tab="catalog"]').click();
           await page.selectOption('#catalogType','items');
           await page.waitForFunction(()=>document.querySelector('#catalogWzCategory'),{timeout:30000});
@@ -316,7 +316,10 @@ jobs:
               {legacyId:'v113-item-1483',raw:'01312030',category:'Weapon'},
               {legacyId:'v113-item-1550',raw:'01422027',category:'Weapon'},
               {legacyId:'v113-item-1532',raw:'01322045',category:'Weapon'},
-              {legacyId:'v113-item-1533',raw:'01322052',category:'Weapon'}
+              {legacyId:'v113-item-1533',raw:'01322052',category:'Weapon'},
+              {legacyId:'v113-item-1193',raw:'01061043',category:'Pants'},
+              {legacyId:'v113-item-1192',raw:'01061045',category:'Pants'},
+              {legacyId:'v113-item-137',raw:'01032027',category:'Accessory'}
             ];
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const results=[];
