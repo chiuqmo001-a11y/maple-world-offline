@@ -4031,6 +4031,7 @@ function resetWorldMobInstances(){
 }
 function updateWorldMobAI(dt,time){
  const playerX=x,playerY=y,bridge=window.MapleForestMapCombat;
+ window.MapleForestMapDrops?.autoPickup?.(playerX,playerY,42);
  const playerHp=bridgeVitalsHp(),isDead=playerHp<=0,protectedNow=(Number(time)||0)<worldMobInvulnerableUntil;
  if(isDead){
   if(!worldPlayerDead){worldPlayerDead=true;worldPlayerDeathStartedAt=Number(time)||performance.now();worldPlayerDeadPoseApplied=false;const st=window.MAPLE_MAP_ACTION_STATE;if(st){st.token=(Number(st.token)||0)+1;st.active=false;st.attackActive=false;}}
