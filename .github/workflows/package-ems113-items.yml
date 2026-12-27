@@ -55,7 +55,7 @@ jobs:
           if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
           await page.waitForFunction(()=>typeof window.MapleForestMapDrops?.auditDropTables==='function',{timeout:30000});
-          const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTables());
+          const fullDropAudit=await page.evaluate(()=>window.MapleForestMapDrops.auditDropTablesV2());
           const expectedDropAudit={monsterCount:334,totalEntries:4879,uniqueIds:1368,resolvedItemWz:894,resolvedEquipment:2875,excludedAmbiguous:715,excludedUnmatched:395,otherUnresolved:0};
           for(const [key,value] of Object.entries(expectedDropAudit)) if(fullDropAudit[key]!==value) throw new Error('Full monster drop-table audit mismatch for '+key+': '+JSON.stringify(fullDropAudit));
           const expectedDropCategories={Etc:893,Consume:1,Coat:375,Pants:326,Weapon:580,Cap:454,Glove:287,Shoes:345,Accessory:122,Shield:88,Longcoat:235,Cape:63};
