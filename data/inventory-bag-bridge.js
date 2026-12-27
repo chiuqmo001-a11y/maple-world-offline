@@ -19,13 +19,27 @@ function applyIcon(host,info){
  host.style.backgroundSize=info.atlasWidth&&info.atlasHeight?(info.atlasWidth+"px "+info.atlasHeight+"px"):"contain";host.style.imageRendering="pixelated";host.style.display="inline-block";
 }
 function loadIcon(itemId,item,host){
- const key=String(itemId),meta=crosswalk()[key];if(!meta)return;
- if(meta.source==="Item.wz"){const atlas=window.MAPLE_EMS113_ITEM_ICON_ATLAS;if(atlas&&meta.iconSrcRect)applyIcon(host,{url:atlas,rect:meta.iconSrcRect,atlasWidth:280,atlasHeight:280});return;}
- if(meta.source!=="Character.wz"||!meta.iconJsonPath||meta.assetIndexPresent===false)return;
+ const key=String(itemId),meta=crosswalk()[key]||{};
+ const raw=String(meta.rawWzId||item?.wzId||item?.sourceId||"");
+ const category=String(meta.category||item?.wzCategory||"");
+ const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
+ const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"";
+ if(group&&raw&&category){
+  if(!window.MapleForestWZIconIndexPromise)window.MapleForestWZIconIndexPromise=fetch("data/ems113-wz-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_WZ_ICON_INDEX=index;return index;});
+  window.MapleForestWZIconIndexPromise.then(index=>{
+   const entry=index?.[group]?.[category+"/"+raw];
+   if(entry){applyIcon(host,{url:entry.file,rect:{x:entry.x,y:entry.y,w:32,h:32},atlasWidth:256,atlasHeight:256});return;}
+   if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);
+  }).catch(()=>{if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);});
+  return;
+ }
+ if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);
+}
+function loadLegacyGearIcon(key,meta,host){
  let cached=iconCache.get(key);
  if(!cached){
   cached={loading:true,info:null};iconCache.set(key,cached);
-  fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("icon JSON unavailable");return r.json();}).then(d=>{
+  fetch(meta.iconJsonPath,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("gear icon JSON unavailable");return r.json();}).then(d=>{
    const actual=String(d.itemId||"").replace(/^0+/,""),expected=String(meta.rawWzId||"").replace(/^0+/,""),icon=d.icons?.icon,atlas=d.atlas||{};
    if(actual!==expected||!icon?.srcRect||!atlas.url)throw new Error("WZ item ID mismatch");
    cached.info={url:atlas.url,rect:icon.srcRect,atlasWidth:Number(atlas.width)||0,atlasHeight:Number(atlas.height)||0};cached.loading=false;
@@ -36,8 +50,8 @@ function loadIcon(itemId,item,host){
 }
 function detailText(item,row,meta){
  const lines=[],desc=item?.description||item?.desc||item?.tooltip||item?.info?.description||item?.spec?.description||"目前資料沒有可驗證的原始文字說明。";
- lines.push(desc);lines.push("原始 WZ ID："+(meta?.rawWzId||"尚未配對"));
- if(meta?.source)lines.push("素材來源："+meta.source+"｜"+(meta.sourceRegion||"")+" v"+(meta.sourceVersion||""));else lines.push("素材來源：尚未完成原始 WZ ID 配對");
+ lines.push(desc);lines.push("原始 WZ ID："+(meta?.rawWzId||item?.wzId||item?.sourceId||"尚未配對"));
+ if(meta?.source||item?.source)lines.push("素材來源："+(meta?.source||item?.source)+"｜"+(meta?.sourceRegion||item?.sourceRegion||"")+" v"+(meta?.sourceVersion||item?.sourceVersion||""));else lines.push("素材來源：尚未完成原始 WZ ID 配對");
  if(meta?.matchStatus==="unique_name_candidate")lines.push("配對狀態：唯一名稱候選，仍待逐筆確認");
  const stats=item?.info||item?.spec||{};
  for(const [k,label] of [["requiredLevel","需求等級"],["level","等級"],["attack","攻擊力"],["magicAttack","魔法攻擊"],["defense","防禦力"],["str","力量"],["dex","敏捷"],["int","智力"],["luk","幸運"],["hp","HP"],["mp","MP"],["price","價格"],["slotMax","堆疊上限"]]){
