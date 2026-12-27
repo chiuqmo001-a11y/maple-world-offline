@@ -1,4 +1,4 @@
-name: Test and package EMS113 item integration
+name: Verify EMS113 item integration in game
 on:
   push:
     branches:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 jobs:
-  browser-test-and-package:
+  browser-test-integration:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -90,17 +90,3 @@ jobs:
           console.log(JSON.stringify({status:'PASS',index,chosen,bagIcon,drop},null,2));
           await browser.close();
           JS
-      - name: Build offline package
-        run: |
-          set -euo pipefail
-          mkdir -p build
-          zip -qr build/MapleForest-EMS113-Items-Offline.zip . \
-            -x '.git/*' 'build/*' 'node_modules/*' 'reports/*' 'MapleForest_EMS113_WZ_*.zip'
-          unzip -tq build/MapleForest-EMS113-Items-Offline.zip
-          ls -lh build/MapleForest-EMS113-Items-Offline.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MapleForest-EMS113-Items-Offline
-          path: build/MapleForest-EMS113-Items-Offline.zip
-          if-no-files-found: error
-          retention-days: 30
