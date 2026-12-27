@@ -22,7 +22,12 @@ jobs:
           archive="$(find . -maxdepth 1 -type f -name 'MapleForest_EMS113_WZ_*.zip' -print -quit)"
           test -n "$archive"
           mkdir -p assets/wz-items-extracted
-          unzip -oq "$archive" -d assets/wz-items-extracted
+          manifest_path="assets/wz-items-extracted/MapleForest_EMS113_WZ_全部圖示完整析出包/EMS113/Item.wz/manifest.json"
+          if [ ! -f "$manifest_path" ]; then
+            unzip -oq "$archive" -d assets/wz-items-extracted
+          else
+            echo "Original archive already extracted; reusing committed files."
+          fi
           echo "Extracted archive: $archive"
           echo "Extracted files: $(find assets/wz-items-extracted -type f | wc -l)"
           python3 - <<'PY'
@@ -42,6 +47,30 @@ jobs:
           output = {"schemaVersion": 1, "source": "EMS 113 Item.wz original extracted icon", "count": len(entries), "item": entries}
           Path("data/ems113-item-icon-index.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
           print(f"Verified Item.wz icon index: {len(entries)} original icons")
+          PY
+      - name: Verify original item icons and runtime wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check data/v113-equipment-catalog-loader.js
+          node --check data/catalog-equipment-bridge.js
+          node --check data/inventory-bag-bridge.js
+          node --check data/map-drop-runtime.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("data/ems113-item-icon-index.json")
+          index = json.loads(p.read_text(encoding="utf-8"))
+          entries = index.get("item", {})
+          assert index.get("count") == 5598, f"expected 5598 icons, got {index.get('count')}"
+          assert len(entries) == 5598, f"index entry count mismatch: {len(entries)}"
+          missing = [row["file"] for row in entries.values() if not Path(row["file"]).is_file()]
+          assert not missing, f"{len(missing)} icon files missing; first: {missing[:5]}"
+          categories = sorted({row["category"] for row in entries.values()})
+          assert categories == ["Cash", "Consume", "Etc", "Install"], categories
+          for name in ["data/v113-equipment-catalog-loader.js", "data/catalog-equipment-bridge.js", "data/inventory-bag-bridge.js", "data/map-drop-runtime.js"]:
+              assert "ems113-item-icon-index.json" in Path(name).read_text(encoding="utf-8") or "MAPLE_EMS113_ITEM_ICON_INDEX" in Path(name).read_text(encoding="utf-8"), f"missing icon index wiring: {name}"
+          print(f"PASS: {len(entries)} original icons, all files exist; categories: {', '.join(categories)}")
           PY
       - name: Commit extracted assets to working branch
         run: |
