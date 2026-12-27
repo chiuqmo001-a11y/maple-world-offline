@@ -183,7 +183,7 @@ jobs:
             const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
             for(let attempt=0;attempt<30&&!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/');}catch(e){return false;}});attempt++){
               window.MapleForestMapDrops.draw(drawCtx);
-              if(!iconSources.length)await new Promise(resolve=>setTimeout(resolve,100));
+              if(!iconSources.some(src=>{try{return new URL(src).pathname.includes('/gear/');}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
             }
             const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
             window.MapleForestUnifiedBag?.refresh?.();
