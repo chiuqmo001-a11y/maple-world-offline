@@ -348,7 +348,7 @@ jobs:
               const iconSources=[];
               const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
               const expectedSuffix='/'+test.raw+'.png';
-              for(let attempt=0;attempt<30&&!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes('/gear/'+test.category+'/')&&u.pathname.endsWith(expectedSuffix);}catch(e){return false;}});attempt++){
+              for(let attempt=0;attempt<10&&!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes('/gear/'+test.category+'/')&&u.pathname.endsWith(expectedSuffix);}catch(e){return false;}});attempt++){
                 window.MapleForestMapDrops.draw(drawCtx);
                 if(!iconSources.some(src=>{try{const u=new URL(src);return u.pathname.includes('/gear/'+test.category+'/')&&u.pathname.endsWith(expectedSuffix);}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
               }
@@ -357,7 +357,7 @@ jobs:
               if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
               window.MapleForestUnifiedBag?.refresh?.();
               let bagIconSource='';
-              for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
+              for(let attempt=0;attempt<10&&!bagIconSource;attempt++){
                 const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
                 const bg=node?.style?.backgroundImage||'',prefix='url("',suffix='")';
                 if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
