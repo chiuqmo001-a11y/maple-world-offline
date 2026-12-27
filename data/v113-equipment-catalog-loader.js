@@ -50,6 +50,11 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const wzItemRows=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
  for(const src of wzItemRows){src.wzId=String(src.id||src.sourceId||"");src.wzCategory=String(src.category||"");src.sourceRegion="EMS";src.sourceVersion=113;src.source=src.source||"Item.wz + String.wz";}
  window.MAPLE_V113_WZ_ITEM_CATALOG=wzItemRows;
+ // Full original EMS 113 Item.wz icon index, generated from the supplied extraction manifest.
+ try{
+  window.MAPLE_EMS113_ITEM_ICON_INDEX=await getJson("data/ems113-item-icon-index.json");
+  window.MapleForestItemIconIndexPromise=Promise.resolve(window.MAPLE_EMS113_ITEM_ICON_INDEX);
+ }catch(error){console.warn("EMS113 original Item.wz icon index unavailable:",error.message);}
 
  // Load the original v113 layer order table for the live character renderer.
  // If unavailable, the renderer keeps its existing safe fallback ordering.
