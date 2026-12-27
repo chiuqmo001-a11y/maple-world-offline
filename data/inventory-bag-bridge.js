@@ -14,6 +14,37 @@ const find=id=>{const key=normalizeId(id),all=[...lookupItems,...(Array.isArray(
 const wearableGroups=new Set(["hat","top","overall","pants","shoes","gloves","cape","shield","accessory","ring","weapon"]);
 const wearableSlots=new Set(["capId","hatId","coatId","topId","longcoatId","overallId","pantsId","bottomId","shoesId","shoeId","gloveId","glovesId","capeId","shieldId","accessoryId","ringId","weaponId"]);
 const isWearable=item=>item?.type==="equipment"&&(wearableGroups.has(String(item.slotGroup||""))||wearableSlots.has(String(item.slot||"")));
+function showDetails(row,item){
+ const old=$("mapleBagItemDetail");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="mapleBagItemDetail";overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+ const panel=document.createElement("section");panel.style.cssText="width:min(440px,100%);max-height:82vh;overflow:auto;background:#20362c;color:#f5ecd8;border:1px solid #d4b477;border-radius:12px;padding:16px;box-shadow:0 12px 40px #000b";
+ const heading=document.createElement("h3");heading.textContent=String(row.name||item?.name||row.itemId);heading.style.margin="0 0 10px";
+ const close=document.createElement("button");close.type="button";close.textContent="關閉";close.style.cssText="float:right;margin-left:12px";close.addEventListener("click",()=>overlay.remove());
+ panel.append(close,heading);
+ const addLine=(label,value)=>{if(value===undefined||value===null||String(value)==="")return;const line=document.createElement("p");line.style.cssText="margin:7px 0;line-height:1.55;overflow-wrap:anywhere";const strong=document.createElement("b");strong.textContent=label+"：";line.append(strong,document.createTextNode(String(value)));panel.append(line);};
+ addLine("數量",Math.max(0,Number(row.amount)||0));
+ addLine("分類",item?.category||item?.type||"道具");
+ addLine("說明",item?.description||item?.desc||"原始資料未提供道具說明");
+ addLine("遊戲內部 ID",row.itemId);
+ const audit=window.MAPLE_EMS113_ITEM_WZ_ID_AUDIT?.records?.find(x=>String(x.internalItemId)===String(row.itemId));
+ if(audit?.matchStatus==="unique-name-candidate"){
+  addLine("WZ 原始 ID 候選",audit.rawWzItemId);
+  addLine("WZ 來源","EMS 113 Item.wz｜"+String(audit.wzCategory||""));
+  addLine("ID 驗證狀態","名稱唯一候選；尚待圖片像素核對，不視為已驗證");
+ }else if(audit?.matchStatus==="ambiguous-name"){
+  addLine("WZ 原始 ID","名稱有歧義，暫不指定");
+  addLine("候選數量",(audit.candidates||[]).length);
+ }else{
+  addLine("WZ 原始 ID","尚未配對");
+ }
+ if(item?.type==="equipment"||isWearable(item)){
+  addLine("需求等級",item?.reqLevel??item?.level??0);
+  for(const [key,label] of [["atk","物理攻擊"],["matk","魔法攻擊"],["def","防禦"],["STR","力量"],["DEX","敏捷"],["INT","智力"],["LUK","幸運"],["maxHp","最大 HP"],["maxMp","最大 MP"]])addLine(label,item?.[key]);
+ }
+ if(item?.type==="consumable"){addLine("HP 恢復",item?.healHp??item?.hp??0);addLine("MP 恢復",item?.healMp??item?.mp??0);}
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+ panel.append(document.createElement("div"));overlay.append(panel);document.body.append(overlay);
+}
 function render(){
  const list=$("bagList"),status=$("bagStatus");
  if(!list)return;
@@ -34,6 +65,12 @@ function render(){
   const title=document.createElement("b");title.textContent=row.name||item?.name||row.itemId;
   const meta=document.createElement("small");meta.textContent=(item?.category||item?.type||"道具")+"｜數量："+(Number(row.amount)||0)+"｜來源："+(row.questName||"系統");
   entry.append(title,meta);
+  entry.style.cursor="pointer";
+  entry.setAttribute("role","button");
+  entry.tabIndex=0;
+  const openDetails=()=>showDetails(row,item);
+  entry.addEventListener("click",event=>{if(event.target.closest("button"))return;openDetails();});
+  entry.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openDetails();}});
   if(item?.type==="consumable"){
    const use=document.createElement("button");use.type="button";use.textContent="使用";
    use.addEventListener("click",()=>{const result=inventory.useItem(row.itemId);if(status)status.textContent=result.message|| (result.ok?"使用成功":"使用失敗");render();});
