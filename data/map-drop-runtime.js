@@ -7,7 +7,7 @@ function iconInfo(itemId,item){
  const key=String(itemId),meta=crosswalk()[key]||{};
  const raw=String(meta.rawWzId||item?.wzId||item?.sourceId||"");
  const category=String(meta.category||item?.wzCategory||"");
- const source=meta.source||(item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
+ const source=meta.source||(item?.type==="equipment"?"Character.wz":item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
  const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"",gearIconPath=meta.iconJsonPath||item?.spriteJsonPath||item?.iconJsonPath,expectedRaw=meta.rawWzId||item?.wzId||item?.sourceId;
  if(source==="Item.wz"&&raw&&category){
   let cached=iconMeta.get(key);
