@@ -44,6 +44,18 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  const catalog=await getJson("data/v113-ordinary-equipment.json");
  window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG=Array.isArray(catalog.ordinary)?catalog.ordinary:[];
  const gearSourceIndex=await getJson("data/v113-character-gear-source-index.json");
+ // Full EMS 113 Item.wz catalog: keep original raw WZ IDs as inventory IDs.
+ // Icon index and atlas PNGs are local project assets; missing images remain visibly unassigned.
+ try{window.MAPLE_EMS113_WZ_ICON_INDEX=await getJson("data/ems113-wz-icon-index.json");}catch(error){console.warn("EMS113 WZ icon index is not installed yet:",error.message);}
+ const ordinaryItemCategories=new Set(["Cash","Consume","Etc","Install"]);const wzItemRows=(Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[]).filter(src=>ordinaryItemCategories.has(String(src.category||""))&&!(src.info&&Number(src.info.follow)===1));
+ for(const src of wzItemRows){src.wzId=String(src.id||src.sourceId||"");src.wzCategory=String(src.category||"");src.sourceRegion="EMS";src.sourceVersion=113;src.source=src.source||"Item.wz + String.wz";}
+ window.MAPLE_V113_WZ_ITEM_CATALOG=wzItemRows;
+ // Full original EMS 113 Item.wz icon index, generated from the supplied extraction manifest.
+ try{
+  window.MAPLE_EMS113_ITEM_ICON_INDEX=await getJson("data/ems113-item-icon-index.json");
+  window.MapleForestItemIconIndexPromise=Promise.resolve(window.MAPLE_EMS113_ITEM_ICON_INDEX);
+ }catch(error){console.warn("EMS113 original Item.wz icon index unavailable:",error.message);}
+
  // Load the original v113 layer order table for the live character renderer.
  // If unavailable, the renderer keeps its existing safe fallback ordering.
  try{const zmap=await getJson("gear/zmap-order.json");const standard=zmap.standard||{};const overrides=Object.fromEntries(Object.entries(zmap.overrides||{}).map(([key,value])=>[key,Number(value?.order)]).filter(([,value])=>Number.isFinite(value)));window.MAPLE_WZ_ZMAP_ORDER={...standard,...overrides};}catch(error){console.warn("WZ zmap order unavailable; using renderer fallback:",error.message);}
