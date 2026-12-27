@@ -47,7 +47,7 @@ window.MAPLE_V113_CATALOG_READY=(async function(){
  // Full EMS 113 Item.wz catalog: keep original raw WZ IDs as inventory IDs.
  // Icon index and atlas PNGs are local project assets; missing images remain visibly unassigned.
  try{window.MAPLE_EMS113_WZ_ICON_INDEX=await getJson("data/ems113-wz-icon-index.json");}catch(error){console.warn("EMS113 WZ icon index is not installed yet:",error.message);}
- const wzItemRows=Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[];
+ const wzItemRows=(Array.isArray(window.MAPLE_WZ_GAMEPLAY_DATA?.items)?window.MAPLE_WZ_GAMEPLAY_DATA.items:[]).filter(src=>!["Pet","PetEquip"].includes(String(src.category||"")));
  for(const src of wzItemRows){src.wzId=String(src.id||src.sourceId||"");src.wzCategory=String(src.category||"");src.sourceRegion="EMS";src.sourceVersion=113;src.source=src.source||"Item.wz + String.wz";}
  window.MAPLE_V113_WZ_ITEM_CATALOG=wzItemRows;
  // Full original EMS 113 Item.wz icon index, generated from the supplied extraction manifest.
