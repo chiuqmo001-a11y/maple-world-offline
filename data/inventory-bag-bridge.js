@@ -42,7 +42,7 @@ function loadIcon(itemId,item,host){
   }).catch(()=>{if(source==="Character.wz"&&gearMeta.iconJsonPath&&gearMeta.assetIndexPresent!==false)loadLegacyGearIcon(key,gearMeta,host);});
   return;
  }
- if(source==="Character.wz"&&meta.iconJsonPath&&meta.assetIndexPresent!==false)loadLegacyGearIcon(key,meta,host);
+ if(source==="Character.wz"&&gearMeta.iconJsonPath&&gearMeta.assetIndexPresent!==false)loadLegacyGearIcon(key,gearMeta,host);
 }
 function loadLegacyGearIcon(key,meta,host){
  let cached=iconCache.get(key);
