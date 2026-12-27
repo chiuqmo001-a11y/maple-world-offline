@@ -140,3 +140,13 @@ Updated full drop audit target: 3,140 resolved Character.wz equipment entries, 6
 The classic item record lists 青龍 with LUK +3, attack +108, magic attack +178, fast attack speed, and the same elemental bonuses recorded by the legacy item description. EMS 113 Character.wz contains 青龍之杖 at WZ ID `1382051` with matching base stats, job/level requirements, and the local weapon sprite. The legacy monster drop source is 黑道長老. Source for the classic item stats: https://rapget123.blogspot.com/.
 The browser workflow now verifies this item’s ground icon, backpack icon, and automatic pickup using the local atlas.
 Updated full drop audit target: 3,141 resolved Character.wz equipment entries, 658 ambiguous entries, and 56 unmatched entries.
+
+
+## 2026-12-27 follow-up: Paladin skill-book drop
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-1933 | [聖騎士] 聖靈之劍/棍技能書Lv20 | 02290018 | [技能書]聖靈之劍 | Consume |
+
+EMS 113 has separate Sword and Blunt skill-book records (`02290018` and `02290019`), but their extracted icon PNGs are byte-identical. The legacy combined Sword/Blunt skill-book drop therefore uses `02290018` as the shared local icon source. The drop remains an ordinary Consume item and is now included in the browser ground-icon, backpack-icon, and automatic-pickup coverage.
+Updated full drop audit target: 1,026 resolved Item.wz entries, 3,141 resolved Character.wz equipment entries, 658 ambiguous entries, and 54 unmatched entries.
