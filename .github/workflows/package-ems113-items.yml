@@ -48,7 +48,7 @@ jobs:
           await page.waitForFunction(()=>window.MAPLE_V113_CATALOG_READY && window.MAPLE_EMS113_ITEM_ICON_INDEX,{timeout:120000});
           const index=await page.evaluate(()=>({count:window.MAPLE_EMS113_ITEM_ICON_INDEX?.count,keys:Object.keys(window.MAPLE_EMS113_ITEM_ICON_INDEX?.item||{}).length,petRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).filter(x=>['Pet','PetEquip'].includes(x.category)).length,specialRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).filter(x=>x.category==='Special').length,itemRows:(window.MAPLE_V113_WZ_ITEM_CATALOG||[]).length}));
           if(index.count!==5598||index.keys!==5598) throw new Error('Original EMS113 icon index count mismatch: '+JSON.stringify(index));
-          if(index.itemRows!==5604) throw new Error('Ordinary item catalog must contain only Cash/Consume/Etc/Install: '+JSON.stringify(index));
+          if(index.itemRows!==5598) throw new Error('Ordinary item catalog must contain only named Cash/Consume/Etc/Install records; follow-only placeholders are excluded: '+JSON.stringify(index));
           if(index.petRows!==0) throw new Error('Pet/PetEquip must remain excluded: '+JSON.stringify(index));
           if(index.specialRows!==0) throw new Error('Special records must remain outside ordinary item catalog: '+JSON.stringify(index));
           await page.locator('[data-tab="catalog"]').click();
