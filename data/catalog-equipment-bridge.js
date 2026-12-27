@@ -48,9 +48,53 @@ function loadCatalogIcon(src,host){
   host.style.width=(Number(icon.w)||32)+"px";host.style.height=(Number(icon.h)||32)+"px";host.style.flex="0 0 "+(Number(icon.w)||32)+"px";
  }).catch(error=>{host.textContent="缺圖";host.title=String(error.message||error);});
 }
+
+function renderWzItems(){
+ const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");if(!list)return;
+ const rows=Array.isArray(window.MAPLE_V113_WZ_ITEM_CATALOG)?window.MAPLE_V113_WZ_ITEM_CATALOG:[];
+ const index=window.MAPLE_EMS113_WZ_ICON_INDEX?.item||{};
+ const query=state.query.trim().toLowerCase(),category=$("catalogWzCategory")?.value||"all";
+ const filtered=rows.filter(src=>{
+  if(category!=="all"&&String(src.category||"")!==category)return false;
+  return !query||String(src.name||"").toLowerCase().includes(query)||String(src.id||"").includes(query)||String(src.category||"").toLowerCase().includes(query);
+ });
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));state.page=Math.max(0,Math.min(state.page,pages-1));
+ const visible=filtered.slice(state.page*PAGE_SIZE,(state.page+1)*PAGE_SIZE);list.textContent="";
+ let bar=$("catalogSlotFilterBar");if(bar)bar.hidden=true;
+ let catBar=$("catalogWzFilterBar");
+ if(!catBar){
+  catBar=document.createElement("div");catBar.id="catalogWzFilterBar";catBar.className="toolbar";
+  const label=document.createElement("label");label.textContent="道具分類：";
+  const select=document.createElement("select");select.id="catalogWzCategory";select.style.cssText="min-width:145px;background:#102019;color:white;border:1px solid #6b8067;border-radius:8px;padding:9px";
+  const all=document.createElement("option");all.value="all";all.textContent="全部道具";select.appendChild(all);
+  for(const c of ["Consume","Etc","Install","Cash"]){const op=document.createElement("option");op.value=c;op.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具"})[c];select.appendChild(op);}
+  select.addEventListener("change",()=>{state.page=0;renderWzItems();});catBar.append(label,select);
+  list.parentNode.insertBefore(catBar,list);
+ }else catBar.hidden=false;
+ if(counts){counts.textContent="";for(const [label,value] of [["EMS 113 道具圖鑑",rows.length],["符合條件",filtered.length],["已析出圖示",Object.keys(index).length]]){const c=document.createElement("div");c.className="stat";c.textContent=label+"："+Number(value).toLocaleString();counts.append(c);}}
+ if(!visible.length){list.textContent="沒有符合條件的道具。";if(status)status.textContent="請調整搜尋條件。";return;}
+ for(const src of visible){
+  const id=String(src.id||src.sourceId||""),cat=String(src.category||""),entry=index[cat+"/"+id],card=document.createElement("div");card.className="item";card.style.cssText="display:flex;align-items:center;gap:10px";
+  const icon=document.createElement("div");icon.className="catalog-wz-item-icon";icon.style.cssText="width:38px;height:38px;flex:0 0 38px;border:1px solid #536b5c;border-radius:7px;background:#101b17 center center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#9ca99f;font-size:9px";
+  if(entry){icon.style.backgroundImage='url("'+entry.file+'")';icon.style.backgroundSize="256px 256px";icon.style.backgroundPosition="-"+entry.x+"px -"+entry.y+"px";icon.style.imageRendering="pixelated";}else{icon.textContent="缺圖";icon.title="此筆原始 WZ ID 沒有析出 info/icon";}
+  const content=document.createElement("div");content.style.cssText="min-width:0;flex:1;display:flex;flex-direction:column;gap:3px";
+  const title=document.createElement("b");title.textContent=String(src.name||("WZ "+id));
+  const meta=document.createElement("small");meta.textContent=({Consume:"消耗品",Etc:"其他道具",Install:"設置道具",Cash:"點數道具"})[cat]||cat+"｜道具";
+  const detail=document.createElement("small");detail.textContent="Item.wz EMS 113｜原始 WZ ID："+id+"｜"+(entry?"有離線小圖":"尚無圖示");
+  content.append(title,meta,detail);
+  const button=document.createElement("button");button.type="button";button.textContent="放入背包";button.disabled=!window.MapleForestInventory?.addItem;
+  button.addEventListener("click",()=>{const result=window.MapleForestInventory?.addItem?.(id,1,"資料圖鑑取得");if(status)status.textContent=result?.ok?"已放入背包："+(src.name||id):result?.message||"背包尚未就緒";window.MapleForestUnifiedBag?.refresh?.();});
+  content.append(button);card.append(icon,content);list.append(card);
+ }
+ if(filtered.length>PAGE_SIZE){const nav=document.createElement("div");nav.className="toolbar";const prev=document.createElement("button"),label=document.createElement("span"),next=document.createElement("button");prev.type=next.type="button";prev.textContent="上一頁";next.textContent="下一頁";prev.disabled=state.page===0;next.disabled=state.page>=pages-1;label.textContent=(state.page+1)+" / "+pages+" 頁";prev.addEventListener("click",()=>{state.page--;renderWzItems();});next.addEventListener("click",()=>{state.page++;renderWzItems();});nav.append(prev,label,next);list.append(nav);}
+ if(status)status.textContent="EMS 113 Item.wz 道具圖鑑："+rows.length.toLocaleString()+" 件；點選「放入背包」可取得單件道具。";
+}
+
 function render(){
  const list=$("catalogList"),status=$("catalogStatus"),counts=$("catalogCounts");
  if(!list)return;
+ if(($("catalogType")?.value||"equipment")==="items"){renderWzItems();return;}
+ const wzBar=$("catalogWzFilterBar");if(wzBar)wzBar.hidden=true;
  ensureSlotFilter(list);
  const catalog=window.MAPLE_V113_ORDINARY_EQUIPMENT_CATALOG;
  if(!Array.isArray(catalog)){list.textContent="裝備圖鑑載入中…";return;}
@@ -93,7 +137,8 @@ function init(){
  $("catalogSearch")?.addEventListener("input",event=>{state.query=event.target.value;state.page=0;render();});
  $("catalogType")?.addEventListener("change",event=>{
   if(event.target.value==="equipment")render();
-  else {const list=$("catalogList"),status=$("catalogStatus");if(list)list.textContent="此項目不屬於普通裝備穿戴圖鑑。";if(status)status.textContent="只有「裝備」分類會提供 11 格穿戴操作；其他圖鑑資料不受影響。";}
+  else if(event.target.value==="items")renderWzItems();
+  else {const list=$("catalogList"),status=$("catalogStatus");if(list)list.textContent="此分類目前使用原始資料索引顯示。";if(status)status.textContent="怪物、技能、任務與職業資料不受道具圖鑑整合影響。";}
  });
  if(window.MAPLE_V113_CATALOG_READY&&typeof window.MAPLE_V113_CATALOG_READY.then==="function"){
   window.MAPLE_V113_CATALOG_READY.then(render).catch(error=>{console.error("裝備圖鑑載入失敗",error);const status=$("catalogStatus");if(status)status.textContent="裝備圖鑑載入失敗，請重新整理頁面。";});
