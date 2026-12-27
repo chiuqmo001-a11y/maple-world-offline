@@ -13,16 +13,16 @@ window.MAPLE_EMS113_ITEM_CROSSWALK = {
     "itemUnique": 142,
     "equipmentAmbiguous": 190,
     "itemAmbiguous": 2,
-    "unmatched": 187,
+    "unmatched": 185,
     "curatedItemAliases": 54,
-    "curatedEquipmentAliases": 74
+    "curatedEquipmentAliases": 76
   },
   "dropSummary": {
     "uniqueIds": 1368,
-    "withUniqueWzCandidate": 1165,
+    "withUniqueWzCandidate": 1167,
     "withEmbeddedItemIcon": 49,
     "ambiguous": 157,
-    "unmatched": 46,
+    "unmatched": 44,
     "uniqueItemWzIconCandidates": 101,
     "itemWzIconPack": "assets/wz-icons/item/ems113-drop-items-49.png",
     "note": "Includes verified curated Character.wz item-ID aliases; all resolved equipment icons use local gear/ assets."
@@ -19406,10 +19406,18 @@ window.MAPLE_EMS113_ITEM_CROSSWALK = {
       "internalItemId": "v113-item-1187",
       "name": "黑褐敏捷褲",
       "legacySourceVersion": "MSv113",
-      "matchStatus": "unmatched",
-      "matchMethod": "none",
-      "source": null,
-      "rawWzId": null
+      "matchStatus": "exact_curated",
+      "matchMethod": "curated_external_item_id_and_slot",
+      "source": "Character.wz",
+      "sourceRegion": "EMS",
+      "sourceVersion": 113,
+      "rawWzId": "01060037",
+      "category": "Pants",
+      "slotGroup": "pants",
+      "iconJsonPath": "gear/Pants/items/01060037.json",
+      "assetIndexPresent": true,
+      "imageSource": "Character.wz EMS v113",
+      "verificationEvidence": "NSMS Library item ID 60037"
     },
     "v113-item-1188": {
       "internalItemId": "v113-item-1188",
@@ -19431,10 +19439,18 @@ window.MAPLE_EMS113_ITEM_CROSSWALK = {
       "internalItemId": "v113-item-1189",
       "name": "褐敏捷褲",
       "legacySourceVersion": "MSv113",
-      "matchStatus": "unmatched",
-      "matchMethod": "none",
-      "source": null,
-      "rawWzId": null
+      "matchStatus": "exact_curated",
+      "matchMethod": "curated_external_item_id_and_slot",
+      "source": "Character.wz",
+      "sourceRegion": "EMS",
+      "sourceVersion": 113,
+      "rawWzId": "01060038",
+      "category": "Pants",
+      "slotGroup": "pants",
+      "iconJsonPath": "gear/Pants/items/01060038.json",
+      "assetIndexPresent": true,
+      "imageSource": "Character.wz EMS v113",
+      "verificationEvidence": "NSMS Library item ID 60038"
     },
     "v113-item-1190": {
       "internalItemId": "v113-item-1190",
