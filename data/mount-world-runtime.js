@@ -77,9 +77,13 @@ function draw(ctx,x,y,face=1,action='stand1'){
  const calibratedScaleIds=new Set(['01902005','01902006','01902019','01902020','01902014','01902023','01902022','01902038','01902039','01902036','01902015','01902016','01902017','01902018']);
  const configuredScale=runtime.getSeatScale?.()||1;
  const scale=calibratedScaleIds.has(mountMeta.spriteId)?configuredScale:(bounds&&bounds.height>0?Math.min(2.4,108/bounds.height):1);
- runtime.drawAt(ctx,x,y,scale,face,'back');
+ const defaults={"01902005":{"x":-1,"y":15},"01902020":{"x":-24,"y":0.7},"01902014":{"x":-16.4,"y":11.7},"01902023":{"x":-32,"y":36.7},"01902022":{"x":-50.1,"y":-8},"01902038":{"x":-77.5,"y":-6},"01902039":{"x":-72.7,"y":4.7},"01902015":{"x":-27.4,"y":24},"01902016":{"x":-72.1,"y":-1.7},"01902017":{"x":-76.1,"y":14.7},"01902018":{"x":-56.7,"y":20},"01902036":{"x":-67.8,"y":-40.1},"01902045":{"x":-4,"y":12}};
+ const key=String(mountMeta.spriteId);
+ const offsets=window.__mountTouchOffsets||(window.__mountTouchOffsets={});
+ const off=offsets[key]||(offsets[key]=defaults[key]||{x:0,y:0});
+ runtime.drawAt(ctx,x+off.x,y+off.y,scale,face,'back');
  const anchor=runtime.getSeatAnchor(face)||{x:0,y:0};
- return {x:anchor.x*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,seatAnchor:{x:anchor.x,y:anchor.y},drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx,ty,scale,direction,'front')};
+ return {x:anchor.x*scale,y:anchor.y*scale,scale,itemId:equipped,spriteId:mountMeta.spriteId,seatAnchor:{x:anchor.x,y:anchor.y},drawFront:(targetCtx,tx,ty,direction)=>runtime.drawAt(targetCtx,tx+off.x,ty+off.y,scale,direction,'front')};
 }
 async function init(){
  const select=$('mountWorldSelect'),equipButton=$('mountWorldEquip'),offButton=$('mountWorldUnequip');
