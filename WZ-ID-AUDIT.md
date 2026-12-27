@@ -114,3 +114,18 @@ Updated full monster-drop audit target: 3,134 resolved Character.wz equipment en
 
 The legacy item drops from 刺菇菇. The classic item database lists 皮製旅行服 (English: Green Able Armor) with the same monster as its drop source, and EMS 113 Character.wz contains the same item code `1041008` in the Coat/top slot. Source: https://treelazy.com/artale/item/%E7%9A%AE%E8%A3%BD%E6%97%85%E8%A1%8C%E6%9C%8D. The extracted local Character.wz JSON and atlas image are present, so the ground-drop and backpack icon tests use local assets.
 Updated full drop audit target: 3,135 resolved Character.wz equipment entries, 658 ambiguous entries, and 62 unmatched entries.
+
+
+## 2026-12-27 follow-up: Achilles Axe and Red Kasa Crossbow
+
+| Legacy ID | Legacy name | EMS 113 WZ ID | EMS 113 WZ name | Category |
+|---|---|---:|---|---|
+| v113-item-1606 | 阿基里斯斧 | 01442044 | 阿基里斯斧矛 | Weapon |
+| v113-item-1655 | 紅可撒之弩 | 01462018 | 可撒之弩 | Weapon |
+
+Evidence:
+- 阿基里斯斧 is a level-100 polearm with +102 attack; its classic item page lists 藍翼龍 as a drop source. EMS 113 WZ ID `1442044` is 阿基里斯斧矛, a level-100 polearm with +102 attack, and the legacy drop table also lists 藍翼龍. Sources: https://maple.yampiz.com/tw/m/strategy-equipment/pi_0032 and https://bingfong.com/wz/217.3/item.html.
+- 紅可撒之弩 is a level-90 crossbow requiring STR 90 / DEX 255; its classic item page lists 赤翼龍、短刃龍戰士、拉圖斯、Zakum among its drops. EMS 113 WZ ID `1462018` is 可撒之弩 with the same level and stat requirements; the WZ list distinguishes it from 黃色可撒弩 (`1462022`). The local EMS icon is used. Sources: https://maple.yampiz.com/en/m/strategy-equipment/cb_0019 and https://bingfong.com/wz/217.3/item.html.
+- Both targets have local Character.wz JSON and atlas images. Browser coverage now tests their ground-drop rendering, backpack icons, and automatic pickup.
+
+Updated full drop audit target: 3,140 resolved Character.wz equipment entries, 658 ambiguous entries, and 57 unmatched entries.
