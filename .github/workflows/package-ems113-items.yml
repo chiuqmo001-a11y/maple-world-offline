@@ -55,10 +55,10 @@ jobs:
             const cards=[...document.querySelectorAll('#catalogList .item')];
             const card=cards.find(c=>{const i=c.querySelector('.catalog-wz-item-icon');return i&&i.style.backgroundImage&&i.style.backgroundImage!=='none';});
             if(!card)return null;
-            return {name:card.querySelector('b')?.textContent||'',id:card.querySelector('small')?.textContent||'',background:card.querySelector('.catalog-wz-item-icon').style.backgroundImage};
+            return {index:cards.indexOf(card),name:card.querySelector('b')?.textContent||'',id:card.querySelector('small')?.textContent||'',background:card.querySelector('.catalog-wz-item-icon').style.backgroundImage};
           });
           if(!chosen) throw new Error('No original offline icon appeared in item catalog');
-          const chosenCard=page.locator('#catalogList .item').filter({has:page.locator('.catalog-wz-item-icon[style*="background-image"]')}).first();
+          const chosenCard=page.locator('#catalogList .item').nth(chosen.index);
           await chosenCard.getByRole('button',{name:'放入背包'}).click();
           await page.locator('[data-tab="bag"]').click();
           await page.waitForFunction(()=>[...document.querySelectorAll('#bagList .mf-bag-icon')].some(el=>getComputedStyle(el).display!=='none'&&el.style.backgroundImage&&el.style.backgroundImage!=='none'),{timeout:30000});
