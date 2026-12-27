@@ -25,6 +25,7 @@ function loadIcon(itemId,item,host){
  if(["Pet","PetEquip"].includes(category))return; // Pet bodies and pet equipment are intentionally excluded from this integration.
  const source=meta.source||(item?.type==="equipment"?"Character.wz":item?.source==="Item.wz + String.wz"||["Consume","Etc","Install","Cash"].includes(category)?"Item.wz":category?"Character.wz":null);
  const group=source==="Item.wz"?"item":source==="Character.wz"?"character":"",gearMeta={...meta,iconJsonPath:meta.iconJsonPath||item?.spriteJsonPath||item?.iconJsonPath,rawWzId:meta.rawWzId||item?.wzId||item?.sourceId};
+ const staleGearCache=iconCache.get(key);if(staleGearCache?.failed&&source==="Character.wz"&&gearMeta.iconJsonPath&&gearMeta.assetIndexPresent!==false)iconCache.delete(key);
  if(source==="Item.wz"&&raw&&category){
   if(!window.MapleForestItemIconIndexPromise)window.MapleForestItemIconIndexPromise=fetch("data/ems113-item-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Item.wz icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_ITEM_ICON_INDEX=index;return index;});
   window.MapleForestItemIconIndexPromise.then(index=>{
