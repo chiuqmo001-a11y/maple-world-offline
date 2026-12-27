@@ -14,10 +14,13 @@ function iconInfo(itemId,item){
   let cached=iconMeta.get(key);
   if(!cached){
    cached={loading:true,info:null};iconMeta.set(key,cached);
-   if(!window.MapleForestItemIconIndexPromise)window.MapleForestItemIconIndexPromise=fetch("data/ems113-item-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("Item.wz icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_ITEM_ICON_INDEX=index;return index;});
-   window.MapleForestItemIconIndexPromise.then(index=>{
+   if(!window.MapleForestWZIconIndexPromise)window.MapleForestWZIconIndexPromise=fetch("data/ems113-wz-icon-index.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("WZ icon index unavailable");return r.json();}).then(index=>{window.MAPLE_EMS113_WZ_ICON_INDEX=index;return index;});
+   window.MapleForestWZIconIndexPromise.then(index=>{
     const entry=index?.item?.[category+"/"+String(raw).padStart(8,"0")];
-    if(entry){cached.info={url:entry.file};cached.loading=false;}else{cached.loading=false;cached.failed=true;}
+    if(entry){cached.info={url:entry.file,rect:{x:entry.x,y:entry.y,w:entry.w||32,h:entry.h||32},atlasWidth:256,atlasHeight:256};}
+    else if(String(raw)==="04032181"){cached.info={url:"assets/wz-icons/item/ems113-meso-coin.png"};}
+    else cached.failed=true;
+    cached.loading=false;
    }).catch(()=>{cached.loading=false;cached.failed=true;});
   }
   return cached.info;
