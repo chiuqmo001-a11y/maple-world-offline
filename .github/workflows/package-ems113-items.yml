@@ -1,5 +1,6 @@
 name: Verify EMS113 item integration in game
 # Browser verification only; no generated distribution artifacts.
+# Keep unnamed non-follow items; exclude only six follow-only placeholders.
 on:
   push:
     branches:
