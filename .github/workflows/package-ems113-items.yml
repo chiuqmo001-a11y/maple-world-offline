@@ -272,7 +272,16 @@ jobs:
               {legacyId:'v113-item-884',raw:'01051027',category:'Longcoat'},
               {legacyId:'v113-item-638',raw:'01061082',category:'Pants'},
               {legacyId:'v113-item-639',raw:'01061081',category:'Pants'},
-              {legacyId:'v113-item-640',raw:'01061080',category:'Pants'}
+              {legacyId:'v113-item-640',raw:'01061080',category:'Pants'},
+              {legacyId:'v113-item-8',raw:'01002014',category:'Cap'},
+              {legacyId:'v113-item-1504',raw:'01322007',category:'Weapon'},
+              {legacyId:'v113-item-1534',raw:'01422000',category:'Weapon'},
+              {legacyId:'v113-item-566',raw:'01041061',category:'Coat'},
+              {legacyId:'v113-item-610',raw:'01061057',category:'Pants'},
+              {legacyId:'v113-item-331',raw:'01060027',category:'Pants'},
+              {legacyId:'v113-item-848',raw:'01061022',category:'Pants'},
+              {legacyId:'v113-item-614',raw:'01061059',category:'Pants'},
+              {legacyId:'v113-item-849',raw:'01061012',category:'Pants'}
             ];
             const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
             const results=[];
@@ -379,55 +388,7 @@ jobs:
           });
           const badCuratedDrops=curatedItemDropCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/assets/wz-items-extracted/')&&u.pathname.endsWith('/'+x.raw+'.png');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.includes('/assets/wz-items-extracted/')&&u.pathname.endsWith('/'+x.raw+'.png');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
           if(badCuratedDrops.length) throw new Error('Curated skill-book/material drops failed ground icon, backpack icon, or pickup verification: '+JSON.stringify(badCuratedDrops));
-          const curatedEquipmentDropCoverage=await page.evaluate(async()=>{
-            const cases=[
-              {legacyId:'v113-item-8',wzId:'1002014',raw:'01002014',category:'Cap'},
-              {legacyId:'v113-item-1504',wzId:'1322007',raw:'01322007',category:'Weapon'},
-              {legacyId:'v113-item-1534',wzId:'1422000',raw:'01422000',category:'Weapon'},
-              {legacyId:'v113-item-566',wzId:'1041061',raw:'01041061',category:'Coat'},
-              {legacyId:'v113-item-610',wzId:'1061057',raw:'01061057',category:'Pants'},
-              {legacyId:'v113-item-331',wzId:'1060027',raw:'01060027',category:'Pants'},
-              {legacyId:'v113-item-848',wzId:'1061022',raw:'01061022',category:'Pants'},
-              {legacyId:'v113-item-614',wzId:'1061059',raw:'01061059',category:'Pants'},
-              {legacyId:'v113-item-849',wzId:'1061012',raw:'01061012',category:'Pants'}
-            ];
-            const mobs=window.MAPLE_REBUILD_DATA?.resources?.monsters||[];
-            const results=[];
-            for(const test of cases){
-              const mob=mobs.find(m=>Array.isArray(m.dropTable)&&m.dropTable.some(d=>String(d.itemId||d.item||'')===test.legacyId&&(Number(d.chance)||0)>0));
-              if(!mob){results.push({...test,supported:false,reason:'No monster drop entry'});continue;}
-              const before=window.MapleForestMapDrops.getGround().length;
-              const originalRandom=Math.random;Math.random=()=>0;
-              try{window.dispatchEvent(new CustomEvent('mapleforest:monster-defeated',{detail:{mobId:mob.id,name:mob.name,exp:0,gold:0,x:570,y:480}}));}
-              finally{Math.random=originalRandom;}
-              const created=window.MapleForestMapDrops.getGround().slice(before).filter(x=>x.kind==='item');
-              const item=created.find(x=>String(x.itemId)===test.wzId||String(x.rawWzId)===test.raw);
-              if(!item){results.push({...test,supported:false,mob:mob.id,reason:'Curated equipment did not appear on ground'});continue;}
-              const iconSources=[];
-              const drawCtx=new Proxy({drawImage:(img)=>iconSources.push(String(img?.src||''))},{get:(target,key)=>key in target?target[key]:(()=>{})});
-              const expectedPath='/gear/'+test.category+'/atlas/'+test.raw+'.png';
-              for(let attempt=0;attempt<30&&!iconSources.some(src=>{try{return new URL(src).pathname.endsWith(expectedPath);}catch(e){return false;}});attempt++){
-                window.MapleForestMapDrops.draw(drawCtx);
-                if(!iconSources.some(src=>{try{return new URL(src).pathname.endsWith(expectedPath);}catch(e){return false;}}))await new Promise(resolve=>setTimeout(resolve,100));
-              }
-              const pickup=window.MapleForestMapDrops.updatePlayerPosition(item.x,item.y);
-              const bagSearch=document.getElementById('bagSearch');
-              if(bagSearch){bagSearch.value=String(item.itemId);bagSearch.dispatchEvent(new Event('input',{bubbles:true}));}
-              window.MapleForestUnifiedBag?.refresh?.();
-              let bagIconSource='';
-              for(let attempt=0;attempt<30&&!bagIconSource;attempt++){
-                const node=document.querySelector('#bagList [data-item-id="'+CSS.escape(String(item.itemId))+'"] .mf-bag-icon');
-                const bg=node?.style?.backgroundImage||'',prefix='url("',suffix='")';
-                if(bg.startsWith(prefix)&&bg.endsWith(suffix))bagIconSource=bg.slice(prefix.length,-suffix.length);
-                else await new Promise(resolve=>setTimeout(resolve,100));
-              }
-              results.push({...test,supported:true,mob:mob.id,itemId:item.itemId,name:item.name,iconSources,bagIconSource,pickup,remaining:window.MapleForestMapDrops.getGround().filter(x=>String(x.itemId)===String(item.itemId)).length});
-            }
-            return results;
-          });
-          const badCuratedEquipmentDrops=curatedEquipmentDropCoverage.filter(x=>!x.supported||!x.iconSources?.some(src=>{try{const u=new URL(src);return u.origin==='http://127.0.0.1:4173'&&u.pathname.endsWith('/gear/'+x.category+'/atlas/'+x.raw+'.png');}catch(e){return false;}})||!x.bagIconSource||!(()=>{try{const u=new URL(x.bagIconSource,'http://127.0.0.1:4173');return u.origin==='http://127.0.0.1:4173'&&u.pathname.endsWith('/gear/'+x.category+'/atlas/'+x.raw+'.png');}catch(e){return false;}})()||x.pickup<1||x.remaining!==0);
-          if(badCuratedEquipmentDrops.length) throw new Error('Curated equipment drops failed ground icon, backpack icon, or pickup verification: '+JSON.stringify(badCuratedEquipmentDrops));
-          if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
+                    if(errors.length) throw new Error('Browser runtime errors: '+errors.join(' | '));
           console.log(JSON.stringify({status:'PASS',index,fullDropAudit,categoryResults,drop,multiDrop,equipmentDrop,gearCategoryCoverage,curatedItemDropCoverage,curatedEquipmentDropCoverage,stackTest},null,2));
           await browser.close();
           JS
