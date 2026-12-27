@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p reports/raw-item-wz-icons
-          cat > /tmp/parse-item-wz.mjs <<'JS'
+          cat > parse-item-wz.mjs <<'JS'
           import fs from 'node:fs'
           import path from 'node:path'
           import { init, MapleVersion, ParseStatus, WzFile, WzCanvasProperty } from 'libwz'
@@ -85,7 +85,8 @@ jobs:
           console.log(lines.join('\n'))
           file.close()
           JS
-          node /tmp/parse-item-wz.mjs
+          node ./parse-item-wz.mjs
+          rm -f parse-item-wz.mjs
       - name: Add exact original icon files and report
         run: |
           git config user.name "github-actions[bot]"
